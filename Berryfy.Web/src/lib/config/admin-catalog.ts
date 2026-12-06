@@ -1,1 +1,1 @@
-export const ADMIN_CATALOG_MUTATIONS_DISABLED = true;
+export const ADMIN_CATALOG_MUTATIONS_DISABLED = false;
