@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { cookieIsSecureForRequest } from '@/lib/cookie-is-secure-request';
+import { API_URLS } from '@/lib/config/api-config';
 
 function needsRefresh(token: string): boolean {
   try {
@@ -51,8 +52,8 @@ export async function proxy(request: NextRequest) {
       }
     }
     if (!token) {
-      setCookie('auth_token', '', 0);
-      setCookie('user_info', '', 0);
+      if (request.cookies.has('auth_token')) setCookie('auth_token', '', 0);
+      if (request.cookies.has('user_info')) setCookie('user_info', '', 0);
     }
   }
 
@@ -71,7 +72,7 @@ export async function proxy(request: NextRequest) {
     loginUrl.searchParams.set('redirectTo', pathname + search);
     response = NextResponse.redirect(loginUrl);
   } else {
-    response = NextResponse.next({ request: { headers: new Headers(request.headers) } });
+    response = NextResponse.next({ request });
   }
   for (const [name, { value, maxAge }] of updates) {
     response.cookies.set(name, value, { path: '/', httpOnly: true, sameSite: 'lax', secure, maxAge });
