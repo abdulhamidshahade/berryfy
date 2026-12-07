@@ -5,6 +5,7 @@ export interface CategoryDto {
   name: string;
   description: string;
   imageUrl: string;
+  isActive?: boolean;
   products: ProductDto[]
 }
 
