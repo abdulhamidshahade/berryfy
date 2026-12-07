@@ -40,8 +40,9 @@ interface UserCheckoutInfoDto {
   lastUsedAt?: string;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://localhost:7105/api';
-const API_ENDPOINT = `${API_BASE_URL}/UserCheckoutInfo`;
+import { API_URLS } from "../config/api-config";
+
+const API_ENDPOINT = API_URLS.checkoutInfo;
 
 export async function saveCheckoutData(data: CheckoutFormData): Promise<void> {
   try {
