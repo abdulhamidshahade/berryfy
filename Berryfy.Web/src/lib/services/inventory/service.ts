@@ -1,4 +1,5 @@
 import { apiRequest } from "../../utils/api";
+import { BASE_API_URL } from "../../config/api-config";
 import {
   InventoryLogDto,
 } from "../../../types/inventory";
@@ -47,7 +48,7 @@ export class InventoryService implements IInventoryService {
   private readonly baseUrl: string;
   
   constructor() {
-    this.baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://localhost:7105/api";
+    this.baseUrl = BASE_API_URL;
   }
 
   async addStock(request: AddStockRequest): Promise<boolean> {

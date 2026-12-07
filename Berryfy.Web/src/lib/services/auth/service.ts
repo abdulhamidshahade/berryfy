@@ -5,7 +5,9 @@ import { User } from '../../../types/user';
 import { apiRequest } from '../../utils/api';
 import { cookieIsSecure } from '../../cookie-is-secure-server';
 
-const API_BASE_URL = process.env.API_BASE_AUTH;
+import { API_URLS } from '../../config/api-config';
+
+const API_BASE_URL = API_URLS.auth;
 
 export class AuthService {
   private static async makeRequest<T>(

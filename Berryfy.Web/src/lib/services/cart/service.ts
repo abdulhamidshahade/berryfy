@@ -11,7 +11,9 @@ import { ResponseDto } from "../../../types/responseDto";
 import { apiRequest } from "../../utils/api";
 import { cookies } from "next/headers";
 
-const API_BASE = process.env.API_BASE_SHOPPING_CART;
+import { API_URLS } from "../../config/api-config";
+
+const API_BASE = API_URLS.carts;
 
 export class CartService implements ICartService {
   async getCurrent(): Promise<CartDto> {
@@ -85,46 +87,42 @@ export class CartService implements ICartService {
   }
 
   async getBySessionId(sessionId: string): Promise<CartDto | null> {
-    console.log("CartService.getBySessionId called with sessionId:", sessionId);
+    if (!sessionId) {
+      return null;
+    }
 
     const url = `${API_BASE}/session-id`;
-    console.log("Making API call to:", url);
 
     try {
       const json: ResponseDto<CartDto> = await apiRequest(url, {
         headers: {
-          "X-Session-Id": sessionId ?? "",
+          "X-Session-Id": sessionId,
         },
       });
 
-      console.log("Cart API response:", json);
-
-      if (!json) {
+      if (!json || !json.isSuccess || !json.data) {
         return null;
       }
 
-      if (!json.isSuccess || !json.data) {
-        console.error("Cart API returned unsuccessful response:", json);
-        throw new Error(json.statusMessage || "Failed to fetch cart");
-      }
-
-      console.log("Retrieved cart:", json.data);
       return json.data;
     } catch (error) {
       console.error("Failed to fetch cart by session:", error);
-      throw new Error("Failed to fetch cart");
+      return null;
     }
   }
 
   async create(): Promise<CartDto> {
     const cookieStore = await cookies();
+    const authToken = cookieStore.get("auth_token")?.value;
     const token = cookieStore.get("cart_session")?.value;
 
     const options: any = {
       method: "POST",
     };
 
-    if (token) {
+    if (authToken) {
+      options.requireAuth = true;
+    } else if (token) {
       options.headers = {
         "X-Session-Id": token ?? "",
       };
@@ -151,6 +149,7 @@ export class CartService implements ICartService {
 
   async addItem(data: AddToCartDto): Promise<CartDto> {
     const cookieStore = await cookies();
+    const authToken = cookieStore.get("auth_token")?.value;
     const token = cookieStore.get("cart_session")?.value;
 
     const options: any = {
@@ -158,7 +157,9 @@ export class CartService implements ICartService {
       body: JSON.stringify(data),
     };
 
-    if (token) {
+    if (authToken) {
+      options.requireAuth = true;
+    } else if (token) {
       options.headers = {
         "X-Session-Id": token ?? "",
       };
@@ -196,7 +197,7 @@ export class CartService implements ICartService {
     };
 
     var cookie = await cookies();
-
+    const authToken = cookie.get("auth_token")?.value;
     var token = cookie.get("cart_session")?.value;
 
     const options: any = {
@@ -204,7 +205,9 @@ export class CartService implements ICartService {
       body: JSON.stringify(requestBody),
     };
 
-    if (token) {
+    if (authToken) {
+      options.requireAuth = true;
+    } else if (token) {
       options.headers = {
         "X-Session-Id": token ?? "",
       };
@@ -230,14 +233,16 @@ export class CartService implements ICartService {
 
   async removeItem(cartId: number, productId: number): Promise<boolean> {
     const cookie = await cookies();
-
-    var token = await cookie.get("cart_session")?.value;
+    const authToken = cookie.get("auth_token")?.value;
+    var token = cookie.get("cart_session")?.value;
 
     const options: any = {
       method: "DELETE",
     };
 
-    if (token) {
+    if (authToken) {
+      options.requireAuth = true;
+    } else if (token) {
       options.headers = {
         "X-Session-Id": token ?? "",
       };
@@ -258,7 +263,7 @@ export class CartService implements ICartService {
         );
       }
 
-      return response.statusCode === 204;
+      return Boolean(response.isSuccess);
     } catch (error) {
       console.error("Failed to remove item from cart:", error);
       throw new Error("Failed to remove item from cart");
@@ -377,7 +382,7 @@ export class CartService implements ICartService {
 
       return {
         id: json.data.id,
-        orderNumber: json.data.referenceNumber || json.data.id.toString(),
+        orderNumber: json.data.orderNumber || json.data.referenceNumber || json.data.id.toString(),
         total: json.data.total,
         status: json.data.status,
       };

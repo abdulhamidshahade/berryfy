@@ -10,19 +10,9 @@ import {
 } from "../../../types/roleManagement"
 import { User } from "../../../types/user";
 
-/** Backend: RoleManagementsController → [Route("api/role-managements")] */
-function getRoleManagementBaseUrl(): string {
-  const explicit = process.env.API_BASE_ROLE_MANAGEMENT?.trim();
-  if (explicit) return explicit.replace(/\/$/, "");
-  const auth = process.env.API_BASE_AUTH?.trim();
-  if (auth) {
-    const apiRoot = auth.replace(/\/auth\/?$/i, "");
-    return `${apiRoot}/role-managements`;
-  }
-  return "";
-}
+import { API_URLS } from "../../config/api-config";
 
-const API_BASE_URL = getRoleManagementBaseUrl();
+const API_BASE_URL = API_URLS.roleManagement;
 
 export class RoleManagementService{
 
@@ -43,11 +33,11 @@ export class RoleManagementService{
 
         const response: ResponseDto<boolean> = await apiRequest(`${API_BASE_URL}/roles`, {
             method: 'POST',
-            body: JSON.stringify(request.roleName),
+            body: JSON.stringify({ roleName: request.roleName }),
             requireAuth: true,
         });
 
-        if (!response.statusCode) {
+        if (!response.isSuccess) {
             throw new Error(`Failed to create role: ${response.statusMessage}`);
         }
 
@@ -56,9 +46,10 @@ export class RoleManagementService{
 
     static async updateRole(oldRoleName: string, newRoleName: string): Promise<RoleManagementResponse> {
 
-        const response: ResponseDto<boolean> = await apiRequest(`${API_BASE_URL}/roles/${encodeURIComponent(oldRoleName)}`, {
+        const response: ResponseDto<boolean> = await apiRequest(`${API_BASE_URL}/roles`, {
             method: 'PUT',
-            body: JSON.stringify(newRoleName),
+            body: JSON.stringify({ oldRoleName, newRoleName }),
+            requireAuth: true,
         });
 
         if (!response.isSuccess) {
@@ -170,9 +161,7 @@ export class RoleManagementService{
     }
 
     static async isUserInRole(userId: number, roleName: string): Promise<RoleManagementResponse<{ userId: number; roleName: string; isInRole: boolean }>> {
-
-
-        const response: RoleManagementResponse<{ userId: number; roleName: string; isInRole: boolean }> =
+        const response: RoleManagementResponse<any> =
             await apiRequest(`${API_BASE_URL}/users/${userId}/roles/${encodeURIComponent(roleName)}/check`, {
             requireAuth: true,
         });
@@ -181,7 +170,15 @@ export class RoleManagementService{
             throw new Error(`Failed to check user role: ${response.statusCode}`);
         }
 
-        return response;
+        const isInRole = typeof response.data === 'boolean' ? response.data : Boolean(response.data?.isInRole);
+        return {
+            ...response,
+            data: {
+                userId,
+                roleName,
+                isInRole,
+            },
+        };
     }
 
     static async getRoleStats(): Promise<RoleManagementResponse<RoleStats>> {

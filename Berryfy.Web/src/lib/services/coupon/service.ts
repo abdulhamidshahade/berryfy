@@ -4,7 +4,9 @@ import { ResponseDto } from "../../../types/responseDto";
 import { apiRequest } from "../../utils/api";
 import { User } from "../../../types/user";
 
-const API_BASE = process.env.API_BASE_COUPON;
+import { API_URLS } from "../../config/api-config";
+
+const API_BASE = API_URLS.coupons;
 
 export class CouponService implements ICouponService {
   async getAll(): Promise<CouponDto[]> {
@@ -185,10 +187,7 @@ export class CouponService implements ICouponService {
         requireAuth: true
       });
 
-      if (res.isSuccess && res.statusMessage === "The coupon has used") {
-        return true;
-      }
-      return false;
+      return Boolean(res.isSuccess && res.data);
     } catch (error) {
       console.error('Failed to check coupon usage:', error);
       return false;

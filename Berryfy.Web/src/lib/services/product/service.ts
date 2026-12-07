@@ -2,9 +2,10 @@ import { ProductDto, CreateProductDto, UpdateProductDto } from "../../../types/p
 import { IProductService } from "./interface";
 import { ResponseDto } from "../../../types/responseDto";
 import { apiRequest } from "../../utils/api";
-import { cookies } from 'next/headers';
 import { PaginationDto, ProductFilterDto } from "../../../types/pagination";
-const API_BASE = process.env.API_BASE_PRODUCT;
+import { API_URLS } from "../../config/api-config";
+
+const API_BASE = API_URLS.products;
 
 export class ProductService implements IProductService{
     async getById(id: number): Promise<ProductDto> {
@@ -22,14 +23,9 @@ export class ProductService implements IProductService{
 
 
     async getAll(): Promise<ProductDto[]> {
-        const cookieStore = await cookies();
-        const token = cookieStore.get('cart_session')?.value;
         try {
             const json: ResponseDto<ProductDto[]> = await apiRequest(`${API_BASE}/all`, {
                 isPublic: true,
-                headers: {
-                    'X-Session-Id': token ?? ''
-                }
             });
             if(!json.isSuccess || !json.data) {
                 console.warn('Products API returned no data, returning empty array');
@@ -56,9 +52,6 @@ export class ProductService implements IProductService{
     }
     
     async getPaginated(filter: ProductFilterDto): Promise<PaginationDto<ProductDto>> {
-        const cookieStore = await cookies();
-        const token = cookieStore.get('cart_session')?.value;
-        
         try {
             const queryParams = new URLSearchParams();
             
@@ -75,9 +68,6 @@ export class ProductService implements IProductService{
             
             const json: ResponseDto<PaginationDto<ProductDto>> = await apiRequest(url, {
                 isPublic: true,
-                headers: {
-                    'X-Session-Id': token ?? ''
-                }
             });
             
             if(!json.isSuccess || !json.data) {

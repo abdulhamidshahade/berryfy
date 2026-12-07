@@ -4,8 +4,8 @@ import { ResponseDto } from "../../../types/responseDto";
 import { Payment } from '../../../types/payment';
 import { apiRequest } from "../../utils/api";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://localhost:7105/api';
-const API_BASE_ORDER = `${API_BASE_URL}/Orders`;
+import { API_URLS } from "../../config/api-config";
+const API_BASE_ORDER = API_URLS.orders;
 
 
 export class OrderService implements IOrderService {
@@ -29,7 +29,7 @@ export class OrderService implements IOrderService {
   }
 
   async getOrderByPaymentId(paymentId: number): Promise<Order> {
-    const res: ResponseDto<Payment> = await apiRequest(`${API_BASE_URL}/payments/${paymentId}`, {
+    const res: ResponseDto<Payment> = await apiRequest(`${API_URLS.payments}/${paymentId}`, {
       requireAuth: true,
     });
     

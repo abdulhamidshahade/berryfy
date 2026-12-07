@@ -4,7 +4,9 @@ import { CreateUserData, UpdateUserData } from "../../../types/user";
 import { ResponseDto } from "../../../types/responseDto";
 import { apiRequest } from "../../utils/api";
 
-const API_BASE = process.env.API_BASE_AUTH;
+import { API_URLS } from '../../config/api-config';
+
+const API_BASE = API_URLS.auth;
 
 export class UserService implements IUserService {
   async getAll(): Promise<User[]> {

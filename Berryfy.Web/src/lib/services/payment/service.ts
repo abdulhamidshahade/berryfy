@@ -4,7 +4,9 @@ import { ResponseDto } from "../../../types/responseDto";
 import { cookies } from 'next/headers';
 import { apiRequest } from "../../utils/api";
 
-const API_BASE_URL = process.env.API_BASE_PAYMENT;
+import { API_URLS } from "../../config/api-config";
+
+const API_BASE_URL = API_URLS.payments;
 const getDefaultHeaders = async () => {
   const cookieStore = await cookies();
   const authToken = cookieStore.get('auth_token')?.value;

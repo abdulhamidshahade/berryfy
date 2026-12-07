@@ -3,7 +3,9 @@ import { ICategoryService } from "./interface";
 import { ResponseDto } from "../../../types/responseDto";
 import { apiRequest } from "../../utils/api";
 
-const API_BASE = process.env.API_BASE_CATEGORY;
+import { API_URLS } from "../../config/api-config";
+
+const API_BASE = API_URLS.categories;
 
 export class CategoryService implements ICategoryService {
   async getAll(): Promise<CategoryDto[]> {

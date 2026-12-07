@@ -11,7 +11,9 @@ import {
 import { IWishlistService } from './interface';
 import { apiRequest } from '../../utils/api';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://localhost:7105/api';
+import { BASE_API_URL } from '../../config/api-config';
+
+const API_BASE = BASE_API_URL;
 
 export class WishlistService implements IWishlistService {
   
