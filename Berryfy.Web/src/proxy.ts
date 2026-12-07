@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
     token = undefined;
     if (refreshToken) {
       try {
-        const res = await fetch(`${process.env.API_BASE_AUTH}/refresh-token`, {
+        const res = await fetch(`${API_URLS.auth}/refresh-token`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: refreshToken }),
