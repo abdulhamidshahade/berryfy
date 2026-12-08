@@ -6,6 +6,7 @@ import { AuthService } from '../services/auth/service';
 import { LoginRequest, RegisterRequest } from '../../types/auth';
 import { User } from '../../types/user';
 import { cookieIsSecure } from '../cookie-is-secure-server';
+import { API_URLS } from '../config/api-config';
 import { cache } from 'react';
 
 export async function loginAction(formData: FormData) {
@@ -419,7 +420,7 @@ export async function refreshTokenAction(): Promise<boolean> {
   if (!refreshToken) return false;
 
   try {
-    const response = await fetch(`${process.env.API_BASE_AUTH}/refresh-token`, {
+    const response = await fetch(`${API_URLS.auth}/refresh-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token: refreshToken }),
