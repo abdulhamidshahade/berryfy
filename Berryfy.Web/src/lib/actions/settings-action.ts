@@ -233,8 +233,8 @@ export async function runDiagnostics(formData: FormData) {
   await checkAdminAccess();
   
   try {
-    const base = process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || 'https://localhost:7105/api';
-    const response = await fetch(new URL('/health', base), { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    const { API_URLS } = await import('../config/api-config');
+    const response = await fetch(API_URLS.health, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('API readiness check failed');
     
     revalidatePath('/admin/settings');
