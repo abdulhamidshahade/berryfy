@@ -12,19 +12,47 @@ const cartService: ICartService = new CartService();
 const productService = new ProductService();
 
 export async function getOrCreateCart() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
-  const sessionId = (await cookieStore).get("cart_session")?.value;
+  const authToken = cookieStore.get("auth_token")?.value;
+  let sessionId = cookieStore.get("cart_session")?.value;
   let cart = null;
 
-  if (sessionId) {
-    cart = await cartService.getBySessionId(sessionId);
-  } else {
-    cart = await cartService.getByUserId();
+  if (authToken) {
+    try {
+      cart = await cartService.getByUserId();
+    } catch {
+      cart = null;
+    }
+    if (!cart && sessionId) {
+      cart = await cartService.getBySessionId(sessionId);
+    }
+    if (!cart) {
+      cart = await cartService.create();
+    }
+    return cart;
   }
 
-  if(!cart){
-    cart = await cartService.getByUserId();
+  if (!sessionId) {
+    // During static build or if proxy didn't set cart_session yet, try setting one if in a Server Action,
+    // otherwise use a temporary session or return null gracefully in getCart().
+    sessionId = crypto.randomUUID();
+    try {
+      cookieStore.set("cart_session", sessionId, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "lax",
+        maxAge: 30 * 24 * 60 * 60,
+      });
+    } catch {
+      // cookies().set throws during Server Component render; return null so RootLayout renders an empty cart safely
+      return null as unknown as CartDto;
+    }
+  }
+
+  cart = await cartService.getBySessionId(sessionId);
+  if (!cart) {
+    cart = await cartService.create();
   }
   return cart;
 }
@@ -142,6 +170,7 @@ export async function clearCart() {
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
     }
+    unstable_rethrow(error);
     console.error("Error clearing cart:", error);
     redirect("/cart?error=Failed+to+clear+cart");
   }
@@ -191,6 +220,7 @@ export async function removeCoupon(formData: FormData) {
     await cartService.removeCoupon(cart.id, couponId);
     revalidatePath("/cart");
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error removing coupon:", error);
     redirect("/cart?couponError=Failed+to+remove+coupon");
   }
