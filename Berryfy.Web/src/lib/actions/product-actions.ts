@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { ProductService } from "../services/product/service";
 import { CreateProductDto, UpdateProductDto } from "../../types/product";
 import { IProductService } from "../services/product/interface";
@@ -144,6 +144,7 @@ export async function createProduct(formData: FormData): Promise<void> {
     revalidatePath("/products");
     redirect("/admin/products?success=created");
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
     }
@@ -179,7 +180,7 @@ export async function updateProduct(
 
     const imageUrl = imageFile && imageFile.size > 0
       ? await uploadImageFile(imageFile)
-      : (await productService.getById(id)).imageUrl;
+      : ((formData.get("imageUrl") as string)?.trim() || _currentImageUrl || (await productService.getById(id)).imageUrl);
 
     const productData: UpdateProductDto = {
       id,
@@ -195,12 +196,15 @@ export async function updateProduct(
       sku: formData.get("sku") as string,
     };
 
-    await productService.update(id, productData, categoryIds);
+    const existingForCats = categoryIds.length === 0 ? await productService.getById(id) : null;
+    const finalCategories = categoryIds.length > 0 ? categoryIds : (existingForCats?.productCategories?.map((c) => c.id) || []);
+    await productService.update(id, productData, finalCategories);
 
     revalidatePath("/admin/products");
     revalidatePath("/products");
     redirect("/admin/products?success=updated");
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
     }
@@ -232,6 +236,7 @@ export async function deleteProduct(formData: FormData) {
     revalidatePath("/products");
     redirect("/admin/products?success=deleted");
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
     }
@@ -244,6 +249,7 @@ export async function getProducts() {
   try {
     return await productService.getAll();
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error fetching products:", error);
     return [];
   }
@@ -253,6 +259,7 @@ export async function getPaginatedProducts(filter: ProductFilterDto): Promise<Pa
   try {
     return await productService.getPaginated(filter);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error fetching paginated products:", error);
     return {
       data: [],
@@ -272,6 +279,7 @@ export async function getProduct(id: number) {
   try {
     return await productService.getById(id);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error fetching product:", error);
     return null;
   }

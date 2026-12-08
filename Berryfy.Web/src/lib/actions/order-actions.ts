@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { OrderService } from '../services/order/service';
 import { OrderStatus } from '../../types/order';
 
@@ -27,6 +27,7 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
     revalidatePath(`/admin/orders/${orderId}`);
     redirect(`${redirectTo}?success=status-updated`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -56,6 +57,7 @@ export async function cancelOrder(formData: FormData): Promise<void> {
     revalidatePath(`/admin/orders/${orderId}`);
     redirect(`${redirectTo}?success=order-cancelled`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -85,6 +87,7 @@ export async function refundOrder(formData: FormData): Promise<void> {
     revalidatePath(`/admin/orders/${orderId}`);
     redirect(`${redirectTo}?success=order-refunded`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -115,6 +118,7 @@ export async function markOrderAsPaid(formData: FormData): Promise<void> {
     revalidatePath(`/admin/orders/${orderId}`);
     redirect(`${redirectTo}?success=order-marked-paid`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -144,6 +148,7 @@ export async function processOrder(formData: FormData): Promise<void> {
     revalidatePath(`/admin/orders/${orderId}`);
     redirect(`${redirectTo}?success=order-processed`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -154,34 +159,17 @@ export async function processOrder(formData: FormData): Promise<void> {
 }
 
 export async function exportOrders(formData: FormData): Promise<void> {
-  try {
-    const status = formData.get('status') as string;
-    const format = formData.get('format') as string || 'csv';
-
-    const orderService = new OrderService();
-    let orders;
-    
-    if (status && status !== 'all') {
-      orders = await orderService.getOrdersByStatus(parseInt(status) as OrderStatus, 1, 1000);
-    } else {
-      orders = await orderService.getAllOrders(1, 1000);
-    }
-
-    revalidatePath('/admin/orders');
-    redirect('/admin/orders?success=export-prepared');
-  } catch (error) {
-    if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
-      throw error;
-    }
-    console.error('Error exporting orders:', error);
-    redirect('/admin/orders?error=export-failed');
-  }
+  const status = (formData.get('status') as string) || 'all';
+  const format = (formData.get('format') as string) || 'csv';
+  const params = new URLSearchParams({ status, format });
+  redirect(`/admin/orders/export?${params.toString()}`);
 }
 
 export async function getOrderByPaymentId(paymentId: number) {
   try {
     return await orderService.getOrderByPaymentId(paymentId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting order by payment ID:", error);
     throw new Error("Failed to fetch order for payment");
   }

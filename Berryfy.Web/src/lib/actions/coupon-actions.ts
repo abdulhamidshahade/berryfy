@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { CouponService } from '../services/coupon/service';
 import { ICouponService } from '../services/coupon/interface';
 import { CreateCouponDto, UpdateCouponDto, CouponType, CouponDto } from '../../types/coupon';
@@ -18,6 +18,7 @@ export async function getCoupons(): Promise<CouponDto[]> {
   try {
     return await couponService.getAll();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching coupons:', error);
     return [];
   }
@@ -40,6 +41,7 @@ export async function getCoupon(id: number): Promise<CouponDto | null> {
   try {
     return await couponService.getById(id);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching coupon:', error);
     return null;
   }
@@ -49,6 +51,7 @@ export async function getCouponByCode(code: string): Promise<CouponDto | null> {
   try {
     return await couponService.getByCode(code);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching coupon by code:', error);
     return null;
   }
@@ -68,6 +71,7 @@ export async function getUserCoupons(userId?: number): Promise<CouponDto[]> {
 
     return await couponService.getUserCoupons(targetUserId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching user coupons:', error);
     return [];
   }
@@ -88,6 +92,7 @@ export async function getCouponUsers(couponId: number): Promise<User[]> {
 
     return await couponService.getUsersByCouponId(targetCouponId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching user coupons:', error);
     return [];
   }
@@ -97,6 +102,7 @@ export async function checkCouponExists(id: number): Promise<boolean> {
   try {
     return await couponService.existsById(id);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error checking coupon existence:', error);
     return false;
   }
@@ -106,6 +112,7 @@ export async function checkCouponCodeExists(code: string): Promise<boolean> {
   try {
     return await couponService.existsByCode(code);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error checking coupon code existence:', error);
     return false;
   }
@@ -115,6 +122,7 @@ export async function addCouponToUser(userId: number, couponId: number) {
   try {
     return await couponService.addCouponToUser(userId, couponId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error adding coupon to user:', error);
     throw new Error('Failed to add coupon to user');
   }
@@ -124,6 +132,7 @@ export async function disableUserCoupon(userId: number, couponId: number): Promi
   try {
     return await couponService.disableUserCoupon(userId, couponId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error disabling user coupon:', error);
     return false;
   }
@@ -133,6 +142,7 @@ export async function hasUserUsedCoupon(userId: number, couponCode: string): Pro
   try {
     return await couponService.hasUserUsedCoupon(userId, couponCode);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error checking if user used coupon:', error);
     return false;
   }
@@ -173,6 +183,7 @@ export async function createCoupon(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=created');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -223,6 +234,7 @@ export async function updateCoupon(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=updated');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -250,6 +262,7 @@ export async function deleteCoupon(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=deleted');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -289,6 +302,7 @@ export async function toggleCouponStatus(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=status_toggled');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -320,6 +334,7 @@ export async function addCouponToUserAction(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect(`/admin/coupons/${couponId}/users?success=coupon_added`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -360,6 +375,7 @@ export async function addCouponToSpecificUsersAction(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=coupon_added_to_specific_users');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -393,6 +409,7 @@ export async function addCouponToAllUsersAction(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=coupon_added_to_all_users');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -426,6 +443,7 @@ export async function addCouponToNewUsersAction(formData: FormData) {
     revalidatePath('/admin/coupons');
     redirect('/admin/coupons?success=coupon_added_to_new_users');
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -456,6 +474,7 @@ export async function disableUserCouponAction(formData: FormData) {
     revalidatePath(`/admin/coupons/${couponId}/users`);
     redirect(`/admin/coupons/${couponId}/users?success=coupon_disabled`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }

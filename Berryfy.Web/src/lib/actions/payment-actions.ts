@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { PaymentService } from '../services/payment/service';
 import { IPaymentService } from '../services/payment/interface';
 import { CreatePayment, PaymentMethod, PaymentStatus } from '../../types/payment';
@@ -99,6 +99,7 @@ export async function processPayment(formData: FormData) {
       throw new Error(result.message || "Payment processing failed");
     }
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === "NEXT_REDIRECT") {
       throw error;
     }
@@ -113,6 +114,7 @@ export async function getMyPayments(page: number = 1, pageSize: number = 10) {
   try {
     return await paymentService.getMyPayments(page, pageSize);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting my payments:", error);
     throw new Error("Failed to fetch payments");
   }
@@ -122,6 +124,7 @@ export async function getPaymentById(id: number) {
   try {
     return await paymentService.getPaymentById(id);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting payment by ID:", error);
     throw new Error("Failed to fetch payment");
   }
@@ -131,6 +134,7 @@ export async function getPaymentByTransactionId(transactionId: string) {
   try {
     return await paymentService.getPaymentByTransactionId(transactionId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting payment by transaction ID:", error);
     throw new Error("Failed to fetch payment");
   }
@@ -140,6 +144,7 @@ export async function getPaymentByOrderId(orderId: number) {
   try {
     return await paymentService.getPaymentByOrderId(orderId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting payment by order ID:", error);
     throw new Error("Failed to fetch payment");
   }
@@ -150,6 +155,7 @@ export async function getAllPayments() {
   try {
     return await paymentService.getAllPayments();
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting all payments:", error);
     throw new Error("Failed to fetch payments");
   }
@@ -159,6 +165,7 @@ export async function getPaginatedPayments(page: number = 1, pageSize: number = 
   try {
     return await paymentService.getPaginatedPayments(page, pageSize);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting paginated payments:", error);
     throw new Error("Failed to fetch payments");
   }
@@ -168,6 +175,7 @@ export async function getPaymentsByStatus(status: PaymentStatus) {
   try {
     return await paymentService.getPaymentsByStatus(status);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting payments by status:", error);
     throw new Error("Failed to fetch payments by status");
   }
@@ -177,6 +185,7 @@ export async function getPaymentsByDateRange(startDate: string, endDate: string)
   try {
     return await paymentService.getPaymentsByDateRange(startDate, endDate);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting payments by date range:", error);
     throw new Error("Failed to fetch payments by date range");
   }
@@ -192,11 +201,15 @@ export async function updatePaymentStatus(formData: FormData) {
 
     if (result.success) {
       revalidatePath("/admin/payments");
-      return result;
+      redirect("/admin/payments?success=status_updated");
     } else {
       throw new Error(result.message || "Failed to update payment status");
     }
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+      throw error;
+    }
     console.error("Error updating payment status:", error);
     throw new Error(
       error instanceof Error ? error.message : "Failed to update payment status"
@@ -214,11 +227,15 @@ export async function refundPayment(formData: FormData) {
 
     if (result.success) {
       revalidatePath("/admin/payments");
-      return result;
+      redirect("/admin/payments?success=status_updated");
     } else {
       throw new Error(result.message || "Failed to refund payment");
     }
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+      throw error;
+    }
     console.error("Error refunding payment:", error);
     throw new Error(
       error instanceof Error ? error.message : "Failed to refund payment"
@@ -234,11 +251,15 @@ export async function deletePayment(formData: FormData) {
 
     if (success) {
       revalidatePath("/admin/payments");
-      return { success: true, message: "Payment deleted successfully" };
+      redirect("/admin/payments?success=deleted");
     } else {
       throw new Error("Failed to delete payment");
     }
   } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+      throw error;
+    }
     console.error("Error deleting payment:", error);
     throw new Error(
       error instanceof Error ? error.message : "Failed to delete payment"
@@ -254,6 +275,7 @@ export async function searchPayments(formData: FormData) {
 
     return await paymentService.searchPayments({ searchTerm, page, pageSize });
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error searching payments:", error);
     throw new Error("Failed to search payments");
   }
@@ -265,11 +287,12 @@ export async function verifyPaymentWithProvider(transactionId: string) {
 
     if (result.success) {
       revalidatePath("/admin/payments");
-      return result;
+      redirect("/admin/payments?success=status_updated");
     } else {
       throw new Error(result.message || "Failed to verify payment");
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error verifying payment:", error);
     throw new Error(
       error instanceof Error ? error.message : "Failed to verify payment"
@@ -281,6 +304,7 @@ export async function getTotalPaymentCount() {
   try {
     return await paymentService.getTotalPaymentCount();
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting total payment count:", error);
     throw new Error("Failed to fetch payment count");
   }
@@ -290,6 +314,7 @@ export async function getTotalAmountByDateRange(startDate: string, endDate: stri
   try {
     return await paymentService.getTotalAmountByDateRange(startDate, endDate);
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error getting total amount by date range:", error);
     throw new Error("Failed to fetch total amount");
   }

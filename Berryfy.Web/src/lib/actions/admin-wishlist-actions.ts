@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { getCurrentUser } from './auth-actions';
 import { WishlistService } from '../services/wishlist/service';
 import { WishlistDto, WishlistSummaryDto } from '../../types/wishlist';
@@ -15,10 +15,12 @@ async function checkAdminAuth() {
     redirect('/auth/login?redirectTo=/admin/wishlists');
   }
   
-  // You might want to add role checking here
-  // if (!user.roles?.includes('Admin')) {
-  //   redirect('/dashboard?error=Unauthorized');
-  // }
+  const isAdmin = user.roles?.some(
+    (r) => r.toLowerCase() === 'admin' || r.toLowerCase() === 'superadmin'
+  );
+  if (!isAdmin) {
+    redirect('/?error=Unauthorized');
+  }
   
   return user;
 }
@@ -29,6 +31,7 @@ export async function getAllWishlists() {
   try {
     return await wishlistService.getAllWishlists();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching all wishlists:', error);
     throw error;
   }
@@ -40,6 +43,7 @@ export async function getGlobalWishlistStats() {
   try {
     return await wishlistService.getGlobalStats();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching global wishlist stats:', error);
     throw error;
   }
@@ -52,6 +56,7 @@ export async function getUserWishlistData(userId: string) {
     const summary = await wishlistService.getUserSummary();
     return summary;
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching user wishlist data:', error);
     throw error;
   }
@@ -77,6 +82,7 @@ export async function adminDeleteWishlist(formData: FormData) {
     revalidatePath('/admin/wishlists');
     redirect('/admin/wishlists?success=' + encodeURIComponent('Wishlist deleted successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error deleting wishlist:', error);
     redirect('/admin/wishlists?error=' + encodeURIComponent('Failed to delete wishlist'));
   }
@@ -97,6 +103,7 @@ export async function adminClearWishlist(formData: FormData) {
     revalidatePath('/admin/wishlists');
     redirect('/admin/wishlists?success=' + encodeURIComponent('Wishlist cleared successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error clearing wishlist:', error);
     redirect('/admin/wishlists?error=' + encodeURIComponent('Failed to clear wishlist'));
   }
@@ -118,6 +125,7 @@ export async function adminToggleWishlistVisibility(formData: FormData) {
     revalidatePath('/admin/wishlists');
     redirect('/admin/wishlists?success=' + encodeURIComponent(`Wishlist ${isPublic ? 'made public' : 'made private'} successfully`));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error updating wishlist visibility:', error);
     redirect('/admin/wishlists?error=' + encodeURIComponent('Failed to update wishlist visibility'));
   }
@@ -131,6 +139,7 @@ export async function exportWishlistData(formData: FormData) {
     
     redirect(`/admin/wishlists/export?format=${format}`);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error exporting wishlist data:', error);
     redirect('/admin/wishlists?error=' + encodeURIComponent('Failed to export wishlist data'));
   }

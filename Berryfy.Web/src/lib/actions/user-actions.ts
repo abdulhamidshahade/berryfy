@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { UserService } from '../services/user/service';
 import { RoleManagementService } from '../services/roleManagement/service';
 import { IUserService } from '../services/user/interface';
@@ -35,6 +35,7 @@ export async function viewUserDetails(userId: number) {
     const user = await userService.getById(userId);
     return { success: true, data: user };
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching user details:', error);
     return { success: false, error: 'Failed to fetch user details' };
   }
@@ -61,6 +62,7 @@ export async function promoteUserToAdmin(formData: FormData) {
       redirect('/admin/users?error=' + encodeURIComponent(response.statusMessage || 'Failed to promote user'));
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error promoting user:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while promoting the user'));
   }
@@ -87,6 +89,8 @@ export async function demoteAdminUser(formData: FormData) {
         redirect('/admin/users?error=' + encodeURIComponent('Cannot remove the last SuperAdmin'));
       }
     } catch (error) {
+      unstable_rethrow(error);
+    unstable_rethrow(error);
       console.error('Error checking SuperAdmin count:', error);
       redirect('/admin/users?error=' + encodeURIComponent('Error validating admin removal'));
     }
@@ -102,6 +106,7 @@ export async function demoteAdminUser(formData: FormData) {
       redirect('/admin/users?error=' + encodeURIComponent(response.statusMessage || 'Failed to remove admin role'));
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error demoting user:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while removing admin role'));
   }
@@ -141,6 +146,7 @@ export async function updateUserRoles(formData: FormData) {
     revalidatePath('/admin/users');
     redirect('/admin/users?success=' + encodeURIComponent('User roles updated successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error updating user roles:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while updating user roles'));
   }
@@ -160,6 +166,7 @@ export async function lockUserAccount(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to lock user account'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error locking user account:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while locking the account'));
   }
@@ -178,6 +185,7 @@ export async function unlockUserAccount(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to unlock user account'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error unlocking user account:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while unlocking the account'));
   }
@@ -201,6 +209,7 @@ export async function resetUserPassword(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to reset user password'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error resetting user password:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while resetting the password'));
   }
@@ -219,6 +228,7 @@ export async function verifyUserEmail(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to verify user email'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error verifying user email:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while verifying the email'));
   }
@@ -244,6 +254,7 @@ export async function updateUser(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to update user'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error updating user:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while updating the user'));
   }
@@ -274,6 +285,7 @@ export async function createAdminUser(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to create admin user'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error creating admin user:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while creating the admin user'));
   }
@@ -300,6 +312,7 @@ export async function deleteUser(formData: FormData) {
     }
     redirect('/admin/users?error=' + encodeURIComponent('Failed to delete user'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error deleting user:', error);
     redirect('/admin/users?error=' + encodeURIComponent('An error occurred while deleting the user'));
   }

@@ -1,10 +1,10 @@
 'use server';
 
-import { CreateCategoryDto, UpdateCategoryDto } from "../../types/category";
+import { CategoryDto, CreateCategoryDto, UpdateCategoryDto } from "../../types/category";
 import { CategoryService } from "../services/category/service";
 import { ICategoryService } from "../services/category/interface";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
@@ -147,6 +147,7 @@ export async function createCategory(formData: FormData) {
     revalidatePath('/admin/categories');
     redirect('/admin/categories?success=Category created successfully!');
   } catch (error) {
+    unstable_rethrow(error);
     const errorMessage = error instanceof Error ? error.message : 'An error occurred';
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
@@ -229,6 +230,7 @@ export async function updateCategory(formData: FormData, _currentImageUrl: strin
     revalidatePath('/admin/categories');
     redirect('/admin/categories?success=Category updated successfully!');
   } catch (error) {
+    unstable_rethrow(error);
     const errorMessage = error instanceof Error ? error.message : 'An error occurred';
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
@@ -309,6 +311,7 @@ export async function deleteCategory(formData: FormData) {
     redirect('/admin/categories?success=Category deleted successfully&deleted=true');
     
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error deleting category:', error);
     
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
@@ -319,5 +322,15 @@ export async function deleteCategory(formData: FormData) {
     console.error('Redirecting with error:', errorMessage);
     
     redirect(`/admin/categories/delete/${categoryId}?error=${encodeURIComponent(errorMessage)}&confirmed=true`);
+  }
+}
+
+export async function getCategories(): Promise<CategoryDto[]> {
+  try {
+    return await categoryService.getAll();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('Error fetching categories:', error);
+    return [];
   }
 }

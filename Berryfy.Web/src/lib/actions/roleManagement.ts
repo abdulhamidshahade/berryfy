@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { RoleManagementService } from '../services/roleManagement/service';
 import { getCurrentUser } from './auth-actions';
 import { Role, UserWithRoles, RoleStats } from '../../types/roleManagement';
@@ -52,6 +52,7 @@ export async function createRoleAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to create role')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Create role error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while creating the role')}`);
   }
@@ -78,6 +79,7 @@ export async function updateRoleAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to update role')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Update role error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while updating the role')}`);
   }
@@ -108,6 +110,7 @@ export async function deleteRoleAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to delete role')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Delete role error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while deleting the role')}`);
   }
@@ -134,6 +137,7 @@ export async function assignRoleToUserAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to assign role to user')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Assign role error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while assigning the role')}`);
   }
@@ -157,6 +161,8 @@ export async function removeRoleFromUserAction(formData: FormData) {
         redirect(`/admin/role-management?error=${encodeURIComponent('Cannot remove the last SuperAdmin role')}`);
       }
     } catch (error) {
+      unstable_rethrow(error);
+    unstable_rethrow(error);
       console.error('Error checking SuperAdmin count:', error);
       redirect(`/admin/role-management?error=${encodeURIComponent('Error validating SuperAdmin removal')}`);
     }
@@ -172,6 +178,7 @@ export async function removeRoleFromUserAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to remove role from user')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Remove role error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while removing the role')}`);
   }
@@ -204,6 +211,7 @@ export async function bulkAssignRolesAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to bulk assign roles')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Bulk assign roles error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred during bulk role assignment')}`);
   }
@@ -224,6 +232,7 @@ export async function initializeDefaultRolesAction(formData: FormData) {
       redirect(`/admin/role-management?error=${encodeURIComponent(response.statusMessage || 'Failed to initialize default roles')}`);
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Initialize default roles error:', error);
     redirect(`/admin/role-management?error=${encodeURIComponent('An unexpected error occurred while initializing default roles')}`);
   }
@@ -253,6 +262,7 @@ export async function getRoleManagementData() {
       error: errors.length > 0 ? errors.join('; ') : null,
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching role management data:', error);
     return {
       roles: [] as Role[],

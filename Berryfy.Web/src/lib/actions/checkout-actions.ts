@@ -1,6 +1,6 @@
 'use server'
 
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { CheckoutRequest } from '../../types/cart';
 import { getOrCreateCart } from './cart-actions';
 import { CartService } from '../services/cart/service';
@@ -144,6 +144,7 @@ export async function processCheckout(formData: FormData) {
     console.log('Redirecting to order details page...');
     redirect(`/checkout/order?id=${result.id}`);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error processing checkout:', error);
     console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     
@@ -272,6 +273,7 @@ export async function createOrderForPayment(formData: FormData) {
     console.log('Redirecting to payment page...');
     redirect(`/checkout/order?id=${result.id}`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }

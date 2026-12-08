@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { getCurrentUser } from './auth-actions';
 import { WishlistService } from '../services/wishlist/service';
 import { 
@@ -30,6 +30,7 @@ export async function getUserWishlists() {
   try {
     return await wishlistService.getUserWishlists();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching user wishlists:', error);
     throw error;
   }
@@ -41,6 +42,7 @@ export async function getWishlistById(id: number) {
   try {
     return await wishlistService.getById(id);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching wishlist:', error);
     throw error;
   }
@@ -52,6 +54,7 @@ export async function getDefaultWishlist() {
   try {
     return await wishlistService.getDefaultWishlist();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching default wishlist:', error);
     throw error;
   }
@@ -63,6 +66,7 @@ export async function getUserWishlistSummary() {
   try {
     return await wishlistService.getUserSummary();
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error fetching wishlist summary:', error);
     throw error;
   }
@@ -89,6 +93,7 @@ export async function createWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist created successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error creating wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to create wishlist'));
   }
@@ -116,6 +121,7 @@ export async function updateWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist updated successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error updating wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to update wishlist'));
   }
@@ -137,6 +143,7 @@ export async function deleteWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist deleted successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error deleting wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to delete wishlist'));
   }
@@ -164,6 +171,7 @@ export async function addToWishlist(formData: FormData) {
     revalidatePath('/products');
     redirect(`/products/${productId}?success=` + encodeURIComponent('Product added to wishlist successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error adding item to wishlist:', error);
     const productId = formData.get('productId') as string;
     redirect(`/products/${productId}?error=` + encodeURIComponent('Failed to add product to wishlist'));
@@ -189,6 +197,7 @@ export async function quickAddToWishlist(formData: FormData) {
     const returnUrl = formData.get('returnUrl') as string || `/products/${productId}`;
     redirect(returnUrl + '?success=' + encodeURIComponent('Product added to wishlist'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error adding item to wishlist:', error);
     const productId = formData.get('productId') as string;
     const returnUrl = formData.get('returnUrl') as string || `/products/${productId}`;
@@ -215,6 +224,7 @@ export async function updateWishlistItem(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist item updated successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error updating wishlist item:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to update wishlist item'));
   }
@@ -236,6 +246,7 @@ export async function removeFromWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Item removed from wishlist successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error removing item from wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to remove item from wishlist'));
   }
@@ -261,6 +272,7 @@ export async function bulkRemoveItems(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent(`${selectedItems.length} items removed from wishlist successfully`));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error removing items from wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to remove items from wishlist'));
   }
@@ -281,6 +293,7 @@ export async function clearWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist cleared successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error clearing wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to clear wishlist'));
   }
@@ -302,6 +315,7 @@ export async function shareWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent(`Wishlist ${isPublic ? 'shared' : 'made private'} successfully`));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error sharing wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to update wishlist sharing'));
   }
@@ -323,6 +337,7 @@ export async function duplicateWishlist(formData: FormData) {
     revalidatePath('/profile/wishlist');
     redirect('/profile/wishlist?success=' + encodeURIComponent('Wishlist duplicated successfully'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error duplicating wishlist:', error);
     redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to duplicate wishlist'));
   }
@@ -335,6 +350,7 @@ export async function isProductInWishlist(productId: number) {
     
     return await wishlistService.isProductInWishlist(productId);
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error checking if product is in wishlist:', error);
     return false;
   }
@@ -369,6 +385,7 @@ export async function quickRemoveFromWishlist(formData: FormData) {
     const returnUrl = formData.get('returnUrl') as string || `/products/${productId}`;
     redirect(returnUrl + '?success=' + encodeURIComponent('Product removed from wishlist'));
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error removing item from wishlist:', error);
     const productId = formData.get('productId') as string;
     const returnUrl = formData.get('returnUrl') as string || `/products/${productId}`;

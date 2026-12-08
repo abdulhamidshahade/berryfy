@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, unstable_rethrow } from 'next/navigation';
 import { InventoryService, AddStockRequest, AdjustStockRequest } from '../services/inventory/service'
 
 const inventoryService = new InventoryService();
@@ -34,6 +34,7 @@ export async function addStock(formData: FormData) {
     revalidatePath('/admin/products');
     revalidatePath('/products');
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error adding stock:', error);
     throw new Error('Failed to add stock');
   }
@@ -67,6 +68,7 @@ export async function adjustStock(formData: FormData) {
     revalidatePath('/admin/products');
     revalidatePath('/products');
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error adjusting stock:', error);
     throw new Error('Failed to adjust stock');
   }
@@ -97,6 +99,7 @@ export async function quickRestock(formData: FormData) {
     revalidatePath('/admin/inventory');
     revalidatePath('/admin/products');
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error during quick restock:', error);
     throw new Error('Failed to restock product');
   }
@@ -111,8 +114,9 @@ export async function updateLowStockThreshold(formData: FormData) {
       throw new Error('Invalid product ID or threshold');
     }
 
-    redirect(`/admin/products/${productId}/edit?focus=lowStockThreshold`);
+    redirect(`/admin/products/update/${productId}?focus=lowStockThreshold`);
   } catch (error) {
+    unstable_rethrow(error);
     if (error instanceof Error && error.message === 'NEXT_REDIRECT') {
       throw error;
     }
@@ -141,6 +145,7 @@ export async function releaseReservedStock(formData: FormData) {
     revalidatePath('/admin/inventory');
     revalidatePath('/admin/products');
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error releasing reserved stock:', error);
     throw new Error('Failed to release reserved stock');
   }
@@ -151,6 +156,7 @@ export async function getInventoryHistory(productId: number, limit: number = 50)
     const history = await inventoryService.getInventoryHistory(productId, limit);
     return history;
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error getting inventory history:', error);
     throw new Error('Failed to get inventory history');
   }
@@ -161,6 +167,7 @@ export async function getLowStockProducts(limit: number = 50) {
     const products = await inventoryService.getLowStockProducts(limit);
     return products;
   } catch (error) {
+    unstable_rethrow(error);
     console.error('Error getting low stock products:', error);
     throw new Error('Failed to get low stock products');
   }
