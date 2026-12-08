@@ -17,7 +17,7 @@ export async function AddCouponToNewUsersForm() {
     console.error('Error loading data:', error);
   }
 
-  const newUsers = users.filter(user => user.firstName === "new");
+  const newUsers = users;
   coupons = coupons.filter(c => c.isForNewUsersOnly);
 
   if (coupons.length === 0) {
@@ -128,10 +128,8 @@ export async function AddCouponToNewUsersForm() {
 
       <div className="alert alert-info">
         <i className="bi bi-info-circle me-2"></i>
-        <strong>Note:</strong> This action will add the selected coupon to all new users 
-        {newUsers.length > 0 ? ` (currently ${newUsers.length} users)` : ''}. 
-        New users are identified as users with &quot;new&quot; in their first name. 
-        Users who already have this coupon will be skipped.
+        <strong>Note:</strong> This action will distribute the selected coupon to all eligible new users who have not yet completed a paid order.
+        Users who already have this coupon or have completed a paid order will be skipped automatically by the server.
       </div>
 
       <div className="d-flex gap-2">
