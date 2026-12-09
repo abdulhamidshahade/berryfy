@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Berryfy.Application.Dtos;
+﻿using Berryfy.Application.Dtos;
 using Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces;
 using Berryfy.Domain.Constants;
 using Berryfy.Domain.Entities.PaymentEntities;

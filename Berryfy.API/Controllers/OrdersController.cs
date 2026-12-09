@@ -1,4 +1,3 @@
-using AutoMapper;
 using Berryfy.Application.Authorization.Attributes;
 using Berryfy.Application.Dtos;
 using Berryfy.Application.Services.Interfaces.OrderServiceInterfaces;

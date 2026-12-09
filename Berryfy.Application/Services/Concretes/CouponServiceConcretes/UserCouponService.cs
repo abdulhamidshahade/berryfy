@@ -1,4 +1,3 @@
-using AutoMapper;
 using Berryfy.Application.Dtos;
 using Berryfy.Application.Dtos.AuthDtos.Responses;
 using Berryfy.Application.Dtos.CouponDtos.Responses;
