@@ -3,13 +3,15 @@ interface ProductSearchFiltersProps {
   currentSort: string;
   currentSearch: string;
   currentPage: number;
+  availableCategories?: string[];
 }
 
 export default function ProductSearchFilters({ 
   currentCategory, 
   currentSort, 
   currentSearch,
-  currentPage 
+  currentPage,
+  availableCategories,
 }: ProductSearchFiltersProps) {
   const createFilterUrl = (type: string, value: string, resetPage: boolean = true) => {
     const params = new URLSearchParams();
@@ -39,12 +41,20 @@ export default function ProductSearchFilters({
     return `/products${params.toString() ? '?' + params.toString() : ''}`;
   };
 
+  const defaultCategoryNames = [
+    'Vegetables & Fruits',
+    'Water & Drinks',
+    'Snack',
+    'Breakfast',
+  ];
+  const categoryNames =
+    availableCategories && availableCategories.length > 0
+      ? availableCategories
+      : defaultCategoryNames;
+
   const categories = [
     { value: 'all', label: 'All Categories' },
-    { value: 'Vegetables & Fruits', label: 'Vegetables & Fruits' },
-    { value: 'Water & Drinks', label: 'Water & Drinks' },
-    { value: 'Snack', label: 'Snack' },
-    { value: 'Breakfast', label: 'Breakfast' },
+    ...categoryNames.map((name) => ({ value: name, label: name })),
   ];
 
   const sortOptions = [
