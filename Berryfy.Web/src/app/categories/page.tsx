@@ -3,6 +3,8 @@ import { CategoryService } from "../../lib/services/category/service";
 import { ICategoryService } from "../../lib/services/category/interface";
 import { CategoryDto } from "../../types/category";
 
+export const dynamic = 'force-dynamic';
+
 const categoryService: ICategoryService = new CategoryService();
 
 export default async function CategoriesPage() {
