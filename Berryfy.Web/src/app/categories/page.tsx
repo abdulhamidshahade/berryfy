@@ -28,8 +28,8 @@ export default async function CategoriesPage() {
                 <i className="bi bi-grid-3x3-gap-fill me-3"></i>
                 Categories
               </h1>
-              <p className="lead mb-0">
-                Discover our wide range of categories and find exactly what you&apos;re looking for.
+              <p className="lead mb-0 text-white-75">
+                Explore organized product categories in this dedicated Berryfy store.
               </p>
             </div>
             <div className="col-lg-4 text-lg-end">

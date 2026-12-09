@@ -133,8 +133,8 @@ async function CategoriesSection() {
       <div className="container">
         <div className="row">
           <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">Shop by Category</h2>
-            <p className="lead text-muted">Explore our wide range of product categories</p>
+            <h2 className="display-5 fw-bold text-dark">Store Categories</h2>
+            <p className="lead text-muted">Browse organized categories from this live Berryfy store</p>
           </div>
         </div>
         <div className="row g-4">
@@ -171,8 +171,8 @@ async function CategoriesSection() {
             <div className="col-12 text-center">
               <div className="py-5">
                 <i className="bi bi-grid display-1 text-muted opacity-50"></i>
-                <h4 className="text-muted mt-3">Categories Coming Soon</h4>
-                <p className="text-muted">We&apos;re working on adding amazing product categories for you!</p>
+                <h4 className="text-muted mt-3">No Categories Yet</h4>
+                <p className="text-muted">Store owners can add and organize categories anytime from the dashboard.</p>
               </div>
             </div>
           )}
@@ -214,7 +214,7 @@ async function FeaturedProductsSection() {
         <div className="row">
           <div className="col-12 text-center mb-5">
             <h2 className="display-5 fw-bold text-dark">Featured Products</h2>
-            <p className="lead text-muted">Discover our most popular and trending items</p>
+            <p className="lead text-muted">Live catalog items managed directly from the Berryfy store dashboard</p>
           </div>
         </div>
         <div className="row g-4">
@@ -284,8 +284,8 @@ async function FeaturedProductsSection() {
             <div className="col-12 text-center">
               <div className="py-5">
                 <i className="bi bi-box-seam display-1 text-muted opacity-50"></i>
-                <h4 className="text-muted mt-3">Products Coming Soon</h4>
-                <p className="text-muted">We&apos;re adding amazing products to our catalog!</p>
+                <h4 className="text-muted mt-3">No Products Yet</h4>
+                <p className="text-muted">Store owners can publish products with pricing and inventory from the dashboard.</p>
               </div>
             </div>
           )}

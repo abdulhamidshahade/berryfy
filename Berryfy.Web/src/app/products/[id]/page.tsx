@@ -138,41 +138,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="row mt-5">
-        <div className="col">
-          <div className="card shadow-sm">
-            <div className="card-header">
-              <h5 className="mb-0">
-                <i className="bi bi-info-circle me-2"></i>Additional Information
-              </h5>
-            </div>
-            <div className="card-body">
-              <div className="row">
-                <div className="col-md-4">
-                  <h6>Shipping</h6>
-                  <p className="text-muted mb-3">
-                    Free shipping on orders over $50. Standard delivery takes 3-5 business days.
-                  </p>
-                </div>
-                <div className="col-md-4">
-                  <h6>Returns</h6>
-                  <p className="text-muted mb-3">
-                    30-day return policy. Items must be in original condition with tags attached.
-                  </p>
-                </div>
-                <div className="col-md-4">
-                  <h6>Support</h6>
-                  <p className="text-muted mb-3">
-                    24/7 customer support available. Contact us for any questions or concerns.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="text-center mt-4">
+      <div className="text-center mt-5">
         <Link href="/products" className="btn btn-outline-primary">
           <i className="bi bi-arrow-left me-2"></i>Back to Products
         </Link>

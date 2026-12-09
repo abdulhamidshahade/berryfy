@@ -108,9 +108,8 @@ function ProductsHeader({ category, searchTerm, totalCount }: {
             <h1 className="h2 h1-md fw-bold mb-3">
               <i className="bi bi-shop me-2"></i>{categoryText}{searchText}
             </h1>
-            <p className="mb-0">
-              Discover our amazing collection of high-quality products{countText}.
-              Find exactly what you&apos;re looking for with great prices and excellent service.
+            <p className="mb-0 text-white-75">
+              Browse the live catalog of this dedicated Berryfy store{countText} — filter by category, search, or sort items.
             </p>
           </div>
           <div className="col-lg-4 text-end d-none d-lg-block">
