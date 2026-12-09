@@ -144,7 +144,7 @@ async function loadInventoryHistoryPage({ params }: PageProps) {
                   </div>
                   <div className="col-auto">
                     <Link 
-                      href={`/admin/products/${product.id}/edit`}
+                      href={`/admin/products/update/${product.id}`}
                       className="btn btn-light btn-sm"
                     >
                       <i className="bi bi-pencil-square me-1"></i>
