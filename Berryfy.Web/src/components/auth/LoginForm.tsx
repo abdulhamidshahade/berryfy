@@ -7,8 +7,9 @@ interface LoginFormProps {
   redirectTo?: string;
 }
 
-const SUPER_ADMIN_EMAIL = 'abdulhamidshahade@berryfy.org';
-const SUPER_ADMIN_PASSWORD = 'lkjflajljlka@32lkjA32';
+const SUPER_ADMIN_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || 'abdulhamidshahade@berryfy.org';
+const SUPER_ADMIN_PASSWORD = process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || 'lkjflajljlka@32lkjA32';
+const SHOW_DEMO_HELPERS = process.env.NEXT_PUBLIC_SHOW_DEMO_LOGIN !== 'false';
 
 export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
   const [mode, setMode] = useState<'user' | 'superAdmin'>('user');
@@ -38,34 +39,36 @@ export default function LoginForm({ redirectTo = '/' }: LoginFormProps) {
           <p className="text-muted">Welcome back! Please sign in to your account.</p>
         </div>
 
-        <div className="mb-4">
-          <label className="form-label small text-muted mb-2 d-block text-center">
-            Sign in as
-          </label>
-          <div className="btn-group w-100" role="group" aria-label="Account type">
-            <button
-              type="button"
-              className={`btn btn-outline-primary ${mode === 'user' ? 'active' : ''}`}
-              onClick={selectUser}
-            >
-              <i className="bi bi-person me-1"></i>
-              User
-            </button>
-            <button
-              type="button"
-              className={`btn btn-outline-primary ${mode === 'superAdmin' ? 'active' : ''}`}
-              onClick={selectSuperAdmin}
-            >
-              <i className="bi bi-shield-lock me-1"></i>
-              Super Admin
-            </button>
+        {SHOW_DEMO_HELPERS && (
+          <div className="mb-4">
+            <label className="form-label small text-muted mb-2 d-block text-center">
+              Sign in as
+            </label>
+            <div className="btn-group w-100" role="group" aria-label="Account type">
+              <button
+                type="button"
+                className={`btn btn-outline-primary ${mode === 'user' ? 'active' : ''}`}
+                onClick={selectUser}
+              >
+                <i className="bi bi-person me-1"></i>
+                User
+              </button>
+              <button
+                type="button"
+                className={`btn btn-outline-primary ${mode === 'superAdmin' ? 'active' : ''}`}
+                onClick={selectSuperAdmin}
+              >
+                <i className="bi bi-shield-lock me-1"></i>
+                Super Admin
+              </button>
+            </div>
+            {mode === 'superAdmin' && (
+              <p className="small text-muted mt-2 mb-0 text-center">
+                Credentials are filled in for you—press <strong>Sign In</strong> to continue.
+              </p>
+            )}
           </div>
-          {mode === 'superAdmin' && (
-            <p className="small text-muted mt-2 mb-0 text-center">
-              Credentials are filled in for you—press <strong>Sign In</strong> to continue.
-            </p>
-          )}
-        </div>
+        )}
 
         <form action={loginFormSubmitAction}>
           <input type="hidden" name="redirectTo" value={redirectTo || '/'} />
