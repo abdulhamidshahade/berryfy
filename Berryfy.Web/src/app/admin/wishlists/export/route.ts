@@ -10,10 +10,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Add role checking here if needed
-    // if (!user.roles?.includes('Admin')) {
-    //   return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    // }
+    const isAdmin = user.roles?.some(
+      (r) => r.toLowerCase() === 'admin' || r.toLowerCase() === 'superadmin'
+    );
+    if (!isAdmin) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
     const { searchParams } = new URL(request.url);
     const format = searchParams.get('format') || 'json';
