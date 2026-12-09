@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProduct } from '../../../../../lib/actions/product-actions';
 import { updateProduct } from '../../../../../lib/actions/product-actions';
 import { getInventoryHistory } from '../../../../../lib/actions/inventory-actions';
+import InventoryManager from '../../../../../components/admin/InventoryManager';
 
 interface PageProps {
   params: Promise<{
@@ -24,7 +25,10 @@ export default async function InventoryEditProductPage({ params }: PageProps) {
     notFound();
   }
 
-  const product = await getProduct(productId);
+  const [product, inventoryHistory] = await Promise.all([
+    getProduct(productId),
+    getInventoryHistory(productId, 20).catch(() => []),
+  ]);
 
   if (!product) {
     notFound();
@@ -256,7 +260,7 @@ export default async function InventoryEditProductPage({ params }: PageProps) {
                         Cancel
                       </Link>
                       <Link
-                        href={`/admin/products/${product.id}/edit`}
+                        href={`/admin/products/update/${product.id}`}
                         className="btn btn-outline-primary"
                       >
                         <i className="bi bi-gear me-2"></i>
@@ -349,6 +353,7 @@ export default async function InventoryEditProductPage({ params }: PageProps) {
           </div>
         </div>
       </div>
+      <InventoryManager product={product} inventoryHistory={inventoryHistory || []} />
     </div>
   );
-} 
+}
