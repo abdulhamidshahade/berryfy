@@ -1,65 +1,67 @@
-version: '3.9'
-
 services:
-  # SQL Server Database
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: berryfy-sqlserver
+  # PostgreSQL 18 Database
+  db:
+    image: postgres:18
+    container_name: berryfy-db
+    restart: unless-stopped
     environment:
-      - ACCEPT_EULA=Y
-      - SA_PASSWORD=${SA_PASSWORD}
-      - MSSQL_PID=Express
-      - MSSQL_MEMORY_LIMIT_MB=4096
-      - MSSQL_COLLATION=SQL_Latin1_General_CP1_CI_AS
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5434:5432"
     volumes:
-      - sqlserver_data:/var/opt/mssql
+      - postgres_data:/var/lib/postgresql
     networks:
       - berryfy-network
     deploy:
       resources:
         limits:
-          memory: 4G
-        reservations:
           memory: 2G
+        reservations:
+          memory: 512M
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P ${SA_PASSWORD} -C -Q \"IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'Berryfy') CREATE DATABASE [Berryfy]; SELECT 1\""]
-      interval: 15s
-      timeout: 15s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
       retries: 10
-      start_period: 90s
+      start_period: 30s
 
-  # Backend API
+  # Backend API (.NET 9)
   backend:
     build:
       context: .
       dockerfile: Berryfy.API/Dockerfile
     container_name: berryfy-backend
+    restart: unless-stopped
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:7105
-      - AllowedHosts=${ALLOWED_HOSTS};localhost;127.0.0.1;backend
-      - Cors__Origins=http://localhost:30305;http://frontend:30305
+      - AllowedHosts=${ALLOWED_HOSTS:-*};localhost;127.0.0.1;backend
+      - Cors__Origins=${Cors__Origins:-http://localhost:30305;http://frontend:30305;https://demo.berryfy.org;https://berryfy.org}
       - Database__RunMigrationsOnStartup=true
       - Database__RunSeedOnStartup=true
       - SEED_SUPERADMIN_EMAIL=${SEED_SUPERADMIN_EMAIL}
-      - SEED_SUPERADMIN_FIRSTNAME=${SEED_SUPERADMIN_FIRSTNAME:-Admin}
-      - SEED_SUPERADMIN_LASTNAME=${SEED_SUPERADMIN_LASTNAME:-User}
+      - SEED_SUPERADMIN_FIRSTNAME=${SEED_SUPERADMIN_FIRSTNAME}
+      - SEED_SUPERADMIN_LASTNAME=${SEED_SUPERADMIN_LASTNAME}
       - SEED_SUPERADMIN_PASSWORD=${SEED_SUPERADMIN_PASSWORD}
-      - ConnectionStrings__MSSQLServer=Server=sqlserver,1433;Database=Berryfy;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Connection Timeout=60;Command Timeout=120;MultipleActiveResultSets=true;
+      - ConnectionStrings__Postgres=Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__PostgreSQLServer=Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - ConnectionStrings__PostgreConnectionString=Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - ApiSettings__JwtOptions__SecretKey=${ApiSettings__JwtOptions__SecretKey}
       - ApiSettings__JwtOptions__Issuer=https://berryfy.org
       - ApiSettings__JwtOptions__Audience=berryfy-api
       - ApiSettings__JwtOptions__RequireHttps=false
       - OpenApi__EnableInProduction=true
-      - App__BaseUrl=https://demo.berryfy.org
+      - App__BaseUrl=${App__BaseUrl}
       - App__AppName=Berryfy
       - App__Version=1.0.0
-      - ResendSettings__ApiKey=${ResendSettings__ApiKey:-${RESEND_API_KEY:-${RESEND_APITOKEN}}}
+      - ResendSettings__ApiKey=${ResendSettings__ApiKey:-${RESEND_API_KEY:-${RESEND_APITOKEN:-}}}
       - ResendSettings__From=${ResendSettings__From:-support@berryfy.org}
     ports:
       - "127.0.0.1:7105:7105"
     depends_on:
-      sqlserver:
+      db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7105/health/live"]
@@ -70,28 +72,31 @@ services:
     networks:
       - berryfy-network
 
-  # Frontend Web App
+  # Frontend Web App (Next.js 16)
   frontend:
     build:
       context: ./Berryfy.Web
       dockerfile: Dockerfile
     container_name: berryfy-frontend
+    restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_API_URL=http://backend:7105
-      - NEXT_PUBLIC_API_BASE_URL=http://backend:7105/api
-      - NEXT_PUBLIC_APP_URL=http://localhost:30305
-      - API_BASE_PRODUCT=http://backend:7105/api/Products
-      - API_BASE_CATEGORY=http://backend:7105/api/Categories
+      - PORT=30305
+      - API_BASE_URL=http://backend:7105/api
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://backend:7105}
+      - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-http://backend:7105/api}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:30305}
+      - API_BASE_PRODUCT=http://backend:7105/api/products
+      - API_BASE_CATEGORY=http://backend:7105/api/global-categories
       - API_BASE_SHOPPING_CART=http://backend:7105/api/shopping-carts
-      - API_BASE_AUTH=http://backend:7105/api/Auth
-      - API_BASE_PAYMENT=http://backend:7105/api/Payments
-      - API_BASE_COUPON=http://backend:7105/api/Coupons
+      - API_BASE_AUTH=http://backend:7105/api/auth
+      - API_BASE_PAYMENT=http://backend:7105/api/payments
+      - API_BASE_COUPON=http://backend:7105/api/coupons
       - API_BASE_ROLE_MANAGEMENT=http://backend:7105/api/role-managements
       - API_BASE_WISHLIST=http://backend:7105/api/Wishlists
       - API_BASE_ORDER=http://backend:7105/api/Orders
       - API_BASE_INVENTORY=http://backend:7105/api/Inventories
-      - USE_CLOUDFLARE=false
+      - USE_CLOUDFLARE=${USE_CLOUDFLARE:-false}
       - COOKIE_SECURE=${COOKIE_SECURE:-false}
     ports:
       - "127.0.0.1:30305:30305"
@@ -102,9 +107,8 @@ services:
       - berryfy-network
 
 volumes:
-  sqlserver_data:
+  postgres_data:
     driver: local
-
 
 networks:
   berryfy-network:
