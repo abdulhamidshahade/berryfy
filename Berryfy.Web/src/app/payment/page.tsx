@@ -106,8 +106,8 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
   };
 
   const orderAmount = order?.total || parseFloat(amount || '0');
-  const processingFee = orderAmount * 0.029 + 0.30;
-  const total = orderAmount + processingFee;
+  const processingFee = 0;
+  const total = orderAmount;
 
   const hasSavedData = !!(savedPaymentData || savedCheckoutData || order);
 
@@ -215,7 +215,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
               <div className="card-body">
                 <form action={processPayment}>
                   {orderId && <input type="hidden" name="orderId" value={orderId} />}
-                  <input type="hidden" name="amount" value={amount} />
+                  <input type="hidden" name="amount" value={orderAmount} />
                   <input type="hidden" name="currency" value="USD" />
                   <input type="hidden" name="provider" value="stripe" />
                   
