@@ -1,6 +1,42 @@
 :root {
+  /* Berryfy.org Brand Palette */
+  --berryfy-primary: #667eea;
+  --berryfy-primary-dark: #5a67d8;
+  --berryfy-primary-end: #764ba2;
+  --berryfy-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --berryfy-gradient-hover: linear-gradient(135deg, #5a67d8 0%, #6b4196 100%);
+  --berryfy-gradient-soft: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+  --berryfy-footer-gradient: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
+
+  --berryfy-text: #1e293b;
+  --berryfy-text-secondary: #475569;
+  --berryfy-text-muted: #64748b;
+  --berryfy-bg-light: #f8fafc;
+  --berryfy-bg-subtle: #f1f5f9;
+  --berryfy-border: rgba(0, 0, 0, 0.07);
+
+  --berryfy-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --berryfy-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1e293b;
+
+  /* Bootstrap 5 Theme Variable Overrides */
+  --bs-primary: #667eea;
+  --bs-primary-rgb: 102, 126, 234;
+  --bs-primary-text-emphasis: #434190;
+  --bs-primary-bg-subtle: #e0e7ff;
+  --bs-primary-border-subtle: #c7d2fe;
+  --bs-link-color: #667eea;
+  --bs-link-color-rgb: 102, 126, 234;
+  --bs-link-hover-color: #5a67d8;
+  --bs-link-hover-color-rgb: 90, 103, 216;
+  --bs-focus-ring-color: rgba(102, 126, 234, 0.25);
+  --bs-body-color: #1e293b;
+  --bs-body-color-rgb: 30, 41, 59;
+  --bs-secondary-color: #64748b;
+  --bs-light: #f8fafc;
+  --bs-light-rgb: 248, 250, 252;
 }
 
 html,
@@ -11,8 +47,8 @@ body {
 }
 
 body {
-  color: #212529;
-  background: #ffffff;
+  color: var(--berryfy-text);
+  background: var(--background);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -27,7 +63,7 @@ body {
 
 /* Focus styles for accessibility - only show for keyboard navigation */
 *:focus {
-  outline: 2px solid #0d6efd;
+  outline: 2px solid var(--berryfy-primary);
   outline-offset: 2px;
 }
 
@@ -40,22 +76,200 @@ a {
   text-decoration: none;
 }
 
+/* ===== Berryfy.org Theme Overrides for Bootstrap ===== */
+
+/* Navbar */
+.navbar.bg-primary {
+  background: var(--berryfy-gradient) !important;
+  box-shadow: var(--berryfy-shadow-md);
+}
+
+.navbar.bg-primary .nav-link {
+  color: rgba(255, 255, 255, 0.88) !important;
+  border-radius: 0.625rem;
+  transition: all 0.25s ease;
+}
+
+.navbar.bg-primary .nav-link:hover,
+.navbar.bg-primary .nav-link.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Primary Banners, Hero Sections & Card Headers */
+section.bg-primary,
+div.bg-primary.text-white,
+.card.bg-primary,
+.card-header.bg-primary:not([class*="bg-opacity-"]),
+.berryfy-gradient-bg {
+  background: var(--berryfy-gradient) !important;
+}
+
+/* Solid Primary Utilities (respecting bg-opacity-*) */
+.bg-primary {
+  background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1)) !important;
+}
+
+.text-primary {
+  color: var(--berryfy-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--berryfy-primary) !important;
+}
+
+.badge.bg-primary,
+.progress-bar.bg-primary {
+  background: var(--berryfy-gradient) !important;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--berryfy-primary);
+  --bs-btn-border-color: var(--berryfy-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--berryfy-primary-dark);
+  --bs-btn-hover-border-color: var(--berryfy-primary-dark);
+  --bs-btn-focus-shadow-rgb: 102, 126, 234;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--berryfy-primary-dark);
+  --bs-btn-active-border-color: var(--berryfy-primary-dark);
+  --bs-btn-disabled-color: #ffffff;
+  --bs-btn-disabled-bg: var(--berryfy-primary);
+  --bs-btn-disabled-border-color: var(--berryfy-primary);
+  background: var(--berryfy-gradient);
+  border-color: transparent;
+  box-shadow: var(--berryfy-shadow-sm);
+  transition: all 0.25s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: var(--berryfy-gradient-hover);
+  border-color: transparent;
+  box-shadow: var(--berryfy-shadow-md);
+}
+
+.btn-primary:active,
+.btn-primary.active {
+  background: var(--berryfy-gradient-hover) !important;
+  border-color: transparent !important;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--berryfy-primary);
+  --bs-btn-border-color: var(--berryfy-primary);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--berryfy-primary);
+  --bs-btn-hover-border-color: var(--berryfy-primary);
+  --bs-btn-focus-shadow-rgb: 102, 126, 234;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--berryfy-primary-dark);
+  --bs-btn-active-border-color: var(--berryfy-primary-dark);
+  --bs-btn-disabled-color: var(--berryfy-primary);
+  --bs-btn-disabled-border-color: var(--berryfy-primary);
+}
+
+/* Form controls, checks, pills, pagination, dropdown active */
+.form-control:focus,
+.form-select:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+}
+
+.form-check-input:checked {
+  background-color: var(--berryfy-primary);
+  border-color: var(--berryfy-primary);
+}
+
+.form-check-input:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link,
+.list-group-item.active,
+.dropdown-item.active,
+.dropdown-item:active {
+  background: var(--berryfy-gradient);
+  border-color: var(--berryfy-primary);
+  color: #ffffff;
+}
+
+.page-link {
+  color: var(--berryfy-primary);
+}
+
+.page-link:hover {
+  color: var(--berryfy-primary-dark);
+  background-color: #eef2ff;
+}
+
+.page-item.active .page-link {
+  background: var(--berryfy-gradient);
+  border-color: var(--berryfy-primary);
+  color: #ffffff;
+}
+
+/* Berryfy Hero & Footer Accents */
+.berryfy-text-gradient {
+  background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 60%, #e9d5ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.berryfy-hero-pill {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  border-radius: 9999px;
+}
+
+.berryfy-hero-cta {
+  color: var(--berryfy-primary-dark) !important;
+  font-weight: 600;
+  box-shadow: var(--berryfy-shadow-sm);
+}
+
+.berryfy-hero-cta:hover {
+  background-color: #f8fafc !important;
+  color: var(--berryfy-primary-end) !important;
+  box-shadow: var(--berryfy-shadow-md);
+}
+
+.berryfy-footer,
+.berryfy-dark-section {
+  background: var(--berryfy-footer-gradient) !important;
+}
+
+.berryfy-accent-light {
+  color: #c7d2fe !important;
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: #c7d2fe;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: var(--berryfy-primary);
 }
 
 /* Utility classes */

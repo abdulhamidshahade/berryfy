@@ -204,7 +204,7 @@ export default function OtpConfirmationForm({
                   width: '48px',
                   height: '56px',
                   borderRadius: '8px',
-                  borderColor: digit ? '#0d6efd' : undefined,
+                  borderColor: digit ? '#667eea' : undefined,
                   caretColor: 'transparent',
                 }}
                 aria-label={`Digit ${i + 1}`}

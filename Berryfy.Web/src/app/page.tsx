@@ -15,14 +15,14 @@ function HeroSection() {
           <div className="col-lg-6">
             <div className="hero-content">
               <h1 className="display-4 fw-bold mb-4">
-                Welcome to <span className="text-warning">Berryfy</span>
+                Welcome to <span className="berryfy-text-gradient">Berryfy</span>
               </h1>
-              <p className="lead mb-4">
+              <p className="lead mb-4 text-white-75">
                 Discover amazing products with unbeatable prices. Your one-stop destination 
                 for quality shopping with fast delivery and excellent customer service.
               </p>
               <div className="d-flex gap-3 flex-wrap">
-                <Link href="/products" className="btn btn-warning btn-lg px-4">
+                <Link href="/products" className="btn btn-light berryfy-hero-cta btn-lg px-4">
                   <i className="bi bi-shop me-2"></i>
                   Shop Now
                 </Link>
@@ -35,18 +35,18 @@ function HeroSection() {
           </div>
           <div className="col-lg-6 text-center">
             <div className="hero-image mt-4 mt-lg-0">
-              <i className="bi bi-bag-heart display-1 text-warning opacity-75"></i>
+              <i className="bi bi-bag-heart display-1 berryfy-accent-light opacity-75"></i>
                 <div className="mt-3">
                   <div className="d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                    <div className="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
                       <i className="bi bi-truck me-1"></i>
                       Free Shipping
                     </div>
-                    <div className="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
                       <i className="bi bi-shield-check me-1"></i>
                       Secure Payment
                     </div>
-                    <div className="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
                       <i className="bi bi-arrow-clockwise me-1"></i>
                       Easy Returns
                     </div>
@@ -382,7 +382,7 @@ function NewsletterSection() {
                     placeholder="Enter your email address"
                     required
                   />
-                  <button className="btn btn-warning" type="submit">
+                  <button className="btn btn-light berryfy-hero-cta" type="submit">
                     <i className="bi bi-envelope me-1"></i>
                     Subscribe
                   </button>
@@ -408,15 +408,15 @@ function StatsSection() {
   ];
 
   return (
-    <section className="py-5 bg-dark text-white">
+    <section className="py-5 berryfy-dark-section text-white">
       <div className="container">
         <div className="row g-4">
           {stats.map((stat, index) => (
             <div key={index} className="col-md-6 col-lg-3 text-center">
               <div className="mb-3">
-                <i className={`${stat.icon} display-4 text-warning`}></i>
+                <i className={`${stat.icon} display-4 berryfy-accent-light`}></i>
               </div>
-              <h3 className="display-6 fw-bold text-warning">{stat.number}</h3>
+              <h3 className="display-6 fw-bold berryfy-text-gradient">{stat.number}</h3>
               <p className="text-light">{stat.label}</p>
             </div>
           ))}

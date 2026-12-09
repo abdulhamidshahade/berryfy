@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import "./globals.css";
 import Navigation from "../components/layout/Navigation";
 import { CartProvider } from "../components/cart/CartProvider";
 import { getCart } from "../lib/actions/cart-actions";
@@ -51,7 +51,7 @@ export default async function RootLayout({
             strategy="afterInteractive"
           />
           </main>
-          <footer className="bg-dark text-light py-4 mt-5">
+          <footer className="berryfy-footer text-light py-4 mt-5">
             <div className="container">
               <div className="row">
                 <div className="col-md-6">

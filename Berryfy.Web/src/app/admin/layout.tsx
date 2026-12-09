@@ -3,8 +3,6 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '../../lib/actions/auth-actions';
 import MiniCart from '../../components/cart/MiniCart';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.css';
 
 
 interface AdminLayoutProps {

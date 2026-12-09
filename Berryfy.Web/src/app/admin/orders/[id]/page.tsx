@@ -452,7 +452,7 @@ export default async function OrderDetailsPage({ params, searchParams }: Props) 
                       background: '#f8f9fa',
                       padding: '12px 16px',
                       borderRadius: '8px',
-                      borderLeft: '3px solid #0d6efd'
+                      borderLeft: '3px solid #667eea'
                     }}
                   >
                     <div className="fw-semibold">Order Created</div>
@@ -489,7 +489,7 @@ export default async function OrderDetailsPage({ params, searchParams }: Props) 
                         background: '#f8f9fa',
                         padding: '12px 16px',
                         borderRadius: '8px',
-                        borderLeft: '3px solid #0d6efd'
+                        borderLeft: '3px solid #667eea'
                       }}
                     >
                       <div className="fw-semibold">Payment Received</div>
@@ -527,7 +527,7 @@ export default async function OrderDetailsPage({ params, searchParams }: Props) 
                         background: '#f8f9fa',
                         padding: '12px 16px',
                         borderRadius: '8px',
-                        borderLeft: '3px solid #0d6efd'
+                        borderLeft: '3px solid #667eea'
                       }}
                     >
                       <div className="fw-semibold">Order Completed</div>
@@ -565,7 +565,7 @@ export default async function OrderDetailsPage({ params, searchParams }: Props) 
                         background: '#f8f9fa',
                         padding: '12px 16px',
                         borderRadius: '8px',
-                        borderLeft: '3px solid #0d6efd'
+                        borderLeft: '3px solid #667eea'
                       }}
                     >
                       <div className="fw-semibold">Order Cancelled</div>
