@@ -16,6 +16,8 @@ interface SearchParams {
   success?: string;
   error?: string;
   status?: string;
+  page?: string;
+  search?: string;
 }
 
 function SuccessAlert({ message }: { message: string }) {
@@ -59,16 +61,29 @@ function ErrorAlert({ message }: { message: string }) {
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: SearchParams
+  searchParams: Promise<SearchParams>
 }) {
-  const { success, error, status } = searchParams;
+  const { success, error, status, page, search } = await searchParams;
+  const currentPage = Math.max(1, parseInt(page || '1', 10) || 1);
+  const pageSize = 50;
   const orderService = new OrderService();
   
   let orders;
   if (status && status !== 'all') {
-    orders = await orderService.getOrdersByStatus(parseInt(status) as OrderStatus, 1, 50);
+    orders = await orderService.getOrdersByStatus(parseInt(status) as OrderStatus, currentPage, pageSize);
   } else {
-    orders = await orderService.getAllOrders(1, 50);
+    orders = await orderService.getAllOrders(currentPage, pageSize);
+  }
+
+  if (search) {
+    const q = search.toLowerCase();
+    orders = orders.filter(
+      (o) =>
+        o.referenceNumber?.toLowerCase().includes(q) ||
+        o.id.toString().includes(q) ||
+        o.shippingName?.toLowerCase().includes(q) ||
+        o.customerEmail?.toLowerCase().includes(q)
+    );
   }
 
   return (
@@ -290,7 +305,14 @@ export default async function AdminOrdersPage({
                           </li>
                           {order.status === OrderStatus.Pending && (
                             <li>
-                              <ProcessOrderModal orderId={order.id} />
+                              <button
+                                className="dropdown-item text-primary"
+                                type="button"
+                                data-bs-toggle="modal"
+                                data-bs-target={`#processModal-${order.id}`}
+                              >
+                                <i className="bi bi-gear me-2"></i>Process Order
+                              </button>
                             </li>
                           )}
                           {!order.isPaid && (
@@ -351,24 +373,28 @@ export default async function AdminOrdersPage({
           <div className="card-footer bg-white border-top">
             <div className="d-flex justify-content-between align-items-start align-items-sm-center flex-wrap gap-2">
               <div className="text-muted small">
-                Showing {orders.length} orders
+                Showing {orders.length} orders (Page {currentPage})
               </div>
               <nav>
                 <ul className="pagination pagination-sm mb-0">
-                  <li className="page-item disabled">
-                    <span className="page-link">Previous</span>
+                  <li className={`page-item ${currentPage <= 1 ? 'disabled' : ''}`}>
+                    {currentPage <= 1 ? (
+                      <span className="page-link">Previous</span>
+                    ) : (
+                      <Link className="page-link" href={`/admin/orders?page=${currentPage - 1}${status ? `&status=${status}` : ''}`}>Previous</Link>
+                    )}
                   </li>
-                  <li className="page-item active">
-                    <span className="page-link">1</span>
-                  </li>
-                  <li className="page-item">
-                    <Link className="page-link" href="/admin/orders?page=2">2</Link>
-                  </li>
-                  <li className="page-item">
-                    <Link className="page-link" href="/admin/orders?page=3">3</Link>
-                  </li>
-                  <li className="page-item">
-                    <Link className="page-link" href="/admin/orders?page=2">Next</Link>
+                  {[1, 2, 3].map((p) => (
+                    <li key={p} className={`page-item ${currentPage === p ? 'active' : ''}`}>
+                      <Link className="page-link" href={`/admin/orders?page=${p}${status ? `&status=${status}` : ''}`}>{p}</Link>
+                    </li>
+                  ))}
+                  <li className={`page-item ${orders.length < pageSize ? 'disabled' : ''}`}>
+                    {orders.length < pageSize ? (
+                      <span className="page-link">Next</span>
+                    ) : (
+                      <Link className="page-link" href={`/admin/orders?page=${currentPage + 1}${status ? `&status=${status}` : ''}`}>Next</Link>
+                    )}
                   </li>
                 </ul>
               </nav>
@@ -380,6 +406,7 @@ export default async function AdminOrdersPage({
       {orders.map((order) => (
         <div key={`modals-${order.id}`}>
           <StatusUpdateModal orderId={order.id} currentStatus={order.status} />
+          <ProcessOrderModal orderId={order.id} />
           <CancelOrderModal orderId={order.id} />
           <RefundOrderModal orderId={order.id} />
           <MarkPaidModal orderId={order.id} />
