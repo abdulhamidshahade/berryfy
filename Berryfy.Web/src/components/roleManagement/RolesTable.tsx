@@ -1,3 +1,4 @@
+import React from 'react';
 import { Role, UserWithRoles } from '../../types/roleManagement';
 import { updateRoleAction, deleteRoleAction } from '../../lib/actions/roleManagement';
 
@@ -170,8 +171,8 @@ export default function RolesTable({
                   const roleCanBeDeleted = canDeleteRole(role);
                   
                   return (
-                    <>
-                      <tr key={role.id} className={isExpanded || isEditing ? 'table-primary bg-opacity-10' : ''}>
+                    <React.Fragment key={role.id}>
+                      <tr className={isExpanded || isEditing ? 'table-primary bg-opacity-10' : ''}>
                         <td className="py-3">
                           <div className="d-flex align-items-center">
                             <div className="me-3">
@@ -416,7 +417,7 @@ export default function RolesTable({
                           </td>
                         </tr>
                       )}
-                    </>
+                    </React.Fragment>
                   );
                 })
               )}
