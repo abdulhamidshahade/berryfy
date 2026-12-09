@@ -504,7 +504,7 @@ export default function UserManagement({
       )}
 
       {showModal === 'promote' && (
-        <PromoteUserOverlay regularUsers={regularUsers.filter(u => !u.emailConfirmed)} adminRoles={adminRoles} />
+        <PromoteUserOverlay regularUsers={regularUsers.filter(u => u.emailConfirmed)} adminRoles={adminRoles} />
       )}
 
       {showModal === 'create' && (
