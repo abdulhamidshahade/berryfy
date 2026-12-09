@@ -30,13 +30,13 @@ export default async function AdminInventoryPage() {
               <i className="bi bi-arrow-left me-2"></i>
               Back to Dashboard
             </Link>
-            <button 
-              onClick={() => window.location.reload()} 
+            <Link 
+              href="/admin/inventory"
               className="btn btn-primary"
             >
               <i className="bi bi-arrow-clockwise me-2"></i>
               Try Again
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -286,7 +286,7 @@ async function loadAdminInventoryPage() {
                                   <i className="bi bi-pencil-square"></i>
                                 </Link>
                                 <Link 
-                                  href={`/admin/products/${product.id}/edit`}
+                                  href={`/admin/products/update/${product.id}`}
                                   className="btn btn-outline-secondary"
                                   title="Edit Product"
                                 >
