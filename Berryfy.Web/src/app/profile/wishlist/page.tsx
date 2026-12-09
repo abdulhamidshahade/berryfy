@@ -9,6 +9,7 @@ interface WishlistPageProps {
   searchParams: Promise<{
     modal?: string;
     id?: string;
+    wishlistId?: string;
     productId?: string;
     success?: string;
     error?: string;
@@ -22,12 +23,13 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
     redirect('/auth/login?redirectTo=/wishlist');
   }
 
-  let wishlists;
+  let wishlists: Awaited<ReturnType<typeof getUserWishlists>> = [];
+  let loadError: string | undefined;
   try {
     wishlists = await getUserWishlists();
   } catch (error) {
     console.error('Failed to fetch wishlists:', error);
-    redirect('/profile/wishlist?error=' + encodeURIComponent('Failed to load wishlists'));
+    loadError = 'Failed to load wishlists';
   }
 
   return (
@@ -38,10 +40,10 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
             wishlists={wishlists}
             currentUser={user}
             showModal={resolvedSearchParams.modal}
-            selectedWishlistId={resolvedSearchParams.id}
+            selectedWishlistId={resolvedSearchParams.id || resolvedSearchParams.wishlistId}
             selectedProductId={resolvedSearchParams.productId}
             success={resolvedSearchParams.success}
-            error={resolvedSearchParams.error}
+            error={resolvedSearchParams.error || loadError}
           />
         </div>
       </div>
