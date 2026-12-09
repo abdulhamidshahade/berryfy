@@ -7,9 +7,10 @@ import { applyCoupon, removeCoupon, CouponActionState } from '../../lib/actions/
 interface CouponSectionProps {
   appliedCoupons: CartCouponDto[];
   couponError?: string;
+  initialCode?: string;
 }
 
-export default function CouponSection({ appliedCoupons, couponError }: CouponSectionProps) {
+export default function CouponSection({ appliedCoupons, couponError, initialCode }: CouponSectionProps) {
   const [state, formAction, isPending] = useActionState<CouponActionState, FormData>(
     applyCoupon,
     null
@@ -32,6 +33,7 @@ export default function CouponSection({ appliedCoupons, couponError }: CouponSec
               <input
                 type="text"
                 name="couponCode"
+                defaultValue={initialCode || ''}
                 className={`form-control ${state?.error ? 'is-invalid' : state?.success ? 'is-valid' : ''}`}
                 placeholder="Enter coupon code"
                 required
