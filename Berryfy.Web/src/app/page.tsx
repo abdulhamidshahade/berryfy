@@ -18,13 +18,13 @@ function HeroSection() {
                 Welcome to <span className="berryfy-text-gradient">Berryfy</span>
               </h1>
               <p className="lead mb-4 text-white-75">
-                Discover amazing products with unbeatable prices. Your one-stop destination 
-                for quality shopping with fast delivery and excellent customer service.
+                Explore a live Berryfy storefront — your own private, single-tenant online store
+                that anyone in the world can launch in one click with complete brand and data ownership.
               </p>
               <div className="d-flex gap-3 flex-wrap">
                 <Link href="/products" className="btn btn-light berryfy-hero-cta btn-lg px-4">
                   <i className="bi bi-shop me-2"></i>
-                  Shop Now
+                  Explore Products
                 </Link>
                 <Link href="/categories" className="btn btn-outline-light btn-lg px-4">
                   <i className="bi bi-grid me-2"></i>
@@ -39,16 +39,16 @@ function HeroSection() {
                 <div className="mt-3">
                   <div className="d-flex justify-content-center align-items-center gap-2 flex-wrap">
                     <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-truck me-1"></i>
-                      Free Shipping
+                      <i className="bi bi-lightning-charge me-1"></i>
+                      One-Click Store
                     </div>
                     <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-shield-check me-1"></i>
-                      Secure Payment
+                      <i className="bi bi-house-lock me-1"></i>
+                      Single-Tenant
                     </div>
                     <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-arrow-clockwise me-1"></i>
-                      Easy Returns
+                      <i className="bi bi-globe2 me-1"></i>
+                      For Anyone Worldwide
                     </div>
                   </div>
                 </div>
@@ -64,27 +64,27 @@ function FeaturesSection() {
   const features = [
     {
       icon: 'bi-lightning-charge',
-      title: 'Fast Delivery',
-      description: 'Get your orders delivered quickly with our express shipping options.',
-      color: 'text-warning'
+      title: 'One-Click Launch',
+      description: 'Start your own online store in one click — no setup hassle, built for any user anywhere in the world.',
+      color: 'text-primary'
     },
     {
-      icon: 'bi-shield-check',
-      title: 'Secure Shopping',
-      description: 'Shop with confidence using our secure payment gateway and data protection.',
+      icon: 'bi-house-lock',
+      title: 'Dedicated Single-Tenant',
+      description: 'Your store is 100% private and isolated to your business — your brand, your customers, and your data only.',
       color: 'text-success'
     },
     {
-      icon: 'bi-headset',
-      title: '24/7 Support',
-      description: 'Our customer support team is always ready to help you with any questions.',
-      color: 'text-info'
+      icon: 'bi-shop-window',
+      title: 'Complete Storefront',
+      description: 'Product catalog, categories, search, wishlists, promo codes, and smooth checkout ready from day one.',
+      color: 'text-primary'
     },
     {
-      icon: 'bi-arrow-clockwise',
-      title: 'Easy Returns',
-      description: 'Not satisfied? Return your items hassle-free within 30 days.',
-      color: 'text-danger'
+      icon: 'bi-speedometer2',
+      title: 'All-in-One Control',
+      description: 'Manage products, inventory, orders, payments, customers, and staff roles from one clean owner dashboard.',
+      color: 'text-success'
     }
   ];
 
@@ -93,8 +93,8 @@ function FeaturesSection() {
       <div className="container">
         <div className="row">
           <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">Why Choose Berryfy?</h2>
-            <p className="lead text-muted">Experience the best online shopping with our premium features</p>
+            <h2 className="display-5 fw-bold text-dark">Your Own Dedicated Store in One Click</h2>
+            <p className="lead text-muted">Everything any seller in the world needs to launch and run an independent online store</p>
           </div>
         </div>
         <div className="row g-4">
@@ -305,93 +305,37 @@ async function FeaturedProductsSection() {
   );
 }
 
-function TestimonialsSection() {
-  const testimonials = [
-    {
-      name: "Sarah Johnson",
-      role: "Verified Customer",
-      content: "Amazing shopping experience! Fast delivery and excellent customer service. Highly recommended!",
-      rating: 5
-    },
-    {
-      name: "Mike Chen",
-      role: "Regular Customer",
-      content: "Great product quality and competitive prices. Berryfy has become my go-to online store.",
-      rating: 5
-    },
-    {
-      name: "Emily Davis",
-      role: "Happy Customer",
-      content: "Love the user-friendly website and the wide variety of products. Shopping here is always a pleasure!",
-      rating: 5
-    }
-  ];
-
-  return (
-    <section className="py-5">
-      <div className="container">
-        <div className="row">
-          <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">What Our Customers Say</h2>
-            <p className="lead text-muted">Don&apos;t just take our word for it - hear from our satisfied customers</p>
-          </div>
-        </div>
-        <div className="row g-4">
-          {testimonials.map((testimonial, index) => (
-            <div key={index} className="col-md-4">
-              <div className="card border-0 shadow-sm h-100">
-                <div className="card-body text-center p-4">
-                  <div className="mb-3">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <i key={i} className="bi bi-star-fill text-warning"></i>
-                    ))}
-                  </div>
-                  <p className="card-text text-muted mb-4">&quot;{testimonial.content}&quot;</p>
-                  <div className="mt-auto">
-                    <h6 className="fw-bold mb-0">{testimonial.name}</h6>
-                    <small className="text-muted">{testimonial.role}</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-
-function NewsletterSection() {
+function LaunchStoreSection() {
   return (
     <section className="py-5 bg-primary text-white">
       <div className="container">
         <div className="row justify-content-center">
           <div className="col-lg-8 text-center">
-            <h2 className="display-5 fw-bold mb-4">Stay Updated</h2>
-            <p className="lead mb-4">
-              Subscribe to our newsletter and be the first to know about new products, 
-              exclusive deals, and special offers!
+            <h2 className="display-5 fw-bold mb-4">Launch Your Dedicated Store in One Click</h2>
+            <p className="lead mb-4 text-white-75">
+              Every Berryfy store is single-tenant and 100% yours — built so anyone in the world
+              can own their storefront, brand, and customer relationships from day one.
             </p>
-            <form className="row g-3 justify-content-center">
-              <div className="col-md-6">
-                <div className="input-group input-group-lg">
-                  <input 
-                    type="email" 
-                    className="form-control" 
-                    placeholder="Enter your email address"
-                    required
-                  />
-                  <button className="btn btn-light berryfy-hero-cta" type="submit">
-                    <i className="bi bi-envelope me-1"></i>
-                    Subscribe
-                  </button>
-                </div>
-              </div>
-            </form>
-            <small className="text-light opacity-75 mt-2 d-block">
-              We respect your privacy. Unsubscribe at any time.
-            </small>
+            <div className="d-flex justify-content-center gap-3 flex-wrap">
+              <a
+                href="https://berryfy.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-light berryfy-hero-cta btn-lg px-4"
+              >
+                <i className="bi bi-globe2 me-2"></i>
+                Visit berryfy.org
+              </a>
+              <a
+                href="https://github.com/abdulhamidshahade/berryfy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light btn-lg px-4"
+              >
+                <i className="bi bi-github me-2"></i>
+                Source Code
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -437,13 +381,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <FeaturesSection />
       <CategoriesSection />
       <FeaturedProductsSection />
-      <TestimonialsSection />
-      <NewsletterSection />
+      <LaunchStoreSection />
     </>
   );
 }
 
 export const metadata = {
-  title: 'Berryfy - Your Shopping Destination',
-  description: 'Discover amazing products with unbeatable prices. Your one-stop destination for quality shopping with fast delivery and excellent customer service.',
+  title: 'Berryfy — Your Dedicated Online Store in One Click',
+  description: 'Explore a live single-tenant Berryfy store — a dedicated online store anyone in the world can launch in one click.',
 };

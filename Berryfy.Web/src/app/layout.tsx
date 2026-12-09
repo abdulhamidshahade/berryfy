@@ -23,8 +23,8 @@ const geistMono = Geist_Mono({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Berryfy - Your Shopping Destination",
-  description: "Shop the best products with our amazing shopping cart experience",
+  title: "Berryfy — Your Dedicated Online Store in One Click",
+  description: "Explore a live single-tenant Berryfy store — a dedicated online store anyone in the world can launch in one click.",
 };
 
 export default async function RootLayout({
@@ -56,7 +56,7 @@ export default async function RootLayout({
               <div className="row">
                 <div className="col-md-6">
                   <h5>Berryfy</h5>
-                  <p className="text-white-50">Your trusted shopping destination with server-side cart management.</p>
+                  <p className="text-white-50">Dedicated, single-tenant online stores anyone in the world can launch in one click.</p>
                 </div>
                 <div className="col-md-6 text-md-end">
                   <p className="text-white-50 mb-0">
