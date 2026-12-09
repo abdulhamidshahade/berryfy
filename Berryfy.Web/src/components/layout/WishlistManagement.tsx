@@ -290,6 +290,12 @@ export default function WishlistManagement({
       {showModal === 'bulk' && selectedWishlistId && (
         <BulkManageOverlay wishlist={wishlists.find(w => w.id === parseInt(selectedWishlistId))} />
       )}
+      {showModal === 'editItem' && selectedWishlistId && selectedProductId && (
+        <EditWishlistItemOverlay
+          wishlist={wishlists.find(w => w.id === parseInt(selectedWishlistId))}
+          productId={parseInt(selectedProductId)}
+        />
+      )}
     </>
   );
 }
@@ -727,4 +733,63 @@ function BulkManageOverlay({ wishlist }: { wishlist?: WishlistDto }) {
       </div>
     </div>
   );
-} 
+}
+
+function EditWishlistItemOverlay({ wishlist, productId }: { wishlist?: WishlistDto; productId: number }) {
+  if (!wishlist) return null;
+  const item = wishlist.items.find(i => i.productId === productId);
+  if (!item) return null;
+
+  return (
+    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+      <div className="modal-dialog">
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title">
+              <i className="bi bi-pencil me-2"></i>
+              Edit Item: {item.product.name}
+            </h5>
+            <a href={`/profile/wishlist?modal=bulk&id=${wishlist.id}`} className="btn-close"></a>
+          </div>
+          <form action={updateWishlistItem}>
+            <input type="hidden" name="wishlistId" value={wishlist.id} />
+            <input type="hidden" name="productId" value={item.productId} />
+            <div className="modal-body">
+              <div className="mb-3">
+                <label htmlFor="priority" className="form-label">Priority</label>
+                <select
+                  className="form-select"
+                  id="priority"
+                  name="priority"
+                  defaultValue={item.priority}
+                >
+                  <option value={WishlistPriority.Low}>Low</option>
+                  <option value={WishlistPriority.Medium}>Medium</option>
+                  <option value={WishlistPriority.High}>High</option>
+                </select>
+              </div>
+              <div className="mb-3">
+                <label htmlFor="notes" className="form-label">Notes</label>
+                <textarea
+                  className="form-control"
+                  id="notes"
+                  name="notes"
+                  rows={3}
+                  defaultValue={item.notes || ''}
+                  placeholder="Optional notes about this item..."
+                />
+              </div>
+            </div>
+            <div className="modal-footer">
+              <a href={`/profile/wishlist?modal=bulk&id=${wishlist.id}`} className="btn btn-secondary">Cancel</a>
+              <button type="submit" className="btn btn-primary">
+                <i className="bi bi-check2 me-1"></i>
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
