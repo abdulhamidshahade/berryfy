@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { getPaginatedProducts } from '../../lib/actions/product-actions';
+import { getCategories } from '../../lib/actions/category-actions';
 import ProductCard from '../../components/product/ProductCard';
 import Pagination from '../../components/shared/Pagination';
 import ProductSearchFilters from '../../components/product/ProductSearchFilters';
@@ -144,7 +145,13 @@ export default async function ProductsPage({ searchParams }: {
     isActive: true
   };
 
-  const paginationResult = await getPaginatedProducts(filter);
+  const [paginationResult, allCategories] = await Promise.all([
+    getPaginatedProducts(filter),
+    getCategories().catch(() => []),
+  ]);
+  const activeCategoryNames = allCategories
+    .filter((c) => c.isActive !== false)
+    .map((c) => c.name);
 
   return (
     <>
@@ -160,6 +167,7 @@ export default async function ProductsPage({ searchParams }: {
           currentSort={sortBy}
           currentSearch={searchTerm}
           currentPage={page}
+          availableCategories={activeCategoryNames}
         />
         
         <div className="mb-4">
