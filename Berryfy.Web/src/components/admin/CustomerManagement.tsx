@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { UserWithRoles } from '../../types/roleManagement';
 import {
   lockCustomerAccount,
@@ -89,7 +90,11 @@ export default function CustomerManagement({
       lastName: formData.get('lastName') as string || undefined,
       emailConfirmed: formData.get('emailConfirmed') === 'on'
     };
-    await updateCustomer(userId, userData);
+    const res = await updateCustomer(userId, userData);
+    if (res.success) {
+      redirect('/admin/customers?success=updated');
+    }
+    redirect(`/admin/customers?modal=edit&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to update customer')}`);
   };
 
   const handleCreateSubmit = async (formData: FormData) => {
@@ -103,20 +108,36 @@ export default function CustomerManagement({
       emailConfirmed: formData.get('emailConfirmed') === 'on',
       roles: ['User']
     };
-    await createCustomer(userData);
+    const res = await createCustomer(userData);
+    if (res.success) {
+      redirect('/admin/customers?success=created');
+    }
+    redirect(`/admin/customers?modal=create&error=${encodeURIComponent(res.error || 'Failed to create customer')}`);
   };
 
   const handleResetPasswordSubmit = async (formData: FormData) => {
     'use server';
     const userId = parseInt(formData.get('userId') as string);
     const newPassword = formData.get('newPassword') as string;
-    await resetCustomerPassword(userId, newPassword);
+    const confirmPassword = formData.get('confirmPassword') as string;
+    if (confirmPassword && newPassword !== confirmPassword) {
+      redirect(`/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent('Passwords do not match')}`);
+    }
+    const res = await resetCustomerPassword(userId, newPassword);
+    if (res.success) {
+      redirect('/admin/customers?success=password_reset');
+    }
+    redirect(`/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to reset password')}`);
   };
 
   const handleDeleteConfirm = async (formData: FormData) => {
     'use server';
     const userId = parseInt(formData.get('userId') as string);
-    await deleteCustomer(userId);
+    const res = await deleteCustomer(userId);
+    if (res.success) {
+      redirect('/admin/customers?success=deleted');
+    }
+    redirect(`/admin/customers?modal=delete&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to delete customer')}`);
   };
 
   return (
