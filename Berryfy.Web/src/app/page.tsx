@@ -399,33 +399,6 @@ function NewsletterSection() {
   );
 }
 
-function StatsSection() {
-  const stats = [
-    { number: "10,000+", label: "Happy Customers", icon: "bi-people" },
-    { number: "5,000+", label: "Products", icon: "bi-box-seam" },
-    { number: "50+", label: "Categories", icon: "bi-grid" },
-    { number: "99.9%", label: "Satisfaction Rate", icon: "bi-heart" }
-  ];
-
-  return (
-    <section className="py-5 berryfy-dark-section text-white">
-      <div className="container">
-        <div className="row g-4">
-          {stats.map((stat, index) => (
-            <div key={index} className="col-md-6 col-lg-3 text-center">
-              <div className="mb-3">
-                <i className={`${stat.icon} display-4 berryfy-accent-light`}></i>
-              </div>
-              <h3 className="display-6 fw-bold berryfy-text-gradient">{stat.number}</h3>
-              <p className="text-light">{stat.label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 interface HomePageProps {
   searchParams: Promise<{
     error?: string;
@@ -465,7 +438,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <CategoriesSection />
       <FeaturedProductsSection />
       <TestimonialsSection />
-      <StatsSection />
       <NewsletterSection />
     </>
   );
