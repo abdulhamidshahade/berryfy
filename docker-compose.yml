@@ -1,3 +1,5 @@
+name: demoberryfy
+
 services:
   # PostgreSQL 18 Database
   db:
