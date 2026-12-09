@@ -22,10 +22,15 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
+<<<<<<< HEAD
             set -e
 
             cd /var/www/berryfy
 
             GIT_SSH_COMMAND="ssh -i /home/raouf/.ssh/berryfy_deploy -o IdentitiesOnly=yes" git pull origin master
 
+=======
+            cd /var/www/berryfy
+            git pull origin master
+>>>>>>> 79bd3de7887763c7e60d58934769a90a1f19f28e
             docker compose up -d --build
