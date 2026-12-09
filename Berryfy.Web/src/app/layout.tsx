@@ -20,6 +20,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Berryfy - Your Shopping Destination",
   description: "Shop the best products with our amazing shopping cart experience",
