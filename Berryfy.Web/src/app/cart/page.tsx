@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 export default async function CartPage({
   searchParams,
 }: {
-  searchParams: Promise<{ confirm_clear?: string; error?: string; couponError?: string }>;
+  searchParams: Promise<{ confirm_clear?: string; error?: string; couponError?: string; code?: string }>;
 }) {
   try {
     return await loadCartPage({
@@ -51,7 +51,7 @@ export default async function CartPage({
 async function loadCartPage({
   searchParams,
 }: {
-  searchParams: Promise<{ confirm_clear?: string; error?: string; couponError?: string }>;
+  searchParams: Promise<{ confirm_clear?: string; error?: string; couponError?: string; code?: string }>;
 }) {
 
   
@@ -188,6 +188,7 @@ async function loadCartPage({
                 <CouponSection
                   appliedCoupons={cart.cartCoupons || []}
                   couponError={couponError}
+                  initialCode={search.code}
                 />
               )}
             </div>
