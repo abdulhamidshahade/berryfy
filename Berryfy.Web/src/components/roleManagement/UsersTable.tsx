@@ -1,4 +1,5 @@
-﻿import { Role, UserWithRoles } from '../../types/roleManagement';
+﻿import React from 'react';
+import { Role, UserWithRoles } from '../../types/roleManagement';
 import { assignRoleToUserAction, removeRoleFromUserAction } from '../../lib/actions/roleManagement';
 
 interface UsersTableProps {
@@ -253,8 +254,8 @@ export default function UsersTable({
                   const userCanBeModified = canModifyUser(user);
                   
                   return (
-                    <>
-                      <tr key={user.id} className={isExpanded ? 'table-primary bg-opacity-10' : ''}>
+                    <React.Fragment key={user.id}>
+                      <tr className={isExpanded ? 'table-primary bg-opacity-10' : ''}>
                         <td className="py-3">
                           <div className="d-flex align-items-center">
                             <div className="rounded-circle bg-primary bg-opacity-15 d-flex align-items-center justify-content-center me-3" style={{ width: '40px', height: '40px' }}>
@@ -408,7 +409,7 @@ export default function UsersTable({
                           </td>
                         </tr>
                       )}
-                    </>
+                    </React.Fragment>
                   );
                 })
               )}
