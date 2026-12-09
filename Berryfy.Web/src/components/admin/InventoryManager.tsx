@@ -212,7 +212,7 @@ export default function InventoryManager({ product, inventoryHistory = [] }: Inv
                   </form>
 
                   <Link 
-                    href={`/admin/products/${product.id}/edit`}
+                    href={`/admin/products/update/${product.id}`}
                     className="btn btn-outline-secondary w-100"
                   >
                     <i className="bi bi-pencil-square me-2"></i>
