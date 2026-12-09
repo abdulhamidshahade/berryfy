@@ -14,8 +14,9 @@ interface Props {
 }
 
 export default async function EditCategoryPage({ params, searchParams }: Props) {
-  const resolvedSearchParams = await params;
-  const categoryId = parseInt(resolvedSearchParams.id);
+  const resolvedParams = await params;
+  const resolvedSearchParams = await searchParams;
+  const categoryId = parseInt(resolvedParams.id);
 
   if (isNaN(categoryId)) {
     notFound();
