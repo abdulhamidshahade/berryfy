@@ -8,6 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Connect to Tailscale
         uses: tailscale/github-action@v2
@@ -21,6 +22,10 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            cd /var/www/demo.berryfy
-            git pull origin master
+            set -e
+
+            cd /var/www/berryfy
+
+            GIT_SSH_COMMAND="ssh -i /home/raouf/.ssh/berryfy_deploy -o IdentitiesOnly=yes" git pull origin master
+
             docker compose up -d --build
