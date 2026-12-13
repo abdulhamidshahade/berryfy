@@ -31,6 +31,12 @@ interface ResetPasswordFormProps {
   token: string;
 }
 
+const baseInputClass =
+  'block w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2 disabled:bg-slate-100';
+const defaultBorderClass = 'border-slate-300 focus:border-berryfy-primary focus:ring-berryfy-primary/25';
+const validBorderClass = 'border-emerald-500 focus:border-emerald-500 focus:ring-emerald-500/25';
+const invalidBorderClass = 'border-red-500 focus:border-red-500 focus:ring-red-500/25';
+
 export default function ResetPasswordForm({ email, token }: ResetPasswordFormProps) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -80,145 +86,163 @@ export default function ResetPasswordForm({ email, token }: ResetPasswordFormPro
   }
 
   return (
-    <div className="card shadow">
-      <div className="card-body p-4">
-        <div className="text-center mb-4">
-          <h2 className="card-title">
-            <i className="bi bi-lock-fill me-2"></i>
-            Reset Password
-          </h2>
-          <p className="text-muted">Enter your new password below.</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-md sm:p-8">
+      <div className="mb-6 text-center">
+        <h2 className="text-2xl font-bold text-slate-900">
+          <i className="bi bi-lock-fill mr-2 text-berryfy-primary"></i>
+          Reset Password
+        </h2>
+        <p className="mt-2 text-sm text-slate-500">Enter your new password below.</p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800"
+        >
+          <i className="bi bi-exclamation-triangle mt-0.5 shrink-0"></i>
+          <span>{error}</span>
+        </div>
+      )}
+
+      {errors.length > 1 && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <div className="flex items-center font-semibold">
+            <i className="bi bi-exclamation-triangle mr-2"></i>
+            Please fix the following:
+          </div>
+          <ul className="mt-1.5 mb-0 list-disc space-y-0.5 pl-6">
+            {errors.map((e, i) => (
+              <li key={i}>{e}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input type="hidden" name="email" value={email} />
+        <input type="hidden" name="token" value={token} />
+
+        {/* New password with live validation */}
+        <div>
+          <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <i className="bi bi-lock mr-1.5"></i>
+            New Password
+          </label>
+          <input
+            type="password"
+            className={`${baseInputClass} ${
+              password === ''
+                ? defaultBorderClass
+                : allRulesPassed
+                ? validBorderClass
+                : invalidBorderClass
+            }`}
+            id="newPassword"
+            name="newPassword"
+            placeholder="Enter your new password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            disabled={isPending}
+          />
+
+          {/* Checklist */}
+          <ul className="mt-2 mb-0 list-none space-y-1 pl-1 text-xs">
+            {rules.map((rule) => {
+              const passed = rule.test(password);
+              const touched = password !== '';
+              return (
+                <li key={rule.key} className="flex items-center gap-2">
+                  {!touched ? (
+                    <i className="bi bi-circle text-slate-400" />
+                  ) : passed ? (
+                    <i className="bi bi-check-circle-fill text-emerald-600" />
+                  ) : (
+                    <i className="bi bi-x-circle-fill text-red-600" />
+                  )}
+                  <span
+                    className={
+                      !touched
+                        ? 'text-slate-500'
+                        : passed
+                        ? 'text-emerald-700'
+                        : 'text-red-600'
+                    }
+                  >
+                    {rule.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        {error && (
-          <div className="alert alert-danger py-2" role="alert">
-            <i className="bi bi-exclamation-triangle me-2"></i>
-            {error}
-          </div>
-        )}
+        {/* Confirm password */}
+        <div>
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-slate-700">
+            <i className="bi bi-lock-fill mr-1.5"></i>
+            Confirm New Password
+          </label>
+          <input
+            type="password"
+            className={`${baseInputClass} ${
+              confirmPassword === ''
+                ? defaultBorderClass
+                : passwordsMatch
+                ? validBorderClass
+                : invalidBorderClass
+            }`}
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm your new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            required
+            disabled={isPending}
+          />
+          {confirmPassword !== '' && !passwordsMatch && (
+            <div className="mt-1 text-xs text-red-600">Passwords do not match.</div>
+          )}
+          {confirmPassword !== '' && passwordsMatch && (
+            <div className="mt-1 text-xs text-emerald-600">Passwords match!</div>
+          )}
+        </div>
 
-        {errors.length > 1 && (
-          <div className="alert alert-danger py-2" role="alert">
-            <i className="bi bi-exclamation-triangle me-2"></i>
-            <strong>Please fix the following:</strong>
-            <ul className="mb-0 mt-1 ps-3">
-              {errors.map((e, i) => (
-                <li key={i}>{e}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <button
+          type="submit"
+          className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-50"
+          disabled={isPending || !allRulesPassed || !passwordsMatch}
+        >
+          {isPending ? (
+            <>
+              <span
+                className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                role="status"
+                aria-hidden="true"
+              />
+              Resetting password…
+            </>
+          ) : (
+            <>
+              <i className="bi bi-check-circle mr-2"></i>
+              Reset Password
+            </>
+          )}
+        </button>
 
-        <form onSubmit={handleSubmit}>
-          <input type="hidden" name="email" value={email} />
-          <input type="hidden" name="token" value={token} />
-
-          {/* New password with live validation */}
-          <div className="mb-3">
-            <label htmlFor="newPassword" className="form-label">
-              <i className="bi bi-lock me-1"></i>
-              New Password
-            </label>
-            <input
-              type="password"
-              className={`form-control ${
-                password === ''
-                  ? ''
-                  : allRulesPassed
-                  ? 'is-valid'
-                  : 'is-invalid'
-              }`}
-              id="newPassword"
-              name="newPassword"
-              placeholder="Enter your new password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isPending}
-            />
-
-            {/* Checklist */}
-            <ul className="list-unstyled mt-2 mb-0 ps-1" style={{ fontSize: '0.85rem' }}>
-              {rules.map((rule) => {
-                const passed = rule.test(password);
-                const touched = password !== '';
-                return (
-                  <li key={rule.key} className="d-flex align-items-center gap-2 mb-1">
-                    {!touched ? (
-                      <i className="bi bi-circle text-muted" />
-                    ) : passed ? (
-                      <i className="bi bi-check-circle-fill text-success" />
-                    ) : (
-                      <i className="bi bi-x-circle-fill text-danger" />
-                    )}
-                    <span className={!touched ? 'text-muted' : passed ? 'text-success' : 'text-danger'}>
-                      {rule.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Confirm password */}
-          <div className="mb-3">
-            <label htmlFor="confirmPassword" className="form-label">
-              <i className="bi bi-lock-fill me-1"></i>
-              Confirm New Password
-            </label>
-            <input
-              type="password"
-              className={`form-control ${
-                confirmPassword === ''
-                  ? ''
-                  : passwordsMatch
-                  ? 'is-valid'
-                  : 'is-invalid'
-              }`}
-              id="confirmPassword"
-              name="confirmPassword"
-              placeholder="Confirm your new password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              disabled={isPending}
-            />
-            {confirmPassword !== '' && !passwordsMatch && (
-              <div className="invalid-feedback">Passwords do not match.</div>
-            )}
-            {confirmPassword !== '' && passwordsMatch && (
-              <div className="valid-feedback">Passwords match!</div>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary w-100 mb-3"
-            disabled={isPending || !allRulesPassed || !passwordsMatch}
-          >
-            {isPending ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
-                Resetting password…
-              </>
-            ) : (
-              <>
-                <i className="bi bi-check-circle me-2"></i>
-                Reset Password
-              </>
-            )}
-          </button>
-
-          <div className="text-center">
-            <p className="mb-0">
-              Remember your password?{' '}
-              <a href="/auth/login" className="text-decoration-none">
-                Sign in here
-              </a>
-            </p>
-          </div>
-        </form>
-      </div>
+        <div className="pt-1 text-center text-sm text-slate-600">
+          <p className="mb-0">
+            Remember your password?{' '}
+            <a href="/auth/login" className="font-medium text-berryfy-primary hover:underline">
+              Sign in here
+            </a>
+          </p>
+        </div>
+      </form>
     </div>
   );
 }

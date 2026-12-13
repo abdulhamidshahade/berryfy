@@ -147,112 +147,119 @@ export default function OtpConfirmationForm({
   }
 
   return (
-    <div className="card shadow">
-      <div className="card-body p-4">
-        <div className="text-center mb-4">
-          <div className="mb-3">
-            <i
-              className={
-                isPasswordReset ? 'bi bi-shield-lock text-primary' : 'bi bi-envelope-check text-primary'
-              }
-              style={{ fontSize: '3rem' }}
-            ></i>
-          </div>
-          <h2 className="card-title fw-bold">
-            {isPasswordReset ? 'Enter your reset code' : 'Check your email'}
-          </h2>
-          <p className="text-muted mb-1">We sent a 6-digit code to</p>
-          <p className="fw-semibold">{email}</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-md sm:p-8">
+      <div className="mb-6 text-center">
+        <div className="mb-3">
+          <i
+            className={
+              isPasswordReset
+                ? 'bi bi-shield-lock text-5xl text-berryfy-primary'
+                : 'bi bi-envelope-check text-5xl text-berryfy-primary'
+            }
+          ></i>
+        </div>
+        <h2 className="text-2xl font-bold text-slate-900">
+          {isPasswordReset ? 'Enter your reset code' : 'Check your email'}
+        </h2>
+        <p className="mt-2 mb-1 text-sm text-slate-500">We sent a 6-digit code to</p>
+        <p className="text-sm font-semibold text-slate-900">{email}</p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-800"
+        >
+          <i className="bi bi-exclamation-triangle mt-0.5 shrink-0"></i>
+          <span>{error}</span>
+        </div>
+      )}
+
+      {resendMessage && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+        >
+          <i className="bi bi-check-circle mt-0.5 shrink-0"></i>
+          <span>{resendMessage}</span>
+        </div>
+      )}
+
+      {success && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+        >
+          <i className="bi bi-check-circle-fill mt-0.5 shrink-0"></i>
+          <span>{isPasswordReset ? 'Code verified! Redirecting…' : 'Email verified! Redirecting…'}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit}>
+        <div className="mb-6 flex justify-center gap-2">
+          {digits.map((digit, i) => (
+            <input
+              key={i}
+              ref={(el) => { inputRefs.current[i] = el; }}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handleChange(i, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(i, e)}
+              onPaste={handlePaste}
+              className={`h-14 w-12 rounded-lg border text-center text-2xl font-bold caret-transparent shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25 disabled:bg-slate-100 ${
+                digit ? 'border-berryfy-primary text-slate-900' : 'border-slate-300 text-slate-900'
+              }`}
+              aria-label={`Digit ${i + 1}`}
+              disabled={isPending || success}
+              autoFocus={i === 0}
+            />
+          ))}
         </div>
 
-        {error && (
-          <div className="alert alert-danger py-2" role="alert">
-            <i className="bi bi-exclamation-triangle me-2"></i>
-            {error}
-          </div>
-        )}
-
-        {resendMessage && (
-          <div className="alert alert-success py-2" role="alert">
-            <i className="bi bi-check-circle me-2"></i>
-            {resendMessage}
-          </div>
-        )}
-
-        {success && (
-          <div className="alert alert-success py-2" role="alert">
-            <i className="bi bi-check-circle-fill me-2"></i>
-            {isPasswordReset ? 'Code verified! Redirecting…' : 'Email verified! Redirecting…'}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit}>
-          <div className="d-flex justify-content-center gap-2 mb-4">
-            {digits.map((digit, i) => (
-              <input
-                key={i}
-                ref={(el) => { inputRefs.current[i] = el; }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleChange(i, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(i, e)}
-                onPaste={handlePaste}
-                className="form-control text-center fw-bold fs-4"
-                style={{
-                  width: '48px',
-                  height: '56px',
-                  borderRadius: '8px',
-                  borderColor: digit ? '#667eea' : undefined,
-                  caretColor: 'transparent',
-                }}
-                aria-label={`Digit ${i + 1}`}
-                disabled={isPending || success}
-                autoFocus={i === 0}
+        <button
+          type="submit"
+          className="btn-berryfy mb-4 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-50"
+          disabled={!isComplete || isPending || success}
+        >
+          {isPending ? (
+            <>
+              <span
+                className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                role="status"
+                aria-hidden="true"
               />
-            ))}
-          </div>
+              Verifying…
+            </>
+          ) : (
+            <>
+              <i className="bi bi-check-circle mr-2"></i>
+              {isPasswordReset ? 'Verify code' : 'Verify Email'}
+            </>
+          )}
+        </button>
+      </form>
 
-          <button
-            type="submit"
-            className="btn btn-primary w-100 mb-3"
-            disabled={!isComplete || isPending || success}
-          >
-            {isPending ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
-                Verifying…
-              </>
-            ) : (
-              <>
-                <i className="bi bi-check-circle me-2"></i>
-                {isPasswordReset ? 'Verify code' : 'Verify Email'}
-              </>
-            )}
-          </button>
-        </form>
+      <div className="text-center">
+        <p className="mb-1 text-xs text-slate-500">Didn&apos;t receive the code?</p>
+        <button
+          type="button"
+          className="text-sm font-medium text-berryfy-primary transition hover:underline disabled:opacity-50"
+          onClick={handleResend}
+          disabled={isResending || isPending}
+        >
+          {isResending ? 'Sending…' : 'Resend code'}
+        </button>
+      </div>
 
-        <div className="text-center">
-          <p className="text-muted mb-1 small">Didn&apos;t receive the code?</p>
-          <button
-            type="button"
-            className="btn btn-link p-0 small"
-            onClick={handleResend}
-            disabled={isResending || isPending}
-          >
-            {isResending ? 'Sending…' : 'Resend code'}
-          </button>
-        </div>
-
-        <div className="text-center mt-3">
-          <a
-            href={isPasswordReset ? '/auth/forgot-password' : '/auth/resend-confirmation'}
-            className="text-decoration-none small text-muted"
-          >
-            Use a different email address
-          </a>
-        </div>
+      <div className="mt-4 text-center">
+        <a
+          href={isPasswordReset ? '/auth/forgot-password' : '/auth/resend-confirmation'}
+          className="text-xs text-slate-500 transition hover:text-slate-700 hover:underline"
+        >
+          Use a different email address
+        </a>
       </div>
     </div>
   );
