@@ -21,123 +21,166 @@ export default async function AnalyticsPage() {
   ]);
 
   const paidOrders = orders.filter(
-    (o) => o.isPaid && o.status !== OrderStatus.Cancelled && o.status !== OrderStatus.Refunded
+    (o) =>
+      o.isPaid &&
+      o.status !== OrderStatus.Cancelled &&
+      o.status !== OrderStatus.Refunded
   );
   const totalRevenue = paidOrders.reduce((sum, o) => sum + o.total, 0);
   const avgOrderValue = paidOrders.length > 0 ? totalRevenue / paidOrders.length : 0;
   const conversionRate = orders.length > 0 ? (paidOrders.length / orders.length) * 100 : 0;
 
   const statusBreakdown = [
-    { label: 'Pending', count: orders.filter((o) => o.status === OrderStatus.Pending).length, color: 'warning' },
-    { label: 'Processing', count: orders.filter((o) => o.status === OrderStatus.Processing).length, color: 'info' },
-    { label: 'Shipped', count: orders.filter((o) => o.status === OrderStatus.Shipped).length, color: 'primary' },
-    { label: 'Delivered / Completed', count: orders.filter((o) => o.status === OrderStatus.Delivered || o.status === OrderStatus.Completed).length, color: 'success' },
-    { label: 'Cancelled / Refunded', count: orders.filter((o) => o.status === OrderStatus.Cancelled || o.status === OrderStatus.Refunded).length, color: 'danger' },
+    {
+      label: 'Pending',
+      count: orders.filter((o) => o.status === OrderStatus.Pending).length,
+      barClass: 'bg-amber-500',
+    },
+    {
+      label: 'Processing',
+      count: orders.filter((o) => o.status === OrderStatus.Processing).length,
+      barClass: 'bg-sky-500',
+    },
+    {
+      label: 'Shipped',
+      count: orders.filter((o) => o.status === OrderStatus.Shipped).length,
+      barClass: 'bg-berryfy-primary',
+    },
+    {
+      label: 'Delivered / Completed',
+      count: orders.filter(
+        (o) =>
+          o.status === OrderStatus.Delivered || o.status === OrderStatus.Completed
+      ).length,
+      barClass: 'bg-emerald-500',
+    },
+    {
+      label: 'Cancelled / Refunded',
+      count: orders.filter(
+        (o) =>
+          o.status === OrderStatus.Cancelled || o.status === OrderStatus.Refunded
+      ).length,
+      barClass: 'bg-red-500',
+    },
   ];
 
   return (
-    <div className="container-fluid py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div className="space-y-6 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="h3 fw-bold text-dark mb-1">
-            <i className="bi bi-graph-up-arrow text-primary me-2"></i>
+          <h1 className="flex items-center text-2xl font-bold text-slate-900">
+            <i className="bi bi-graph-up-arrow mr-2 text-berryfy-primary"></i>
             Store Analytics
           </h1>
-          <p className="text-muted mb-0">
+          <p className="mt-1 text-sm text-slate-500">
             Real-time revenue, order conversion, and catalog performance metrics
           </p>
         </div>
-        <div className="d-flex gap-2">
-          <Link href="/admin/reports" className="btn btn-outline-primary">
-            <i className="bi bi-file-earmark-bar-graph me-2"></i>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/reports"
+            className="inline-flex items-center justify-center rounded-lg border border-berryfy-primary/40 bg-white px-4 py-2 text-sm font-medium text-berryfy-primary transition hover:bg-berryfy-primary hover:text-white"
+          >
+            <i className="bi bi-file-earmark-bar-graph mr-2"></i>
             View Reports
           </Link>
-          <Link href="/admin/orders" className="btn btn-primary">
-            <i className="bi bi-receipt me-2"></i>
+          <Link
+            href="/admin/orders"
+            className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+          >
+            <i className="bi bi-receipt mr-2"></i>
             Manage Orders
           </Link>
         </div>
       </div>
 
-      <div className="row g-3 mb-4">
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="text-muted small text-uppercase fw-semibold mb-1">Total Revenue</div>
-              <h3 className="fw-bold text-primary mb-1">{formatCurrency(totalRevenue)}</h3>
-              <small className="text-muted">{paidOrders.length} paid orders</small>
-            </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Total Revenue
           </div>
+          <h3 className="mt-2 text-2xl font-bold text-berryfy-primary">
+            {formatCurrency(totalRevenue)}
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">{paidOrders.length} paid orders</p>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="text-muted small text-uppercase fw-semibold mb-1">Average Order Value</div>
-              <h3 className="fw-bold text-success mb-1">{formatCurrency(avgOrderValue)}</h3>
-              <small className="text-muted">Across completed checkouts</small>
-            </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Average Order Value
           </div>
+          <h3 className="mt-2 text-2xl font-bold text-emerald-600">
+            {formatCurrency(avgOrderValue)}
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">Across completed checkouts</p>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="text-muted small text-uppercase fw-semibold mb-1">Payment Conversion</div>
-              <h3 className="fw-bold text-info mb-1">{conversionRate.toFixed(1)}%</h3>
-              <small className="text-muted">{orders.length} total orders placed</small>
-            </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Payment Conversion
           </div>
+          <h3 className="mt-2 text-2xl font-bold text-sky-600">
+            {conversionRate.toFixed(1)}%
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">{orders.length} total orders placed</p>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-body">
-              <div className="text-muted small text-uppercase fw-semibold mb-1">Active Catalog</div>
-              <h3 className="fw-bold text-dark mb-1">
-                {products.filter((p) => p.isActive).length} / {products.length}
-              </h3>
-              <small className="text-muted">{categories.length} categories, {users.length} users</small>
-            </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            Active Catalog
           </div>
+          <h3 className="mt-2 text-2xl font-bold text-slate-900">
+            {products.filter((p) => p.isActive).length} / {products.length}
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            {categories.length} categories, {users.length} users
+          </p>
         </div>
       </div>
 
-      <div className="row g-4 mb-4">
-        <div className="col-lg-7">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-header bg-white">
-              <h5 className="mb-0">Revenue &amp; Sales Trend</h5>
-            </div>
-            <div className="card-body">
-              <SalesOverview orders={orders} />
-            </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-7">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">
+              Revenue &amp; Sales Trend
+            </h5>
+          </div>
+          <div className="p-5">
+            <SalesOverview orders={orders} />
           </div>
         </div>
-        <div className="col-lg-5">
-          <div className="card border-0 shadow-sm h-100">
-            <div className="card-header bg-white">
-              <h5 className="mb-0">Order Pipeline Breakdown</h5>
-            </div>
-            <div className="card-body">
-              {statusBreakdown.map((item) => {
-                const pct = orders.length > 0 ? Math.round((item.count / orders.length) * 100) : 0;
-                return (
-                  <div key={item.label} className="mb-3">
-                    <div className="d-flex justify-content-between small mb-1">
-                      <span className="fw-medium">{item.label}</span>
-                      <span className="text-muted">
-                        {item.count} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="progress" style={{ height: '8px' }}>
-                      <div
-                        className={`progress-bar bg-${item.color}`}
-                        role="progressbar"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm lg:col-span-5">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">
+              Order Pipeline Breakdown
+            </h5>
+          </div>
+          <div className="space-y-4 p-5">
+            {statusBreakdown.map((item) => {
+              const pct =
+                orders.length > 0 ? Math.round((item.count / orders.length) * 100) : 0;
+              return (
+                <div key={item.label}>
+                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-700">{item.label}</span>
+                    <span className="text-slate-500">
+                      {item.count} ({pct}%)
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full transition-all ${item.barClass}`}
+                      role="progressbar"
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
