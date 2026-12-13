@@ -24,7 +24,7 @@ export default function AddToCartForm({
   showQuantitySelector = false,
   buttonText,
   buttonSize = 'lg',
-  className = "btn btn-primary w-100",
+  className = "btn-berryfy inline-flex w-full items-center justify-center rounded-lg font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50",
   onPendingQuantityChange,
 }: AddToCartFormProps) {
   const cart = useCart();
@@ -72,42 +72,50 @@ export default function AddToCartForm({
     });
   }
 
-  const buttonClassName = `${className} ${buttonSize === 'lg' ? 'btn-lg' : buttonSize === 'sm' ? 'btn-sm' : ''}`;
+  const sizeClasses =
+    buttonSize === 'lg'
+      ? 'px-5 py-2.5 text-base'
+      : buttonSize === 'sm'
+      ? 'px-3 py-1.5 text-xs'
+      : 'px-4 py-2 text-sm';
+  const buttonClassName = `${className} ${sizeClasses}`;
   const buttonLabel = isPending
     ? 'Adding...'
     : (buttonText || (!effectiveInStock ? 'Out of Stock' : 'Add to Cart'));
 
   return (
-    <form onSubmit={handleSubmit} className="w-100">
+    <form onSubmit={handleSubmit} className="w-full">
       <input type="hidden" name="productId" value={productId} />
 
       {showQuantitySelector && effectiveInStock ? (
-        <div className="row g-2 mb-3">
-          <div className="col-4">
-            <label htmlFor={`quantity-${productId}`} className="form-label">Quantity:</label>
+        <div className="mb-3 grid grid-cols-12 gap-2.5">
+          <div className="col-span-4">
+            <label htmlFor={`quantity-${productId}`} className="mb-1 block text-xs font-medium text-slate-700">
+              Quantity:
+            </label>
             <input
               type="number"
               name="quantity"
               id={`quantity-${productId}`}
-              className="form-control"
+              className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25 disabled:bg-slate-100"
               defaultValue={1}
               min={1}
               max={Math.max(1, Math.min(20, effectiveAvailable))}
             />
           </div>
-          <div className="col-8 d-flex align-items-end">
+          <div className="col-span-8 flex items-end">
             <button
               type="submit"
               className={buttonClassName}
               disabled={!effectiveInStock || isPending}
             >
-              <i className="bi bi-cart-plus me-1"></i>
+              <i className="bi bi-cart-plus mr-1.5"></i>
               {buttonLabel}
             </button>
           </div>
           {error && (
-            <div className="col-12">
-              <div className="text-danger small mt-1">{error}</div>
+            <div className="col-span-12">
+              <div className="mt-1 text-xs text-red-600">{error}</div>
             </div>
           )}
         </div>
@@ -119,10 +127,10 @@ export default function AddToCartForm({
             className={buttonClassName}
             disabled={!effectiveInStock || isPending}
           >
-            <i className="bi bi-cart-plus me-1"></i>
+            <i className="bi bi-cart-plus mr-1.5"></i>
             {buttonLabel}
           </button>
-          {error && <div className="text-danger small mt-1">{error}</div>}
+          {error && <div className="mt-1 text-xs text-red-600">{error}</div>}
         </>
       )}
     </form>

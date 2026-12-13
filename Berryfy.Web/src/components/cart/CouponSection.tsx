@@ -17,55 +17,65 @@ export default function CouponSection({ appliedCoupons, couponError, initialCode
   );
 
   return (
-    <div className="card mb-3">
-      <div className="card-header">
-        <h6 className="mb-0">
-          <i className="bi bi-tag me-2"></i>
+    <div className="mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-5 py-3.5">
+        <h6 className="mb-0 text-sm font-semibold text-slate-900">
+          <i className="bi bi-tag mr-2 text-berryfy-primary"></i>
           Coupons &amp; Discounts
         </h6>
       </div>
-      <div className="card-body">
+      <div className="p-5">
 
         {/* Apply coupon form */}
-        <form action={formAction} className="mb-3">
-          <div className="row g-2">
-            <div className="col-md-8">
+        <form action={formAction} className="mb-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+            <div className="sm:col-span-8">
               <input
                 type="text"
                 name="couponCode"
                 defaultValue={initialCode || ''}
-                className={`form-control ${state?.error ? 'is-invalid' : state?.success ? 'is-valid' : ''}`}
+                className={`block w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2 disabled:bg-slate-100 ${
+                  state?.error
+                    ? 'border-red-400 focus:border-red-500 focus:ring-red-500/25'
+                    : state?.success
+                    ? 'border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500/25'
+                    : 'border-slate-300 focus:border-berryfy-primary focus:ring-berryfy-primary/25'
+                }`}
                 placeholder="Enter coupon code"
                 required
                 disabled={isPending}
               />
               {state?.error && (
-                <div className="invalid-feedback d-block">
-                  <i className="bi bi-exclamation-circle me-1"></i>
+                <div className="mt-1.5 text-xs text-red-600">
+                  <i className="bi bi-exclamation-circle mr-1"></i>
                   {state.error}
                 </div>
               )}
               {state?.success && (
-                <div className="valid-feedback d-block text-success">
-                  <i className="bi bi-check-circle me-1"></i>
+                <div className="mt-1.5 text-xs text-emerald-600">
+                  <i className="bi bi-check-circle mr-1"></i>
                   {state.success}
                 </div>
               )}
             </div>
-            <div className="col-md-4">
+            <div className="sm:col-span-4">
               <button
                 type="submit"
-                className="btn btn-outline-primary w-100"
+                className="inline-flex w-full items-center justify-center rounded-lg border border-berryfy-primary bg-white px-4 py-2 text-sm font-medium text-berryfy-primary transition hover:bg-berryfy-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={isPending}
               >
                 {isPending ? (
                   <>
-                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" />
+                    <span
+                      className="mr-1.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
+                      role="status"
+                      aria-hidden="true"
+                    />
                     Applying…
                   </>
                 ) : (
                   <>
-                    <i className="bi bi-plus-circle me-1"></i>
+                    <i className="bi bi-plus-circle mr-1.5"></i>
                     Apply
                   </>
                 )}
@@ -76,8 +86,8 @@ export default function CouponSection({ appliedCoupons, couponError, initialCode
 
         {/* Error from remove coupon (passed via query param) */}
         {couponError && (
-          <div className="alert alert-danger alert-sm py-2 mb-3">
-            <i className="bi bi-exclamation-triangle me-2"></i>
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            <i className="bi bi-exclamation-triangle mr-2"></i>
             {couponError}
           </div>
         )}
@@ -85,31 +95,31 @@ export default function CouponSection({ appliedCoupons, couponError, initialCode
         {/* Applied coupons list */}
         {appliedCoupons.length > 0 ? (
           <div>
-            <h6 className="text-success mb-2">
-              <i className="bi bi-check-circle me-1"></i>
+            <h6 className="mb-2 text-sm font-semibold text-emerald-700">
+              <i className="bi bi-check-circle mr-1.5"></i>
               Applied Coupons:
             </h6>
             {appliedCoupons.map((coupon) => (
               <div
                 key={coupon.id}
-                className="d-flex justify-content-between align-items-center bg-success bg-opacity-10 border border-success border-opacity-25 rounded p-2 mb-2"
+                className="mb-2 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 p-3"
               >
                 <div>
-                  <strong className="text-success">{coupon.description}</strong>
+                  <strong className="text-sm text-emerald-800">{coupon.description}</strong>
                   <br />
-                  <small className="text-muted">
+                  <small className="text-xs text-slate-500">
                     Applied {new Date(coupon.appliedAt).toLocaleDateString()}
                   </small>
                 </div>
-                <div className="d-flex align-items-center gap-2">
-                  <span className="text-success fw-bold">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-bold text-emerald-700">
                     −${coupon.discountAmount.toFixed(2)}
                   </span>
-                  <form action={removeCoupon} className="d-inline">
+                  <form action={removeCoupon} className="inline">
                     <input type="hidden" name="couponId" value={coupon.couponId} />
                     <button
                       type="submit"
-                      className="btn btn-outline-danger btn-sm"
+                      className="inline-flex items-center justify-center rounded-md border border-red-200 bg-white px-2 py-1 text-xs text-red-600 transition hover:bg-red-50"
                       title="Remove coupon"
                     >
                       <i className="bi bi-x-lg"></i>
@@ -120,10 +130,10 @@ export default function CouponSection({ appliedCoupons, couponError, initialCode
             ))}
           </div>
         ) : (
-          <div className="text-center text-muted py-3">
-            <i className="bi bi-tag-fill fs-2 d-block mb-2 opacity-50"></i>
-            <p className="mb-0">No coupons applied yet</p>
-            <small>Enter a coupon code above to save on your order</small>
+          <div className="py-4 text-center text-slate-500">
+            <i className="bi bi-tag-fill mb-2 block text-3xl opacity-40"></i>
+            <p className="mb-0 text-sm font-medium">No coupons applied yet</p>
+            <small className="text-xs">Enter a coupon code above to save on your order</small>
           </div>
         )}
       </div>

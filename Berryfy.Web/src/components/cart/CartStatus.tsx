@@ -11,42 +11,42 @@ export default function CartStatusIndicator({ status, className = '' }: CartStat
       case CartStatus.Active:
         return {
           label: 'Active',
-          color: 'success',
+          badgeClass: 'bg-emerald-100 text-emerald-800',
           icon: 'bi-cart-check',
           description: 'Your cart is ready for checkout'
         };
       case CartStatus.PendingPayment:
         return {
           label: 'Awaiting Payment',
-          color: 'info',
+          badgeClass: 'bg-sky-100 text-sky-800',
           icon: 'bi-clock-fill',
           description: 'Order created, awaiting payment completion'
         };
       case CartStatus.Abandoned:
         return {
           label: 'Abandoned',
-          color: 'warning',
+          badgeClass: 'bg-amber-100 text-amber-800',
           icon: 'bi-cart-x',
           description: 'This cart was abandoned and stock has been released'
         };
       case CartStatus.Converted:
         return {
           label: 'Converted',
-          color: 'primary',
+          badgeClass: 'bg-indigo-100 text-indigo-800',
           icon: 'bi-bag-check',
           description: 'This cart has been converted to an order'
         };
       case CartStatus.Expired:
         return {
           label: 'Expired',
-          color: 'secondary',
+          badgeClass: 'bg-slate-100 text-slate-700',
           icon: 'bi-clock-history',
           description: 'This cart has expired and stock has been released'
         };
       default:
         return {
           label: 'Unknown',
-          color: 'secondary',
+          badgeClass: 'bg-slate-100 text-slate-700',
           icon: 'bi-question-circle',
           description: 'Unknown cart status'
         };
@@ -56,9 +56,9 @@ export default function CartStatusIndicator({ status, className = '' }: CartStat
   const statusInfo = getStatusInfo(status);
 
   return (
-    <div className={`cart-status ${className}`}>
+    <div className={className}>
       <span 
-        className={`badge bg-${statusInfo.color} d-inline-flex align-items-center gap-1`}
+        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
         title={statusInfo.description}
       >
         <i className={`bi ${statusInfo.icon}`}></i>
@@ -82,28 +82,28 @@ export function CartStatusMessage({ status, className = '' }: CartStatusMessageP
     switch (status) {
       case CartStatus.PendingPayment:
         return {
-          type: 'info',
+          alertClass: 'border-sky-200 bg-sky-50 text-sky-800',
           icon: 'bi-info-circle-fill',
           title: 'Order Created - Awaiting Payment',
           message: 'Your order has been created and is awaiting payment. You can still modify your cart items before completing payment.'
         };
       case CartStatus.Abandoned:
         return {
-          type: 'warning',
+          alertClass: 'border-amber-200 bg-amber-50 text-amber-900',
           icon: 'bi-exclamation-triangle',
           title: 'Cart Abandoned',
           message: 'This cart was abandoned and all reserved stock has been released back to inventory.'
         };
       case CartStatus.Converted:
         return {
-          type: 'info',
+          alertClass: 'border-sky-200 bg-sky-50 text-sky-800',
           icon: 'bi-info-circle',
           title: 'Cart Converted',
           message: 'This cart has been successfully converted to an order. Stock has been confirmed and deducted.'
         };
       case CartStatus.Expired:
         return {
-          type: 'secondary',
+          alertClass: 'border-slate-200 bg-slate-100 text-slate-700',
           icon: 'bi-clock',
           title: 'Cart Expired',
           message: 'This cart has expired due to inactivity. All reserved stock has been released.'
@@ -120,8 +120,8 @@ export function CartStatusMessage({ status, className = '' }: CartStatusMessageP
   }
 
   return (
-    <div className={`alert alert-${messageInfo.type} d-flex align-items-center ${className}`} role="alert">
-      <i className={`bi ${messageInfo.icon} me-2`}></i>
+    <div className={`flex items-center rounded-lg border px-4 py-3 text-sm ${messageInfo.alertClass} ${className}`} role="alert">
+      <i className={`bi ${messageInfo.icon} mr-2.5 shrink-0`}></i>
       <div>
         <strong>{messageInfo.title}:</strong> {messageInfo.message}
       </div>

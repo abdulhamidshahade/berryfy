@@ -14,45 +14,48 @@ export default function CartSummary({ cart }: CartSummaryProps) {
   const isPendingPayment = cart.status === CartStatus.PendingPayment;
 
   return (
-    <div className="card sticky-top">
-      <div className="card-header">
-        <h5 className="mb-0">
-          <i className="bi bi-receipt me-2"></i>
+    <div className="sticky top-6 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-200 px-5 py-4">
+        <h5 className="mb-0 text-base font-semibold text-slate-900">
+          <i className="bi bi-receipt mr-2 text-berryfy-primary"></i>
           Order Summary
         </h5>
       </div>
-      <div className="card-body">
-        <div className="d-flex justify-content-between mb-2">
+      <div className="p-5">
+        <div className="mb-2 flex justify-between text-sm text-slate-600">
           <span>Items ({itemCount}):</span>
-          <span>${cart.subTotal.toFixed(2)}</span>
+          <span className="font-medium text-slate-900">${cart.subTotal.toFixed(2)}</span>
         </div>
 
         {cart.discountTotal > 0 && (
-          <div className="d-flex justify-content-between mb-2">
-            <span className="text-success">Discounts:</span>
-            <span className="text-success">-${cart.discountTotal.toFixed(2)}</span>
+          <div className="mb-2 flex justify-between text-sm">
+            <span className="text-emerald-600">Discounts:</span>
+            <span className="font-medium text-emerald-600">-${cart.discountTotal.toFixed(2)}</span>
           </div>
         )}
 
-        <div className="d-flex justify-content-between mb-2">
+        <div className="mb-2 flex justify-between text-sm text-slate-600">
           <span>Tax:</span>
-          <span>${cart.taxAmount.toFixed(2)}</span>
+          <span className="font-medium text-slate-900">${cart.taxAmount.toFixed(2)}</span>
         </div>
 
-        <hr />
+        <hr className="my-4 border-slate-200" />
 
-        <div className="d-flex justify-content-between mb-3">
-          <strong>Total:</strong>
-          <strong className="text-primary fs-5">${cart.total.toFixed(2)}</strong>
+        <div className="mb-4 flex items-center justify-between">
+          <strong className="text-slate-900">Total:</strong>
+          <strong className="text-xl font-bold text-berryfy-primary">${cart.total.toFixed(2)}</strong>
         </div>
 
         {hasItems ? (
-          <div className="d-grid gap-2">
+          <div className="grid gap-2.5">
             {isActiveCart ? (
               <>
                 <form action={proceedToCheckout}>
-                  <button type="submit" className="btn btn-primary btn-lg w-100">
-                    <i className="bi bi-credit-card me-2"></i>
+                  <button
+                    type="submit"
+                    className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg px-5 py-3 text-base font-medium text-white transition"
+                  >
+                    <i className="bi bi-credit-card mr-2"></i>
                     Proceed to Checkout
                   </button>
                 </form>
@@ -63,41 +66,45 @@ export default function CartSummary({ cart }: CartSummaryProps) {
               <>
                 <Link 
                   href="/checkout"
-                  className="btn btn-success btn-lg w-100 text-white text-decoration-none d-flex align-items-center justify-content-center"
+                  className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-3 text-base font-medium text-white no-underline shadow-sm transition hover:bg-emerald-700"
                 >
-                  <i className="bi bi-arrow-right-circle me-2"></i>
+                  <i className="bi bi-arrow-right-circle mr-2"></i>
                   Continue to Payment
                 </Link>
-                <div className="alert alert-info mb-0 py-2 px-3 small">
-                  <i className="bi bi-info-circle me-1"></i>
+                <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800">
+                  <i className="bi bi-info-circle mr-1.5"></i>
                   Your order is awaiting payment. You can still modify items.
                 </div>
               </>
             ) : (
               <div className="text-center">
-                <button type="button" className="btn btn-secondary btn-lg w-100" disabled>
-                  <i className="bi bi-lock me-2"></i>
+                <button
+                  type="button"
+                  className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg bg-slate-200 px-5 py-3 text-base font-medium text-slate-500"
+                  disabled
+                >
+                  <i className="bi bi-lock mr-2"></i>
                   Cart Completed
                 </button>
-                <small className="text-muted mt-2 d-block">
+                <small className="mt-2 block text-xs text-slate-500">
                   This cart has been completed
                 </small>
               </div>
             )}
           </div>
         ) : (
-          <div className="text-center text-muted py-3">
-            <i className="bi bi-cart-x fs-2 d-block mb-2 opacity-50"></i>
-            <p className="mb-0">Your cart is empty</p>
-            <small>Add some products to get started</small>
+          <div className="py-4 text-center text-slate-500">
+            <i className="bi bi-cart-x mb-2 block text-3xl opacity-50"></i>
+            <p className="mb-0 font-medium">Your cart is empty</p>
+            <small className="text-xs">Add some products to get started</small>
           </div>
         )}
 
         {cart.discountTotal > 0 && (
-          <div className="mt-3 p-2 bg-success bg-opacity-10 rounded">
-            <div className="text-center">
-              <i className="bi bi-piggy-bank-fill text-success me-1"></i>
-              <span className="text-success fw-bold">
+          <div className="mt-4 rounded-lg bg-emerald-50 p-2.5">
+            <div className="text-center text-sm">
+              <i className="bi bi-piggy-bank-fill mr-1.5 text-emerald-600"></i>
+              <span className="font-semibold text-emerald-700">
                 You&apos;re saving ${cart.discountTotal.toFixed(2)}!
               </span>
             </div>
@@ -105,12 +112,12 @@ export default function CartSummary({ cart }: CartSummaryProps) {
         )}
 
         {cart.cartCoupons && cart.cartCoupons.length > 0 && (
-          <div className="mt-3">
-            <small className="text-muted">Applied coupons:</small>
+          <div className="mt-4">
+            <small className="block text-xs font-medium text-slate-500">Applied coupons:</small>
             {cart.cartCoupons.map((coupon) => (
-              <div key={coupon.id} className="d-flex justify-content-between">
-                <small className="text-success">{coupon.description}</small>
-                <small className="text-success">-${coupon.discountAmount.toFixed(2)}</small>
+              <div key={coupon.id} className="mt-1 flex justify-between text-xs">
+                <span className="text-emerald-600">{coupon.description}</span>
+                <span className="font-medium text-emerald-600">-${coupon.discountAmount.toFixed(2)}</span>
               </div>
             ))}
           </div>

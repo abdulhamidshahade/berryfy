@@ -16,47 +16,49 @@ export default function CartItem({ item, product, disabled = false }: CartItemPr
   const maxQuantity = product.stockQuantity - product.reservedStock;
 
   return (
-    <div className={`card mb-3 ${disabled ? 'opacity-75' : ''}`}>
-      <div className="card-body">
-        <div className="row align-items-center">
-          <div className="col-md-2">
-            <div className="d-flex justify-content-center">
+    <div className={`mb-3 rounded-xl border border-slate-200 bg-white shadow-sm ${disabled ? 'opacity-75' : ''}`}>
+      <div className="p-4 sm:p-5">
+        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
+          <div className="md:col-span-2">
+            <div className="flex justify-center">
               {product.imageUrl ? (
                 <img
                   src={product.imageUrl}
                   alt={product.name}
-                  className="img-fluid rounded"
-                  style={{ maxHeight: '80px', objectFit: 'cover' }}
+                  className="max-h-20 w-auto rounded-lg object-cover"
                 />
               ) : (
-                <div
-                  className="bg-light rounded d-flex align-items-center justify-content-center"
-                  style={{ width: '80px', height: '80px' }}
-                >
-                  <i className="bi bi-image text-muted"></i>
+                <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-slate-100">
+                  <i className="bi bi-image text-slate-400"></i>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="col-md-4">
-            <h6 className="card-title mb-1">{product.name}</h6>
-            <p className="text-muted small mb-1">SKU: {product.sku}</p>
-            <p className="text-primary fw-bold mb-0">${item.unitPrice.toFixed(2)}</p>
-            {isOutOfStock && (
-              <span className="badge bg-danger small">Out of Stock</span>
-            )}
-            {disabled && (
-              <span className="badge bg-secondary small ms-1">Read Only</span>
-            )}
+          <div className="md:col-span-4">
+            <h6 className="mb-1 text-base font-semibold text-slate-900">{product.name}</h6>
+            <p className="mb-1 text-xs text-slate-500">SKU: {product.sku}</p>
+            <p className="mb-0 font-bold text-berryfy-primary">${item.unitPrice.toFixed(2)}</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {isOutOfStock && (
+                <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+                  Out of Stock
+                </span>
+              )}
+              {disabled && (
+                <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                  Read Only
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="col-md-3">
+          <div className="md:col-span-3">
             {disabled ? (
               <div>
-                <span className="fw-bold">Quantity: {item.quantity}</span>
+                <span className="font-semibold text-slate-800">Quantity: {item.quantity}</span>
                 <br />
-                <small className="text-muted">
+                <small className="text-xs text-slate-500">
                   Cart is not active
                 </small>
               </div>
@@ -68,33 +70,33 @@ export default function CartItem({ item, product, disabled = false }: CartItemPr
                   maxQuantity={maxQuantity}
                   isOutOfStock={isOutOfStock}
                 />
-                <small className="text-muted">
+                <small className="mt-1 block text-xs text-slate-500">
                   Max: {maxQuantity} available
                 </small>
               </>
             )}
           </div>
 
-          <div className="col-md-2">
-            <div className="text-end">
-              <p className="fw-bold mb-0">${itemTotal.toFixed(2)}</p>
-              <small className="text-muted">
+          <div className="md:col-span-2">
+            <div className="text-left md:text-right">
+              <p className="mb-0 font-bold text-slate-900">${itemTotal.toFixed(2)}</p>
+              <small className="text-xs text-slate-500">
                 {item.quantity} × ${item.unitPrice.toFixed(2)}
               </small>
             </div>
           </div>
 
-          <div className="col-md-1">
+          <div className="md:col-span-1 flex md:justify-end">
             {disabled ? (
               <div className="text-center">
-                <i className="bi bi-lock text-muted" title="Cart is not active"></i>
+                <i className="bi bi-lock text-slate-400" title="Cart is not active"></i>
               </div>
             ) : (
-              <form action={removeFromCart} className="d-inline">
+              <form action={removeFromCart} className="inline">
                 <input type="hidden" name="productId" value={item.productId} />
                 <button
                   type="submit"
-                  className="btn btn-outline-danger btn-sm"
+                  className="inline-flex items-center justify-center rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 hover:border-red-300"
                   title="Remove item"
                 >
                   <i className="bi bi-trash"></i>
@@ -105,12 +107,10 @@ export default function CartItem({ item, product, disabled = false }: CartItemPr
         </div>
 
         {!disabled && product.stockQuantity <= product.lowStockThreshold && !isOutOfStock && (
-          <div className="row mt-2">
-            <div className="col">
-              <div className="alert alert-warning alert-sm py-2 mb-0">
-                <i className="bi bi-exclamation-triangle me-1"></i>
-                Only {product.stockQuantity - product.reservedStock} left in stock!
-              </div>
+          <div className="mt-3">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <i className="bi bi-exclamation-triangle mr-1.5"></i>
+              Only {product.stockQuantity - product.reservedStock} left in stock!
             </div>
           </div>
         )}

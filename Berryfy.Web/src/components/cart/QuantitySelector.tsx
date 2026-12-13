@@ -14,14 +14,14 @@ export default function QuantitySelector({
   isOutOfStock
 }: QuantitySelectorProps) {
   return (
-    <div className="d-flex align-items-center">
-      <form action={updateCartItem} className="d-inline">
+    <div className="flex items-center">
+      <form action={updateCartItem} className="inline">
         <input type="hidden" name="productId" value={productId} />
         <button
           type="submit"
           name="quantity"
           value={Math.max(0, currentQuantity - 1)}
-          className="btn btn-outline-secondary btn-sm"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           disabled={currentQuantity <= 1}
           title="Decrease quantity"
         >
@@ -29,17 +29,17 @@ export default function QuantitySelector({
         </button>
       </form>
 
-      <span className="mx-3 fw-bold text-center" style={{ minWidth: '2rem' }}>
+      <span className="mx-3 min-w-8 text-center font-bold text-slate-900">
         {currentQuantity}
       </span>
 
-      <form action={updateCartItem} className="d-inline">
+      <form action={updateCartItem} className="inline">
         <input type="hidden" name="productId" value={productId} />
         <button
           type="submit"
           name="quantity"
           value={currentQuantity + 1}
-          className="btn btn-outline-secondary btn-sm"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           disabled={currentQuantity >= maxQuantity || isOutOfStock}
           title="Increase quantity"
         >

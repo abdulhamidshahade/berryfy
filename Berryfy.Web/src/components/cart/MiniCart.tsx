@@ -10,17 +10,20 @@ export default function MiniCart() {
   const totalPrice = formatCurrency(total || 0);
 
   return (
-    <Link href="/cart" className="btn btn-outline-light d-inline-flex align-items-center gap-2">
-      <span className="position-relative d-inline-flex flex-column align-items-center lh-1">
-        <i className="bi bi-cart3"></i>
-        <small className="mt-1 fw-semibold">{totalPrice}</small>
+    <Link
+      href="/cart"
+      className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-3 py-1.5 text-sm font-medium text-white no-underline transition hover:bg-white/15"
+    >
+      <span className="relative inline-flex flex-col items-center leading-none">
+        <i className="bi bi-cart3 text-base"></i>
+        <small className="mt-0.5 text-[11px] font-semibold">{totalPrice}</small>
         {hasItems && (
-          <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          <span className="absolute -top-1.5 -right-2.5 inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
             {itemCount > 99 ? '99+' : itemCount}
           </span>
         )}
       </span>
-      <span className="d-none d-md-inline ms-2">
+      <span className="ml-1 hidden md:inline">
         Cart{hasItems && ` (${itemCount})`}
       </span>
     </Link>
