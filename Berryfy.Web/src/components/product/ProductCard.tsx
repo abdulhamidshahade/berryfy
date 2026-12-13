@@ -37,58 +37,57 @@ export default function ProductCard({
       ? "bi-exclamation-circle-fill"
       : "bi-check-circle-fill";
 
+  const stockBadgeClass =
+    stockStatus === "danger"
+      ? "bg-red-100 text-red-700"
+      : stockStatus === "warning"
+      ? "bg-amber-100 text-amber-800"
+      : "bg-emerald-100 text-emerald-700";
+
   return (
-    <div className="col">
-      <div className="card h-100 shadow-sm position-relative">
+    <div className="h-full">
+      <div className="hover-lift relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {product.imageUrl && (
-          <div
-            className="card-img-container"
-            style={{ height: "200px", overflow: "hidden", backgroundColor: "#f8f9fa" }}
-          >
+          <div className="h-52 overflow-hidden bg-slate-50 p-2">
             <img
               src={product.imageUrl}
-              className="card-img-top"
+              className="h-full w-full object-contain object-center"
               alt={product.name}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "contain",
-                objectPosition: "center",
-                maxWidth: "none",
-              }}
             />
           </div>
         )}
 
-        <div className="card-body d-flex flex-column">
+        <div className="flex flex-1 flex-col p-4 sm:p-5">
           {!showAdminActions && (
             <Link
               href={`/products/${product.id}`}
-              className="stretched-link"
+              className="absolute inset-0 z-0"
               aria-label={`View ${displayName}`}
             />
           )}
 
-          <div className="d-flex justify-content-between align-items-start mb-2">
-            <h5 className="card-title mb-0">{displayName}</h5>
+          <div className="mb-1.5 flex items-start justify-between gap-2">
+            <h5 className="mb-0 text-base font-semibold text-slate-900">{displayName}</h5>
             {!product.isActive && (
-              <span className="badge bg-secondary">Inactive</span>
+              <span className="inline-flex shrink-0 items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                Inactive
+              </span>
             )}
           </div>
 
-          <p className="card-text text-muted mb-2">
-            <small>SKU: {product.sku}</small>
+          <p className="mb-2 text-xs text-slate-500">
+            SKU: {product.sku}
           </p>
 
-          <p className="card-text flex-grow-1">{product.description}</p>
+          <p className="mb-4 flex-1 text-sm text-slate-600 line-clamp-3">{product.description}</p>
 
           <div className="mb-3">
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span className="h4 text-primary mb-0">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xl font-bold text-berryfy-primary">
                 ${product.price.toFixed(2)}
               </span>
-              <span className={`badge bg-${stockStatus}`}>
-                <i className={`bi ${stockIcon} me-1`}></i>
+              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${stockBadgeClass}`}>
+                <i className={`bi ${stockIcon} mr-1`}></i>
                 {stockStatus === "success"
                   ? "In Stock"
                   : `Only ${displayStockQuantity} left`}
@@ -96,8 +95,8 @@ export default function ProductCard({
             </div>
 
             {showAdminActions && (
-              <div className="d-flex gap-1 mb-2">
-                <small className="text-muted">
+              <div className="mb-2 flex gap-1">
+                <small className="text-xs text-slate-500">
                   Reserved: {product.reservedStock} | Low Stock Alert:{" "}
                   {product.lowStockThreshold}
                 </small>
@@ -105,36 +104,36 @@ export default function ProductCard({
             )}
           </div>
 
-          <div className="d-flex gap-2 position-relative" style={{ zIndex: 1 }}>
+          <div className="relative z-10 flex items-center gap-2">
             {showAdminActions ? (
               <>
                 {catalogMutationsDisabled ? (
                   <button
                     type="button"
                     disabled
-                    className="btn btn-outline-warning btn-sm flex-fill"
+                    className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-700 opacity-50"
                     title="Editing products is disabled"
                   >
-                    <i className="bi bi-pencil-square me-1"></i>Edit
+                    <i className="bi bi-pencil-square mr-1"></i>Edit
                   </button>
                 ) : (
                   <a
                     href={`/admin/products/update/${product.id}`}
-                    className="btn btn-outline-warning btn-sm flex-fill"
+                    className="inline-flex flex-1 items-center justify-center rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-700 no-underline transition hover:bg-amber-50"
                   >
-                    <i className="bi bi-pencil-square me-1"></i>Edit
+                    <i className="bi bi-pencil-square mr-1"></i>Edit
                   </a>
                 )}
                 <a
                   href={`/admin/products/delete/${product.id}`}
-                  className="btn btn-outline-danger btn-sm flex-fill"
+                  className="inline-flex flex-1 items-center justify-center rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-600 no-underline transition hover:bg-red-50"
                 >
-                  <i className="bi bi-trash me-1"></i>Delete
+                  <i className="bi bi-trash mr-1"></i>Delete
                 </a>
               </>
             ) : (
               <>
-                <div className="flex-fill">
+                <div className="flex-1">
                   <AddToCartForm
                     productId={product.id}
                     availableStock={product.stockQuantity - product.reservedStock}
@@ -142,14 +141,14 @@ export default function ProductCard({
                     unitPrice={product.price}
                     onPendingQuantityChange={setPendingAdded}
                     buttonSize="sm"
-                    className="btn btn-primary w-100"
+                    className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
                 <Link
                   href={`/products/${product.id}`}
-                  className="btn btn-outline-secondary btn-sm"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50"
                 >
-                  <i className="bi bi-eye me-1"></i>View
+                  <i className="bi bi-eye mr-1"></i>View
                 </Link>
               </>
             )}

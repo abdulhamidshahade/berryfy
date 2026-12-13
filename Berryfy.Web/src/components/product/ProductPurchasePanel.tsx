@@ -52,30 +52,41 @@ export default function ProductPurchasePanel({
       ? "bi-exclamation-circle-fill"
       : "bi-check-circle-fill";
 
+  const stockBadgeClass =
+    stockStatus === "danger"
+      ? "bg-red-100 text-red-700"
+      : stockStatus === "warning"
+      ? "bg-amber-100 text-amber-800"
+      : "bg-emerald-100 text-emerald-700";
+
   return (
     <>
-      <div className="mb-4">
-        <div className="row">
-          <div className="col-sm-6">
-            <h6>Availability</h6>
-            <span className={`badge bg-${stockStatus} fs-6`}>
-              <i className={`bi ${stockIcon} me-1`}></i>
+      <div className="mb-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <h6 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Availability
+            </h6>
+            <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${stockBadgeClass}`}>
+              <i className={`bi ${stockIcon} mr-1.5`}></i>
               {stockStatus === "success"
                 ? "In Stock"
                 : `Only ${displayStockQuantity} left`}
             </span>
           </div>
-          <div className="col-sm-6">
-            <h6>Stock</h6>
-            <span className="badge bg-secondary fs-6">
-              <i className="bi bi-box-seam me-1"></i>
+          <div>
+            <h6 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Stock
+            </h6>
+            <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+              <i className="bi bi-box-seam mr-1.5"></i>
               {displayAvailableStock} available
             </span>
           </div>
         </div>
       </div>
 
-      <div className="d-grid gap-2">
+      <div className="grid gap-3">
         <AddToCartForm
           productId={productId}
           availableStock={availableStock}
@@ -84,14 +95,17 @@ export default function ProductPurchasePanel({
           onPendingQuantityChange={setPendingAdded}
           showQuantitySelector={true}
           buttonSize="lg"
-          className="btn btn-primary w-100"
+          className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50"
         />
 
-        <div className="row g-2">
-          <div className="col">{wishlistSlot}</div>
-          <div className="col">
-            <Link href="#" className="btn btn-outline-info w-100">
-              <i className="bi bi-share me-2"></i>Share
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>{wishlistSlot}</div>
+          <div>
+            <Link
+              href="#"
+              className="inline-flex w-full items-center justify-center rounded-lg border border-sky-300 bg-white px-4 py-2 text-sm font-medium text-sky-700 no-underline transition hover:bg-sky-50"
+            >
+              <i className="bi bi-share mr-2"></i>Share
             </Link>
           </div>
         </div>

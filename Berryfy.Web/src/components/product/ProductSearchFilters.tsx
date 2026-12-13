@@ -1,3 +1,5 @@
+import { Dropdown } from '../ui/Dropdown';
+
 interface ProductSearchFiltersProps {
   currentCategory: string;
   currentSort: string;
@@ -65,11 +67,11 @@ export default function ProductSearchFilters({
   ];
 
   return (
-    <div className="card shadow-sm mb-4 overflow-visible">
-      <div className="card-body overflow-visible">
-        <div className="row g-3">
-          <div className="col-12">
-            <form action="/products" method="GET" className="d-flex">
+    <div className="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="p-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <form action="/products" method="GET" className="flex gap-2">
               <input 
                 type="hidden" 
                 name="category" 
@@ -88,70 +90,101 @@ export default function ProductSearchFilters({
               <input
                 type="text"
                 name="search"
-                className="form-control me-2"
+                className="block w-full flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
                 placeholder="Search products..."
                 defaultValue={currentSearch}
               />
-              <button type="submit" className="btn btn-primary">
+              <button
+                type="submit"
+                className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+                aria-label="Search products"
+              >
                 <i className="bi bi-search"></i>
               </button>
             </form>
           </div>
 
-          <div className="col-md-6">
-            <div className="dropdown">
-              <button 
-                className="btn btn-outline-secondary dropdown-toggle w-100" 
-                type="button" 
-                data-bs-toggle="dropdown"
-              >
-                <i className="bi bi-funnel me-2"></i>
-                {categories.find(cat => cat.value === (currentCategory || 'all'))?.label}
-              </button>
-              <ul className="dropdown-menu w-100">
-                {categories.map(category => (
-                  <li key={category.value}>
-                    <a 
-                      className={`dropdown-item ${(currentCategory || 'all') === category.value ? 'active' : ''}`}
-                      href={createFilterUrl('category', category.value)}
-                    >
-                      {category.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div>
+            <Dropdown
+              align="left"
+              className="w-full"
+              buttonClassName="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+              menuClassName="w-full"
+              ariaLabel="Filter by category"
+              trigger={
+                <>
+                  <span>
+                    <i className="bi bi-funnel mr-2 text-slate-500"></i>
+                    {categories.find(cat => cat.value === (currentCategory || 'all'))?.label}
+                  </span>
+                  <i className="bi bi-chevron-down ml-2 text-xs text-slate-400"></i>
+                </>
+              }
+            >
+              {categories.map(category => {
+                const isActive = (currentCategory || 'all') === category.value;
+                return (
+                  <a
+                    key={category.value}
+                    role="menuitem"
+                    className={`block px-4 py-2 text-sm no-underline transition ${
+                      isActive
+                        ? 'bg-berryfy-primary/10 font-semibold text-berryfy-primary'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                    href={createFilterUrl('category', category.value)}
+                  >
+                    {category.label}
+                  </a>
+                );
+              })}
+            </Dropdown>
           </div>
 
-          <div className="col-md-6">
-            <div className="dropdown">
-              <button 
-                className="btn btn-outline-secondary dropdown-toggle w-100" 
-                type="button" 
-                data-bs-toggle="dropdown"
-              >
-                <i className="bi bi-sort-down me-2"></i>
-                {sortOptions.find(opt => opt.value === (currentSort || 'name'))?.label}
-              </button>
-              <ul className="dropdown-menu w-100">
-                {sortOptions.map(option => (
-                  <li key={option.value}>
-                    <a 
-                      className={`dropdown-item ${(currentSort || 'name') === option.value ? 'active' : ''}`}
-                      href={createFilterUrl('sort', option.value)}
-                    >
-                      {option.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div>
+            <Dropdown
+              align="left"
+              className="w-full"
+              buttonClassName="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+              menuClassName="w-full"
+              ariaLabel="Sort products"
+              trigger={
+                <>
+                  <span>
+                    <i className="bi bi-sort-down mr-2 text-slate-500"></i>
+                    {sortOptions.find(opt => opt.value === (currentSort || 'name'))?.label}
+                  </span>
+                  <i className="bi bi-chevron-down ml-2 text-xs text-slate-400"></i>
+                </>
+              }
+            >
+              {sortOptions.map(option => {
+                const isActive = (currentSort || 'name') === option.value;
+                return (
+                  <a
+                    key={option.value}
+                    role="menuitem"
+                    className={`block px-4 py-2 text-sm no-underline transition ${
+                      isActive
+                        ? 'bg-berryfy-primary/10 font-semibold text-berryfy-primary'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                    href={createFilterUrl('sort', option.value)}
+                  >
+                    {option.label}
+                  </a>
+                );
+              })}
+            </Dropdown>
           </div>
 
           {(currentCategory !== 'all' || currentSort !== 'name' || currentSearch) && (
-            <div className="col-12 text-center">
-              <a href="/products" className="btn btn-outline-secondary btn-sm">
-                <i className="bi bi-x-circle me-1"></i>
+            <div className="pt-1 text-center md:col-span-2">
+              <a
+                href="/products"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+              >
+                <i className="bi bi-x-circle mr-1.5"></i>
                 Clear All Filters
               </a>
             </div>
