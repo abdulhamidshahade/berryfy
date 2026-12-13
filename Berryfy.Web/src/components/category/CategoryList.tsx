@@ -8,8 +8,11 @@ interface Props {
 export default async function CategoryList({ categories }: Props) {
   if (!categories.length) {
     return (
-      <div className="alert alert-info d-flex align-items-center" role="alert">
-        <i className="bi bi-info-circle-fill me-2"></i>
+      <div
+        className="flex items-center rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
+        role="alert"
+      >
+        <i className="bi bi-info-circle-fill mr-2.5"></i>
         <div>
           No categories available at the moment. Please check back later.
         </div>
@@ -17,38 +20,41 @@ export default async function CategoryList({ categories }: Props) {
     );
   }
   return (
-    <div className="row g-4">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((category) => (
-        <div key={category.id} className="col-12 col-sm-6 col-lg-4">
-          <div className="card h-100 shadow-sm border-0 category-card position-relative">
-            <div className="position-relative overflow-hidden">
-              <img
-                src={category.imageUrl}
-                alt={category.name}
-                className="card-img-top"
-                style={{ height: '200px', objectFit: 'cover' }}
-              />
-              <div className="position-absolute top-0 start-0 w-100 h-100 category-overlay"></div>
-            </div>
-            <div className="card-body d-flex flex-column">
+        <div
+          key={category.id}
+          className="hover-lift group relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+        >
+          <div className="relative h-52 overflow-hidden bg-slate-100">
+            <img
+              src={category.imageUrl}
+              alt={category.name}
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/20 to-transparent opacity-0 transition group-hover:opacity-100"></div>
+          </div>
+          <div className="flex flex-1 flex-col p-5">
+            <Link
+              href={`/categories/${category.id}`}
+              className="absolute inset-0 z-0"
+              aria-label={`Explore ${category.name}`}
+            />
+
+            <h5 className="mb-2 text-lg font-bold text-berryfy-primary">
+              {category.name}
+            </h5>
+            <p className="mb-4 flex-1 text-sm text-slate-500">
+              {category.description}
+            </p>
+            <div className="relative z-10 mt-auto">
               <Link
                 href={`/categories/${category.id}`}
-                className="stretched-link"
-                aria-label={`Explore ${category.name}`}
-              />
-
-              <h5 className="card-title fw-bold text-primary mb-2">
-                {category.name}
-              </h5>
-              <p className="card-text text-muted flex-grow-1">
-                {category.description}
-              </p>
-              <div className="mt-auto position-relative" style={{ zIndex: 1 }}>
-                <Link href={`/categories/${category.id}`} className="btn btn-primary btn-sm">
-                  Explore Category
-                  <i className="bi bi-arrow-right ms-2"></i>
-                </Link>
-              </div>
+                className="btn-berryfy inline-flex items-center justify-center rounded-lg px-3.5 py-2 text-xs font-medium text-white no-underline transition"
+              >
+                Explore Category
+                <i className="bi bi-arrow-right ml-2"></i>
+              </Link>
             </div>
           </div>
         </div>
