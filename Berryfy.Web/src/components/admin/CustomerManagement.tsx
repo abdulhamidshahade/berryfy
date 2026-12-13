@@ -7,7 +7,7 @@ import {
   verifyCustomerEmail,
   updateCustomer,
   createCustomer,
-  deleteCustomer
+  deleteCustomer,
 } from '../../lib/actions/customer-actions';
 
 interface CustomerManagementProps {
@@ -18,14 +18,16 @@ interface CustomerManagementProps {
   selectedCustomerId?: string;
 }
 
-export default function CustomerManagement({ 
-  customers, 
-  searchQuery = '', 
+const inputClass =
+  'block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25';
+
+export default function CustomerManagement({
+  customers,
+  searchQuery = '',
   statusFilter = '',
   showModal,
-  selectedCustomerId 
+  selectedCustomerId,
 }: CustomerManagementProps) {
-  
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'Never';
     return new Date(dateString).toLocaleDateString();
@@ -33,16 +35,17 @@ export default function CustomerManagement({
 
   const getUserStatus = (customer: UserWithRoles) => {
     if (customer.lockoutEnd && new Date(customer.lockoutEnd) > new Date()) {
-      return { status: 'Locked', className: 'bg-danger' };
+      return { status: 'Locked', className: 'bg-red-100 text-red-800' };
     }
     if (!customer.emailConfirmed) {
-      return { status: 'Unverified', className: 'bg-warning' };
+      return { status: 'Unverified', className: 'bg-amber-100 text-amber-800' };
     }
-    return { status: 'Active', className: 'bg-success' };
+    return { status: 'Active', className: 'bg-emerald-100 text-emerald-800' };
   };
 
-  const filteredCustomers = customers.filter(customer => {
-    const matchesSearch = searchQuery === '' || 
+  const filteredCustomers = customers.filter((customer) => {
+    const matchesSearch =
+      searchQuery === '' ||
       customer.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       customer.lastName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -54,13 +57,9 @@ export default function CustomerManagement({
     return matchesSearch && matchesStatus;
   });
 
-  const selectedCustomer = selectedCustomerId ? 
-    customers.find(c => c.id.toString() === selectedCustomerId) : null;
-
-  const exportCustomersAction = async () => {
-    'use server';
-    console.log('Export functionality would be implemented as a route handler');
-  };
+  const selectedCustomer = selectedCustomerId
+    ? customers.find((c) => c.id.toString() === selectedCustomerId)
+    : null;
 
   const quickActionLock = async (formData: FormData) => {
     'use server';
@@ -86,15 +85,19 @@ export default function CustomerManagement({
     const userData = {
       email: formData.get('email') as string,
       userName: formData.get('userName') as string,
-      firstName: formData.get('firstName') as string || undefined,
-      lastName: formData.get('lastName') as string || undefined,
-      emailConfirmed: formData.get('emailConfirmed') === 'on'
+      firstName: (formData.get('firstName') as string) || undefined,
+      lastName: (formData.get('lastName') as string) || undefined,
+      emailConfirmed: formData.get('emailConfirmed') === 'on',
     };
     const res = await updateCustomer(userId, userData);
     if (res.success) {
       redirect('/admin/customers?success=updated');
     }
-    redirect(`/admin/customers?modal=edit&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to update customer')}`);
+    redirect(
+      `/admin/customers?modal=edit&id=${userId}&error=${encodeURIComponent(
+        res.error || 'Failed to update customer'
+      )}`
+    );
   };
 
   const handleCreateSubmit = async (formData: FormData) => {
@@ -102,17 +105,21 @@ export default function CustomerManagement({
     const userData = {
       email: formData.get('email') as string,
       userName: formData.get('userName') as string,
-      firstName: formData.get('firstName') as string || undefined,
-      lastName: formData.get('lastName') as string || undefined,
+      firstName: (formData.get('firstName') as string) || undefined,
+      lastName: (formData.get('lastName') as string) || undefined,
       password: formData.get('password') as string,
       emailConfirmed: formData.get('emailConfirmed') === 'on',
-      roles: ['User']
+      roles: ['User'],
     };
     const res = await createCustomer(userData);
     if (res.success) {
       redirect('/admin/customers?success=created');
     }
-    redirect(`/admin/customers?modal=create&error=${encodeURIComponent(res.error || 'Failed to create customer')}`);
+    redirect(
+      `/admin/customers?modal=create&error=${encodeURIComponent(
+        res.error || 'Failed to create customer'
+      )}`
+    );
   };
 
   const handleResetPasswordSubmit = async (formData: FormData) => {
@@ -121,13 +128,21 @@ export default function CustomerManagement({
     const newPassword = formData.get('newPassword') as string;
     const confirmPassword = formData.get('confirmPassword') as string;
     if (confirmPassword && newPassword !== confirmPassword) {
-      redirect(`/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent('Passwords do not match')}`);
+      redirect(
+        `/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent(
+          'Passwords do not match'
+        )}`
+      );
     }
     const res = await resetCustomerPassword(userId, newPassword);
     if (res.success) {
       redirect('/admin/customers?success=password_reset');
     }
-    redirect(`/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to reset password')}`);
+    redirect(
+      `/admin/customers?modal=resetPassword&id=${userId}&error=${encodeURIComponent(
+        res.error || 'Failed to reset password'
+      )}`
+    );
   };
 
   const handleDeleteConfirm = async (formData: FormData) => {
@@ -137,300 +152,300 @@ export default function CustomerManagement({
     if (res.success) {
       redirect('/admin/customers?success=deleted');
     }
-    redirect(`/admin/customers?modal=delete&id=${userId}&error=${encodeURIComponent(res.error || 'Failed to delete customer')}`);
+    redirect(
+      `/admin/customers?modal=delete&id=${userId}&error=${encodeURIComponent(
+        res.error || 'Failed to delete customer'
+      )}`
+    );
   };
 
   return (
-    <>
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="h3 mb-1">
-            <i className="bi bi-people me-2"></i>
+          <h1 className="flex items-center text-2xl font-bold text-slate-900">
+            <i className="bi bi-people mr-2 text-berryfy-primary"></i>
             Customers Management
           </h1>
-          <p className="text-muted mb-0">
+          <p className="mt-1 text-sm text-slate-500">
             Manage all customer accounts and their information
           </p>
         </div>
-        <div className="btn-group" role="group">
-          <a href="/admin/customers/export" className="btn btn-outline-primary">
-            <i className="bi bi-download me-1"></i>
+        <div className="flex flex-wrap gap-2" role="group">
+          <a
+            href="/admin/customers/export"
+            className="inline-flex items-center justify-center rounded-lg border border-berryfy-primary/40 bg-white px-4 py-2 text-sm font-medium text-berryfy-primary transition hover:bg-berryfy-primary hover:text-white"
+          >
+            <i className="bi bi-download mr-1.5"></i>
             Export
           </a>
-          <a href="/admin/customers?modal=create" className="btn btn-primary">
-            <i className="bi bi-person-plus me-1"></i>
+          <a
+            href="/admin/customers?modal=create"
+            className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+          >
+            <i className="bi bi-person-plus mr-1.5"></i>
             Add Customer
           </a>
         </div>
       </div>
 
-      <div className="row mb-4">
-        <div className="col-xl-3 col-md-6 mb-4">
-          <div className="card border-left-primary shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                    Total Customers
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                    {customers.length}
-                  </div>
-                </div>
-                <div className="col-auto">
-                  <i className="bi bi-people fa-2x text-gray-300"></i>
-                </div>
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-berryfy-primary bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-bold tracking-wider text-berryfy-primary uppercase">
+                Total Customers
+              </div>
+              <div className="mt-1 text-2xl font-bold text-slate-900">
+                {customers.length}
               </div>
             </div>
+            <i className="bi bi-people text-3xl text-slate-300"></i>
           </div>
         </div>
 
-        <div className="col-xl-3 col-md-6 mb-4">
-          <div className="card border-left-success shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-success text-uppercase mb-1">
-                    Active Customers
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                    {customers.filter(c => getUserStatus(c).status === 'Active').length}
-                  </div>
-                </div>
-                <div className="col-auto">
-                  <i className="bi bi-check-circle fa-2x text-gray-300"></i>
-                </div>
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-emerald-500 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-bold tracking-wider text-emerald-600 uppercase">
+                Active Customers
+              </div>
+              <div className="mt-1 text-2xl font-bold text-slate-900">
+                {customers.filter((c) => getUserStatus(c).status === 'Active').length}
               </div>
             </div>
+            <i className="bi bi-check-circle text-3xl text-slate-300"></i>
           </div>
         </div>
 
-        <div className="col-xl-3 col-md-6 mb-4">
-          <div className="card border-left-warning shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                    Unverified
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                    {customers.filter(c => !c.emailConfirmed).length}
-                  </div>
-                </div>
-                <div className="col-auto">
-                  <i className="bi bi-exclamation-triangle fa-2x text-gray-300"></i>
-                </div>
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-amber-500 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-bold tracking-wider text-amber-600 uppercase">
+                Unverified
+              </div>
+              <div className="mt-1 text-2xl font-bold text-slate-900">
+                {customers.filter((c) => !c.emailConfirmed).length}
               </div>
             </div>
+            <i className="bi bi-exclamation-triangle text-3xl text-slate-300"></i>
           </div>
         </div>
 
-        <div className="col-xl-3 col-md-6 mb-4">
-          <div className="card border-left-danger shadow h-100 py-2">
-            <div className="card-body">
-              <div className="row no-gutters align-items-center">
-                <div className="col mr-2">
-                  <div className="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                    Locked Accounts
-                  </div>
-                  <div className="h5 mb-0 font-weight-bold text-gray-800">
-                    {customers.filter(c => getUserStatus(c).status === 'Locked').length}
-                  </div>
-                </div>
-                <div className="col-auto">
-                  <i className="bi bi-lock fa-2x text-gray-300"></i>
-                </div>
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-red-500 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-bold tracking-wider text-red-600 uppercase">
+                Locked Accounts
+              </div>
+              <div className="mt-1 text-2xl font-bold text-slate-900">
+                {customers.filter((c) => getUserStatus(c).status === 'Locked').length}
               </div>
             </div>
+            <i className="bi bi-lock text-3xl text-slate-300"></i>
           </div>
         </div>
       </div>
 
-      <div className="card shadow mb-4">
-        <div className="card-header py-3">
-          <form method="GET" action="/admin/customers">
-            <div className="row align-items-center">
-              <div className="col-md-8">
-                <div className="input-group">
-                  <span className="input-group-text">
-                    <i className="bi bi-search"></i>
-                  </span>
-                  <input 
-                    type="text" 
-                    className="form-control" 
-                    name="search"
-                    placeholder="Search customers by name, email, or username..."
-                    defaultValue={searchQuery}
-                  />
-                </div>
-              </div>
-              <div className="col-md-3">
-                <select 
-                  className="form-select"
-                  name="status"
-                  defaultValue={statusFilter}
-                >
-                  <option value="">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="unverified">Unverified</option>
-                  <option value="locked">Locked</option>
-                </select>
-              </div>
-              <div className="col-md-1">
-                <button type="submit" className="btn btn-primary w-100">
-                  <i className="bi bi-search"></i>
-                </button>
-              </div>
+      {/* Search & Filter */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <form method="GET" action="/admin/customers">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+            <div className="relative md:col-span-8">
+              <i className="bi bi-search pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-slate-400"></i>
+              <input
+                type="text"
+                className="block w-full rounded-lg border border-slate-300 bg-white py-2 pr-3.5 pl-10 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
+                name="search"
+                placeholder="Search customers by name, email, or username..."
+                defaultValue={searchQuery}
+              />
             </div>
-          </form>
-        </div>
+            <div className="md:col-span-3">
+              <select
+                className={inputClass}
+                name="status"
+                defaultValue={statusFilter}
+              >
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="unverified">Unverified</option>
+                <option value="locked">Locked</option>
+              </select>
+            </div>
+            <div className="md:col-span-1">
+              <button
+                type="submit"
+                aria-label="Search customers"
+                className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+              >
+                <i className="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
 
-      <div className="card shadow">
-        <div className="card-header py-3">
-          <h6 className="m-0 font-weight-bold text-primary">
-            Customers List 
-            {searchQuery || statusFilter ? (
-              <span className="badge bg-secondary ms-2">{filteredCustomers.length} filtered</span>
-            ) : null}
+      {/* Customers Table */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-5 py-4">
+          <h6 className="flex items-center text-sm font-bold text-berryfy-primary">
+            Customers List
+            {(searchQuery || statusFilter) && (
+              <span className="ml-2 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                {filteredCustomers.length} filtered
+              </span>
+            )}
           </h6>
         </div>
-        <div className="card-body">
+
+        <div className="p-5">
           {filteredCustomers.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-bordered table-hover">
-                <thead className="table-light">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wider text-slate-600 uppercase">
                   <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Username</th>
-                    <th>Status</th>
-                    <th>Email Verified</th>
-                    <th>Failed Attempts</th>
-                    <th>Lockout End</th>
-                    <th>Actions</th>
+                    <th className="px-4 py-3 text-center">ID</th>
+                    <th className="px-4 py-3">Name</th>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Username</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-center">Email Verified</th>
+                    <th className="px-4 py-3 text-center">Failed Attempts</th>
+                    <th className="px-4 py-3">Lockout End</th>
+                    <th className="px-4 py-3">Actions</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100">
                   {filteredCustomers.map((customer) => {
                     const status = getUserStatus(customer);
                     return (
-                      <tr key={customer.id}>
-                        <td className="text-center font-weight-bold">
+                      <tr key={customer.id} className="transition hover:bg-slate-50/80">
+                        <td className="px-4 py-3 text-center font-semibold text-slate-700">
                           #{customer.id}
                         </td>
-                        <td>
-                          <div className="d-flex align-items-center">
-                            <div className="me-3">
-                              <div className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
-                                   style={{ width: '40px', height: '40px' }}>
-                                <i className="bi bi-person"></i>
-                              </div>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="berryfy-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white">
+                              <i className="bi bi-person"></i>
                             </div>
                             <div>
-                              <div className="font-weight-bold">
-                                {customer.firstName && customer.lastName 
+                              <div className="font-semibold text-slate-900">
+                                {customer.firstName && customer.lastName
                                   ? `${customer.firstName} ${customer.lastName}`
-                                  : 'No name provided'
-                                }
+                                  : 'No name provided'}
                               </div>
-                              <small className="text-muted">Customer ID: {customer.id}</small>
+                              <div className="text-xs text-slate-500">
+                                Customer ID: {customer.id}
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td>
-                          <a href={`mailto:${customer.email}`} className="text-decoration-none">
+                        <td className="px-4 py-3">
+                          <a
+                            href={`mailto:${customer.email}`}
+                            className="text-berryfy-primary transition hover:underline"
+                          >
                             {customer.email}
                           </a>
                         </td>
-                        <td className="font-weight-bold">
+                        <td className="px-4 py-3 font-semibold text-slate-800">
                           {customer.userName}
                         </td>
-                        <td>
-                          <span className={`badge ${status.className} px-2 py-1`}>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}
+                          >
                             {status.status}
                           </span>
                         </td>
-                        <td className="text-center">
+                        <td className="px-4 py-3 text-center">
                           {customer.emailConfirmed ? (
-                            <i className="bi bi-check-circle text-success"></i>
+                            <i className="bi bi-check-circle text-emerald-600"></i>
                           ) : (
-                            <i className="bi bi-x-circle text-danger"></i>
+                            <i className="bi bi-x-circle text-red-600"></i>
                           )}
                         </td>
-                        <td className="text-center">
-                          <span className={`badge ${customer.accessFailedCount > 0 ? 'bg-warning' : 'bg-light text-dark'}`}>
+                        <td className="px-4 py-3 text-center">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                              customer.accessFailedCount > 0
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
                             {customer.accessFailedCount}
                           </span>
                         </td>
-                        <td>
+                        <td className="px-4 py-3 text-xs text-slate-600">
                           {formatDate(customer.lockoutEnd)}
                         </td>
-                        <td>
-                          <div className="btn-group" role="group">
-                            <a 
+                        <td className="px-4 py-3">
+                          <div className="inline-flex flex-wrap items-center gap-1" role="group">
+                            <a
                               href={`/admin/customers?modal=details&id=${customer.id}`}
-                              className="btn btn-sm btn-outline-primary" 
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-berryfy-primary/40 text-berryfy-primary transition hover:bg-berryfy-primary hover:text-white"
                               title="View Details"
                             >
-                              <i className="bi bi-eye"></i>
+                              <i className="bi bi-eye text-xs"></i>
                             </a>
-                            <a 
+                            <a
                               href={`/admin/customers?modal=edit&id=${customer.id}`}
-                              className="btn btn-sm btn-outline-secondary" 
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 text-slate-600 transition hover:bg-slate-100"
                               title="Edit"
                             >
-                              <i className="bi bi-pencil"></i>
+                              <i className="bi bi-pencil text-xs"></i>
                             </a>
-                            <a 
+                            <a
                               href={`/admin/customers?modal=resetPassword&id=${customer.id}`}
-                              className="btn btn-sm btn-outline-warning" 
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-amber-300 text-amber-700 transition hover:bg-amber-500 hover:text-white"
                               title="Reset Password"
                             >
-                              <i className="bi bi-key"></i>
+                              <i className="bi bi-key text-xs"></i>
                             </a>
                             {status.status === 'Locked' ? (
-                              <form action={quickActionUnlock} style={{ display: 'inline' }}>
+                              <form action={quickActionUnlock} className="inline">
                                 <input type="hidden" name="userId" value={customer.id} />
-                                <button 
-                                  type="submit" 
-                                  className="btn btn-sm btn-outline-success" 
+                                <button
+                                  type="submit"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300 text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
                                   title="Unlock Account"
                                 >
-                                  <i className="bi bi-unlock"></i>
+                                  <i className="bi bi-unlock text-xs"></i>
                                 </button>
                               </form>
                             ) : (
-                              <form action={quickActionLock} style={{ display: 'inline' }}>
+                              <form action={quickActionLock} className="inline">
                                 <input type="hidden" name="userId" value={customer.id} />
-                                <button 
-                                  type="submit" 
-                                  className="btn btn-sm btn-outline-danger" 
+                                <button
+                                  type="submit"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-300 text-red-600 transition hover:bg-red-600 hover:text-white"
                                   title="Lock Account"
                                 >
-                                  <i className="bi bi-lock"></i>
+                                  <i className="bi bi-lock text-xs"></i>
                                 </button>
                               </form>
                             )}
                             {!customer.emailConfirmed && (
-                              <form action={quickActionVerify} style={{ display: 'inline' }}>
+                              <form action={quickActionVerify} className="inline">
                                 <input type="hidden" name="userId" value={customer.id} />
-                                <button 
-                                  type="submit" 
-                                  className="btn btn-sm btn-outline-info" 
+                                <button
+                                  type="submit"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-sky-300 text-sky-700 transition hover:bg-sky-600 hover:text-white"
                                   title="Verify Email"
                                 >
-                                  <i className="bi bi-check-lg"></i>
+                                  <i className="bi bi-check-lg text-xs"></i>
                                 </button>
                               </form>
                             )}
-                            <a 
+                            <a
                               href={`/admin/customers?modal=delete&id=${customer.id}`}
-                              className="btn btn-sm btn-outline-danger" 
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-300 text-red-600 transition hover:bg-red-600 hover:text-white"
                               title="Delete Customer"
                             >
-                              <i className="bi bi-trash"></i>
+                              <i className="bi bi-trash text-xs"></i>
                             </a>
                           </div>
                         </td>
@@ -441,23 +456,20 @@ export default function CustomerManagement({
               </table>
             </div>
           ) : (
-            <div className="text-center py-5">
-              <i className="bi bi-people display-1 text-muted mb-3"></i>
-              <h4 className="text-muted">
-                {searchQuery || statusFilter ? 'No customers found' : 'No customers found'}
-              </h4>
-              <p className="text-muted">
-                {searchQuery || statusFilter 
+            <div className="py-12 text-center">
+              <i className="bi bi-people mb-3 block text-6xl text-slate-300"></i>
+              <h4 className="text-lg font-semibold text-slate-700">No customers found</h4>
+              <p className="mt-1 mb-5 text-sm text-slate-500">
+                {searchQuery || statusFilter
                   ? 'Try adjusting your search criteria or filters.'
-                  : 'There are no customer accounts in the system yet.'
-                }
+                  : 'There are no customer accounts in the system yet.'}
               </p>
               {!searchQuery && !statusFilter && (
-                <a 
+                <a
                   href="/admin/customers?modal=create"
-                  className="btn btn-primary"
+                  className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
                 >
-                  <i className="bi bi-person-plus me-2"></i>
+                  <i className="bi bi-person-plus mr-2"></i>
                   Add First Customer
                 </a>
               )}
@@ -466,47 +478,43 @@ export default function CustomerManagement({
         </div>
       </div>
 
+      {/* Footer Pagination Info */}
       {filteredCustomers.length > 0 && (
-        <div className="d-flex justify-content-between align-items-center mt-4">
-          <div className="text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-slate-500">
             Showing 1 to {filteredCustomers.length} of {filteredCustomers.length} customers
           </div>
-          <nav>
-            <ul className="pagination mb-0">
-              <li className="page-item disabled">
-                <span className="page-link">Previous</span>
-              </li>
-              <li className="page-item active">
-                <span className="page-link">1</span>
-              </li>
-              <li className="page-item disabled">
-                <span className="page-link">Next</span>
-              </li>
+          <nav aria-label="Pagination">
+            <ul className="inline-flex items-center overflow-hidden rounded-lg border border-slate-200 bg-white text-sm">
+              <li className="cursor-not-allowed px-3 py-1.5 text-slate-400">Previous</li>
+              <li className="berryfy-gradient px-3.5 py-1.5 font-medium text-white">1</li>
+              <li className="cursor-not-allowed px-3 py-1.5 text-slate-400">Next</li>
             </ul>
           </nav>
         </div>
       )}
 
+      {/* Modals */}
       {showModal === 'details' && selectedCustomer && (
         <CustomerDetailsOverlay customer={selectedCustomer} />
       )}
-
       {showModal === 'edit' && selectedCustomer && (
         <EditCustomerOverlay customer={selectedCustomer} onSubmit={handleEditSubmit} />
       )}
-
-      {showModal === 'create' && (
-        <CreateCustomerOverlay onSubmit={handleCreateSubmit} />
-      )}
-
+      {showModal === 'create' && <CreateCustomerOverlay onSubmit={handleCreateSubmit} />}
       {showModal === 'resetPassword' && selectedCustomer && (
-        <ResetPasswordOverlay customer={selectedCustomer} onSubmit={handleResetPasswordSubmit} />
+        <ResetPasswordOverlay
+          customer={selectedCustomer}
+          onSubmit={handleResetPasswordSubmit}
+        />
       )}
-
       {showModal === 'delete' && selectedCustomer && (
-        <DeleteCustomerOverlay customer={selectedCustomer} onSubmit={handleDeleteConfirm} />
+        <DeleteCustomerOverlay
+          customer={selectedCustomer}
+          onSubmit={handleDeleteConfirm}
+        />
       )}
-    </>
+    </div>
   );
 }
 
@@ -516,206 +524,262 @@ function CustomerDetailsOverlay({ customer }: { customer: UserWithRoles }) {
     return new Date(dateString).toLocaleDateString();
   };
 
-  const getUserStatus = (customer: UserWithRoles) => {
-    if (customer.lockoutEnd && new Date(customer.lockoutEnd) > new Date()) {
-      return { status: 'Locked', className: 'bg-danger text-white' };
+  const getUserStatus = (c: UserWithRoles) => {
+    if (c.lockoutEnd && new Date(c.lockoutEnd) > new Date()) {
+      return { status: 'Locked', className: 'bg-red-100 text-red-800' };
     }
-    if (!customer.emailConfirmed) {
-      return { status: 'Unverified', className: 'bg-warning text-dark' };
+    if (!c.emailConfirmed) {
+      return { status: 'Unverified', className: 'bg-amber-100 text-amber-800' };
     }
-    return { status: 'Active', className: 'bg-success text-white' };
+    return { status: 'Active', className: 'bg-emerald-100 text-emerald-800' };
   };
 
   const status = getUserStatus(customer);
 
   return (
-    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog modal-lg">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              <i className="bi bi-person-circle me-2"></i>
-              Customer Details
-            </h5>
-            <a href="/admin/customers" className="btn-close"></a>
-          </div>
-          <div className="modal-body">
-            <div className="row">
-              <div className="col-md-6">
-                <div className="card h-100">
-                  <div className="card-header">
-                    <h6 className="mb-0">Basic Information</h6>
-                  </div>
-                  <div className="card-body">
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Full Name:</label>
-                      <p className="mb-0">
-                        {customer.firstName && customer.lastName 
-                          ? `${customer.firstName} ${customer.lastName}`
-                          : 'No name provided'
-                        }
-                      </p>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Email:</label>
-                      <p className="mb-0">{customer.email}</p>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Username:</label>
-                      <p className="mb-0">{customer.userName}</p>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Customer ID:</label>
-                      <p className="mb-0">#{customer.id}</p>
-                    </div>
-                  </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs"
+    >
+      <div className="my-8 w-full max-w-2xl rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/10">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h5 className="flex items-center text-lg font-semibold text-slate-900">
+            <i className="bi bi-person-circle mr-2 text-berryfy-primary"></i>
+            Customer Details
+          </h5>
+          <a
+            href="/admin/customers"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i className="bi bi-x-lg text-sm"></i>
+          </a>
+        </div>
+        <div className="grid grid-cols-1 gap-4 px-6 py-5 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+              <h6 className="text-sm font-semibold text-slate-800">Basic Information</h6>
+            </div>
+            <div className="space-y-3 p-4 text-sm">
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Full Name
                 </div>
+                <p className="mt-0.5 text-slate-900">
+                  {customer.firstName && customer.lastName
+                    ? `${customer.firstName} ${customer.lastName}`
+                    : 'No name provided'}
+                </p>
               </div>
-              <div className="col-md-6">
-                <div className="card h-100">
-                  <div className="card-header">
-                    <h6 className="mb-0">Account Status</h6>
-                  </div>
-                  <div className="card-body">
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Status:</label>
-                      <br />
-                      <span className={`badge ${status.className} px-2 py-1`}>
-                        {status.status}
-                      </span>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Email Verified:</label>
-                      <p className="mb-0">
-                        {customer.emailConfirmed ? (
-                          <span className="text-success">
-                            <i className="bi bi-check-circle me-1"></i>
-                            Verified
-                          </span>
-                        ) : (
-                          <span className="text-danger">
-                            <i className="bi bi-x-circle me-1"></i>
-                            Not Verified
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Failed Login Attempts:</label>
-                      <p className="mb-0">
-                        <span className={`badge ${customer.accessFailedCount > 0 ? 'bg-warning text-dark' : 'bg-light text-dark'}`}>
-                          {customer.accessFailedCount}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="mb-3">
-                      <label className="form-label fw-bold">Lockout End:</label>
-                      <p className="mb-0">{formatDate(customer.lockoutEnd)}</p>
-                    </div>
-                  </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">Email</div>
+                <p className="mt-0.5 text-slate-900">{customer.email}</p>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Username
                 </div>
+                <p className="mt-0.5 text-slate-900">{customer.userName}</p>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Customer ID
+                </div>
+                <p className="mt-0.5 text-slate-900">#{customer.id}</p>
               </div>
             </div>
           </div>
-          <div className="modal-footer">
-            <a href="/admin/customers" className="btn btn-secondary">
-              Close
-            </a>
+
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+              <h6 className="text-sm font-semibold text-slate-800">Account Status</h6>
+            </div>
+            <div className="space-y-3 p-4 text-sm">
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">Status</div>
+                <span
+                  className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}
+                >
+                  {status.status}
+                </span>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Email Verified
+                </div>
+                <p className="mt-0.5">
+                  {customer.emailConfirmed ? (
+                    <span className="font-medium text-emerald-600">
+                      <i className="bi bi-check-circle mr-1"></i>Verified
+                    </span>
+                  ) : (
+                    <span className="font-medium text-red-600">
+                      <i className="bi bi-x-circle mr-1"></i>Not Verified
+                    </span>
+                  )}
+                </p>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Failed Login Attempts
+                </div>
+                <span
+                  className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    customer.accessFailedCount > 0
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-slate-100 text-slate-700'
+                  }`}
+                >
+                  {customer.accessFailedCount}
+                </span>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-500 uppercase">
+                  Lockout End
+                </div>
+                <p className="mt-0.5 text-slate-900">{formatDate(customer.lockoutEnd)}</p>
+              </div>
+            </div>
           </div>
+        </div>
+        <div className="flex items-center justify-end border-t border-slate-200 px-6 py-4">
+          <a
+            href="/admin/customers"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            Close
+          </a>
         </div>
       </div>
     </div>
   );
 }
 
-function EditCustomerOverlay({ customer, onSubmit }: { customer: UserWithRoles; onSubmit: any }) {
+function EditCustomerOverlay({
+  customer,
+  onSubmit,
+}: {
+  customer: UserWithRoles;
+  onSubmit: any;
+}) {
   return (
-    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              <i className="bi bi-pencil me-2"></i>
-              Edit Customer
-            </h5>
-            <a href="/admin/customers" className="btn-close"></a>
-          </div>
-          <form action={onSubmit}>
-            <div className="modal-body">
-              <input type="hidden" name="userId" value={customer.id} />
-              
-              <div className="mb-3">
-                <label htmlFor="firstName" className="form-label">First Name</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="firstName"
-                  name="firstName"
-                  defaultValue={customer.firstName || ''}
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="lastName" className="form-label">Last Name</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="lastName"
-                  name="lastName"
-                  defaultValue={customer.lastName || ''}
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="email" className="form-label">Email Address</label>
-                <input
-                  type="email"
-                  className="form-control"
-                  id="email"
-                  name="email"
-                  defaultValue={customer.email}
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="userName" className="form-label">Username</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="userName"
-                  name="userName"
-                  defaultValue={customer.userName}
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <div className="form-check">
-                  <input
-                    className="form-check-input"
-                    type="checkbox"
-                    id="emailConfirmed"
-                    name="emailConfirmed"
-                    defaultChecked={customer.emailConfirmed}
-                  />
-                  <label className="form-check-label" htmlFor="emailConfirmed">
-                    Email Verified
-                  </label>
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <a href="/admin/customers" className="btn btn-secondary">
-                Cancel
-              </a>
-              <button type="submit" className="btn btn-primary">
-                <i className="bi bi-save me-1"></i>
-                Save Changes
-              </button>
-            </div>
-          </form>
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs"
+    >
+      <div className="my-8 w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/10">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h5 className="flex items-center text-lg font-semibold text-slate-900">
+            <i className="bi bi-pencil mr-2 text-berryfy-primary"></i>
+            Edit Customer
+          </h5>
+          <a
+            href="/admin/customers"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i className="bi bi-x-lg text-sm"></i>
+          </a>
         </div>
+        <form action={onSubmit}>
+          <div className="space-y-4 px-6 py-5">
+            <input type="hidden" name="userId" value={customer.id} />
+
+            <div>
+              <label
+                htmlFor="firstName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                First Name
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="firstName"
+                name="firstName"
+                defaultValue={customer.firstName || ''}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="lastName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Last Name
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="lastName"
+                name="lastName"
+                defaultValue={customer.lastName || ''}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Email Address
+              </label>
+              <input
+                type="email"
+                className={inputClass}
+                id="email"
+                name="email"
+                defaultValue={customer.email}
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="userName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Username
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="userName"
+                name="userName"
+                defaultValue={customer.userName}
+                required
+              />
+            </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                id="emailConfirmed"
+                name="emailConfirmed"
+                defaultChecked={customer.emailConfirmed}
+                className="h-4 w-4 rounded border-slate-300 text-berryfy-primary focus:ring-berryfy-primary"
+              />
+              <span>Email Verified</span>
+            </label>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4">
+            <a
+              href="/admin/customers"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+            >
+              <i className="bi bi-save mr-1.5"></i>
+              Save Changes
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -723,223 +787,318 @@ function EditCustomerOverlay({ customer, onSubmit }: { customer: UserWithRoles; 
 
 function CreateCustomerOverlay({ onSubmit }: { onSubmit: any }) {
   return (
-    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              <i className="bi bi-person-plus me-2"></i>
-              Add New Customer
-            </h5>
-            <a href="/admin/customers" className="btn-close"></a>
-          </div>
-          <form action={onSubmit}>
-            <div className="modal-body">
-              <div className="mb-3">
-                <label htmlFor="firstName" className="form-label">First Name</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="firstName"
-                  name="firstName"
-                  placeholder="Enter first name"
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="lastName" className="form-label">Last Name</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="lastName"
-                  name="lastName"
-                  placeholder="Enter last name"
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="email" className="form-label">Email Address *</label>
-                <input
-                  type="email"
-                  className="form-control"
-                  id="email"
-                  name="email"
-                  placeholder="Enter email address"
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="userName" className="form-label">Username *</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="userName"
-                  name="userName"
-                  placeholder="Enter username"
-                  required
-                />
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="password" className="form-label">Password *</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  id="password"
-                  name="password"
-                  placeholder="Enter password"
-                  minLength={6}
-                  required
-                />
-                <div className="form-text">Password must be at least 6 characters long.</div>
-              </div>
-
-              <div className="mb-3">
-                <div className="form-check">
-                  <input
-                    className="form-check-input"
-                    type="checkbox"
-                    id="emailConfirmed"
-                    name="emailConfirmed"
-                  />
-                  <label className="form-check-label" htmlFor="emailConfirmed">
-                    Mark email as verified
-                  </label>
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <a href="/admin/customers" className="btn btn-secondary">
-                Cancel
-              </a>
-              <button type="submit" className="btn btn-primary">
-                <i className="bi bi-person-plus me-1"></i>
-                Create Customer
-              </button>
-            </div>
-          </form>
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs"
+    >
+      <div className="my-8 w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/10">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h5 className="flex items-center text-lg font-semibold text-slate-900">
+            <i className="bi bi-person-plus mr-2 text-berryfy-primary"></i>
+            Add New Customer
+          </h5>
+          <a
+            href="/admin/customers"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i className="bi bi-x-lg text-sm"></i>
+          </a>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function ResetPasswordOverlay({ customer, onSubmit }: { customer: UserWithRoles; onSubmit: any }) {
-  return (
-    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              <i className="bi bi-key me-2"></i>
-              Reset Password
-            </h5>
-            <a href="/admin/customers" className="btn-close"></a>
-          </div>
-          <form action={onSubmit}>
-            <div className="modal-body">
-              <input type="hidden" name="userId" value={customer.id} />
-              
-              <div className="alert alert-info">
-                <i className="bi bi-info-circle me-2"></i>
-                You are about to reset the password for <strong>{customer.email}</strong>
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="newPassword" className="form-label">New Password *</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  id="newPassword"
-                  name="newPassword"
-                  placeholder="Enter new password"
-                  minLength={6}
-                  required
-                />
-                <div className="form-text">Password must be at least 6 characters long.</div>
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="confirmPassword" className="form-label">Confirm New Password *</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  placeholder="Confirm new password"
-                  minLength={6}
-                  required
-                />
-              </div>
+        <form action={onSubmit}>
+          <div className="space-y-4 px-6 py-5">
+            <div>
+              <label
+                htmlFor="firstName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                First Name
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="firstName"
+                name="firstName"
+                placeholder="Enter first name"
+              />
             </div>
-            <div className="modal-footer">
-              <a href="/admin/customers" className="btn btn-secondary">
-                Cancel
-              </a>
-              <button type="submit" className="btn btn-warning">
-                <i className="bi bi-key me-1"></i>
-                Reset Password
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function DeleteCustomerOverlay({ customer, onSubmit }: { customer: UserWithRoles; onSubmit: any }) {
-  return (
-    <div className="modal fade show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-      <div className="modal-dialog">
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">
-              <i className="bi bi-exclamation-triangle text-danger me-2"></i>
-              Delete Customer
-            </h5>
-            <a href="/admin/customers" className="btn-close"></a>
-          </div>
-          <form action={onSubmit}>
-            <input type="hidden" name="userId" value={customer.id} />
-            <div className="modal-body">
-              <div className="alert alert-danger">
-                <i className="bi bi-exclamation-triangle-fill me-2"></i>
-                <strong>Warning!</strong> This action cannot be undone.
-              </div>
-              
-              <p>Are you sure you want to delete the customer account for:</p>
-              <div className="card">
-                <div className="card-body">
-                  <h6 className="card-title">{customer.firstName && customer.lastName 
-                    ? `${customer.firstName} ${customer.lastName}`
-                    : 'No name provided'
-                  }</h6>
-                  <p className="card-text">
-                    <strong>Email:</strong> {customer.email}<br />
-                    <strong>Username:</strong> {customer.userName}<br />
-                    <strong>ID:</strong> #{customer.id}
-                  </p>
-                </div>
-              </div>
-              
-              <p className="mt-3 text-muted">
-                This will permanently delete all customer data including orders, shopping cart, and account history.
+            <div>
+              <label
+                htmlFor="lastName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Last Name
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="lastName"
+                name="lastName"
+                placeholder="Enter last name"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Email Address *
+              </label>
+              <input
+                type="email"
+                className={inputClass}
+                id="email"
+                name="email"
+                placeholder="Enter email address"
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="userName"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Username *
+              </label>
+              <input
+                type="text"
+                className={inputClass}
+                id="userName"
+                name="userName"
+                placeholder="Enter username"
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Password *
+              </label>
+              <input
+                type="password"
+                className={inputClass}
+                id="password"
+                name="password"
+                placeholder="Enter password"
+                minLength={6}
+                required
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Password must be at least 6 characters long.
               </p>
             </div>
-            <div className="modal-footer">
-              <a href="/admin/customers" className="btn btn-secondary">
-                Cancel
-              </a>
-              <button type="submit" className="btn btn-danger">
-                <i className="bi bi-trash me-1"></i>
-                Delete Customer
-              </button>
-            </div>
-          </form>
-        </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                id="emailConfirmed"
+                name="emailConfirmed"
+                className="h-4 w-4 rounded border-slate-300 text-berryfy-primary focus:ring-berryfy-primary"
+              />
+              <span>Mark email as verified</span>
+            </label>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4">
+            <a
+              href="/admin/customers"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+            >
+              <i className="bi bi-person-plus mr-1.5"></i>
+              Create Customer
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
-} 
+}
+
+function ResetPasswordOverlay({
+  customer,
+  onSubmit,
+}: {
+  customer: UserWithRoles;
+  onSubmit: any;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs"
+    >
+      <div className="my-8 w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/10">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h5 className="flex items-center text-lg font-semibold text-slate-900">
+            <i className="bi bi-key mr-2 text-amber-500"></i>
+            Reset Password
+          </h5>
+          <a
+            href="/admin/customers"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i className="bi bi-x-lg text-sm"></i>
+          </a>
+        </div>
+        <form action={onSubmit}>
+          <div className="space-y-4 px-6 py-5">
+            <input type="hidden" name="userId" value={customer.id} />
+
+            <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+              <i className="bi bi-info-circle mt-0.5 shrink-0"></i>
+              <span>
+                You are about to reset the password for <strong>{customer.email}</strong>
+              </span>
+            </div>
+
+            <div>
+              <label
+                htmlFor="newPassword"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                New Password *
+              </label>
+              <input
+                type="password"
+                className={inputClass}
+                id="newPassword"
+                name="newPassword"
+                placeholder="Enter new password"
+                minLength={6}
+                required
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Password must be at least 6 characters long.
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="confirmPassword"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Confirm New Password *
+              </label>
+              <input
+                type="password"
+                className={inputClass}
+                id="confirmPassword"
+                name="confirmPassword"
+                placeholder="Confirm new password"
+                minLength={6}
+                required
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4">
+            <a
+              href="/admin/customers"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-600"
+            >
+              <i className="bi bi-key mr-1.5"></i>
+              Reset Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function DeleteCustomerOverlay({
+  customer,
+  onSubmit,
+}: {
+  customer: UserWithRoles;
+  onSubmit: any;
+}) {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-xs"
+    >
+      <div className="my-8 w-full max-w-lg rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/10">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <h5 className="flex items-center text-lg font-semibold text-slate-900">
+            <i className="bi bi-exclamation-triangle mr-2 text-red-600"></i>
+            Delete Customer
+          </h5>
+          <a
+            href="/admin/customers"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <i className="bi bi-x-lg text-sm"></i>
+          </a>
+        </div>
+        <form action={onSubmit}>
+          <input type="hidden" name="userId" value={customer.id} />
+          <div className="space-y-4 px-6 py-5 text-sm text-slate-700">
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
+              <i className="bi bi-exclamation-triangle-fill mt-0.5 shrink-0"></i>
+              <span>
+                <strong>Warning!</strong> This action cannot be undone.
+              </span>
+            </div>
+
+            <p>Are you sure you want to delete the customer account for:</p>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <h6 className="font-semibold text-slate-900">
+                {customer.firstName && customer.lastName
+                  ? `${customer.firstName} ${customer.lastName}`
+                  : 'No name provided'}
+              </h6>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <strong>Email:</strong> {customer.email}
+                <br />
+                <strong>Username:</strong> {customer.userName}
+                <br />
+                <strong>ID:</strong> #{customer.id}
+              </p>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              This will permanently delete all customer data including orders, shopping
+              cart, and account history.
+            </p>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-slate-200 px-6 py-4">
+            <a
+              href="/admin/customers"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
+            >
+              <i className="bi bi-trash mr-1.5"></i>
+              Delete Customer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
