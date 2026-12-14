@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import CategoryForm from '../../../../../components/category/CategoryForm';
-import { CategoryService } from "../../../../../lib/services/category/service";
-import { ICategoryService } from "../../../../../lib/services/category/interface";
+import { CategoryService } from '../../../../../lib/services/category/service';
+import { ICategoryService } from '../../../../../lib/services/category/interface';
 import { updateCategory } from '../../../../../lib/actions/category-actions';
 
 const categoryService: ICategoryService = new CategoryService();
@@ -29,59 +29,55 @@ export default async function EditCategoryPage({ params, searchParams }: Props) 
       notFound();
     }
   } catch (error) {
-    console.error("Failed to load category:", error);
+    console.error('Failed to load category:', error);
     notFound();
   }
 
-  async function handleUpdateCategory(data: FormData){
-    'use server'
-    var category = await categoryService.getById(parseInt(data.get('id') as string));
-    await updateCategory(data, category!.imageUrl);
+  async function handleUpdateCategory(data: FormData) {
+    'use server';
+    const existingCategory = await categoryService.getById(
+      parseInt(data.get('id') as string)
+    );
+    await updateCategory(data, existingCategory!.imageUrl);
   }
 
   return (
-    <div className="container-fluid">
-      <div className="row mb-4">
-        <div className="col-12">
-          <div className="d-flex align-items-center">
-            <a
-              href="/admin/categories"
-              className="btn btn-outline-secondary me-3"
-              title="Back to Categories"
-            >
-              <i className="bi bi-arrow-left"></i>
-            </a>
-            <div>
-              <h1 className="h2 mb-1">
-                <i className="bi bi-pencil me-2 text-warning"></i>
-                Edit Category
-              </h1>
-              <p className="text-muted mb-0">
-                Update information for &quot;{category.name}&quot;
-              </p>
-            </div>
-          </div>
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <a
+          href="/admin/categories"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
+          title="Back to Categories"
+        >
+          <i className="bi bi-arrow-left"></i>
+        </a>
+        <div>
+          <h1 className="flex items-center text-2xl font-bold text-slate-900">
+            <i className="bi bi-pencil mr-2 text-amber-500"></i>
+            Edit Category
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Update information for &quot;{category.name}&quot;
+          </p>
         </div>
       </div>
 
-      <div className="row justify-content-center">
-        <div className="col-lg-8 col-xl-6">
-          <div className="card shadow-sm border-0">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-info-circle me-2"></i>
-                Category Information
-              </h5>
-            </div>
-            <div className="card-body p-4">
-              <CategoryForm
-                category={category}
-                action={handleUpdateCategory}
-                isEdit={true}
-                submitText='Update Category'
-                searchParams={resolvedSearchParams}
-              />
-            </div>
+      <div className="mx-auto max-w-2xl">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-6 py-4">
+            <h5 className="flex items-center text-base font-semibold text-slate-900">
+              <i className="bi bi-info-circle mr-2 text-berryfy-primary"></i>
+              Category Information
+            </h5>
+          </div>
+          <div className="p-6">
+            <CategoryForm
+              category={category}
+              action={handleUpdateCategory}
+              isEdit={true}
+              submitText="Update Category"
+              searchParams={resolvedSearchParams}
+            />
           </div>
         </div>
       </div>
