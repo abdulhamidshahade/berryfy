@@ -49,6 +49,7 @@ namespace Berryfy.Domain.Entities.PaymentEntities
 
         public decimal ProcessingFee { get; set; }
         public decimal NetAmount { get; set; }
+        public decimal RefundedAmount { get; set; }
 
   
         public DateTime? ProcessedAt { get; set; }
