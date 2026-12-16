@@ -28,6 +28,7 @@ namespace Berryfy.Application.Dtos.PaymentDtos.Responses
         public string? BillingCountry { get; set; }
         public decimal ProcessingFee { get; set; }
         public decimal NetAmount { get; set; }
+        public decimal RefundedAmount { get; set; }
         public DateTime? ProcessedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public DateTime? FailedAt { get; set; }
@@ -70,6 +71,7 @@ namespace Berryfy.Application.Dtos.PaymentDtos.Responses
                 BillingCountry = payment.BillingCountry,
                 ProcessingFee = payment.ProcessingFee,
                 NetAmount = payment.NetAmount,
+                RefundedAmount = payment.RefundedAmount,
                 ProcessedAt = payment.ProcessedAt,
                 CompletedAt = payment.CompletedAt,
                 FailedAt = payment.FailedAt,
@@ -77,7 +79,9 @@ namespace Berryfy.Application.Dtos.PaymentDtos.Responses
                 ErrorMessage = payment.ErrorMessage,
                 FailureReason = payment.FailureReason,
                 Metadata = payment.Metadata,
-                Notes = payment.Notes
+                Notes = payment.Notes,
+                CreatedAt = payment.CreatedAt,
+                UpdatedAt = payment.UpdatedAt
             };
         }
 
