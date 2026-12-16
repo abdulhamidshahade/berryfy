@@ -19,7 +19,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
     redirect('/cart');
   }
 
-  var resolvedSearchParams = await searchParams;
+  const resolvedSearchParams = await searchParams;
 
   // Try to get saved checkout data from database
   console.log('🔍 Checkout page loading - fetching saved data...');
@@ -94,69 +94,62 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
   const error = resolvedSearchParams?.error as string;
 
   return (
-    <div className="container py-4">
-      <div className="row">
-        <div className="col-12">
-          <nav aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item">
-                <Link href="/products">Products</Link>
-              </li>
-              <li className="breadcrumb-item">
-                <Link href="/cart">Cart</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                Checkout
-              </li>
-            </ol>
-          </nav>
-        </div>
-      </div>
-
-      <div className="row">
-        <div className="col-12">
-          <h1 className="mb-4">
-            <i className="bi bi-credit-card me-2"></i>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="breadcrumb" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/" className="text-berryfy-primary no-underline hover:underline">Home</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/products" className="text-berryfy-primary no-underline hover:underline">Products</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/cart" className="text-berryfy-primary no-underline hover:underline">Cart</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-medium text-slate-700" aria-current="page">
             Checkout
-          </h1>
-        </div>
-      </div>
+          </li>
+        </ol>
+      </nav>
+
+      <h1 className="mb-6 text-3xl font-bold text-slate-900">
+        <i className="bi bi-credit-card mr-2.5 text-berryfy-primary"></i>
+        Checkout
+      </h1>
 
       {(savedData || orderData) && !error && (
-        <div className="row">
-          <div className="col-12">
-            <div className="alert alert-info d-flex align-items-center mb-4" role="alert">
-              <i className="bi bi-info-circle-fill me-2"></i>
-              <div>
-                Your previous checkout information has been restored. You can modify any field before continuing.
-              </div>
-            </div>
+        <div
+          className="mb-6 flex items-center rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
+          role="alert"
+        >
+          <i className="bi bi-info-circle-fill mr-2.5 shrink-0"></i>
+          <div>
+            Your previous checkout information has been restored. You can modify any field before continuing.
           </div>
         </div>
       )}
 
       {error && (
-        <div className="row">
-          <div className="col-12">
-            <div className="alert alert-danger d-flex align-items-center mb-4" role="alert">
-              <i className="bi bi-exclamation-triangle-fill me-2"></i>
-              <div>{error}</div>
-              <Link 
-                href="/checkout" 
-                className="btn btn-sm btn-outline-secondary ms-auto"
-              >
-                <i className="bi bi-x me-1"></i>
-                Dismiss
-              </Link>
-            </div>
-          </div>
+        <div
+          className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          role="alert"
+        >
+          <i className="bi bi-exclamation-triangle-fill shrink-0"></i>
+          <div className="flex-1">{error}</div>
+          <Link 
+            href="/checkout" 
+            className="inline-flex shrink-0 items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+          >
+            <i className="bi bi-x mr-1"></i>
+            Dismiss
+          </Link>
         </div>
       )}
 
       <CheckoutForm cart={cart} searchParams={mergedParams} />
     </div>
   );
-} 
+}
