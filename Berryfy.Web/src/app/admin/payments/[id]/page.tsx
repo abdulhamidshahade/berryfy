@@ -22,30 +22,30 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
   try {
     payment = await getPaymentById(paymentId);
   } catch (error) {
-    console.error("Failed to load payment:", error);
+    console.error('Failed to load payment:', error);
     notFound();
   }
 
   const getStatusBadgeClass = (status: PaymentStatus) => {
     switch (status) {
       case PaymentStatus.Completed:
-        return 'bg-success';
+        return 'bg-emerald-100 text-emerald-800';
       case PaymentStatus.Processing:
-        return 'bg-warning text-dark';
+        return 'bg-amber-100 text-amber-900';
       case PaymentStatus.Failed:
-        return 'bg-danger';
+        return 'bg-red-100 text-red-800';
       case PaymentStatus.Cancelled:
-        return 'bg-secondary';
+        return 'bg-slate-200 text-slate-700';
       case PaymentStatus.Refunded:
-        return 'bg-info';
+        return 'bg-sky-100 text-sky-800';
       case PaymentStatus.PartiallyRefunded:
-        return 'bg-primary';
+        return 'bg-indigo-100 text-indigo-800';
       case PaymentStatus.Disputed:
-        return 'bg-warning text-dark';
+        return 'bg-amber-100 text-amber-900';
       case PaymentStatus.Expired:
-        return 'bg-secondary';
+        return 'bg-slate-200 text-slate-700';
       default:
-        return 'bg-light text-dark';
+        return 'bg-slate-100 text-slate-700';
     }
   };
 
@@ -104,148 +104,146 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
   };
 
   return (
-    <div className="container-fluid py-4">
-      <div className="row mb-4">
-        <div className="col-12">
-          <div className="d-flex align-items-center">
-            <Link
-              href="/admin/payments"
-              className="btn btn-outline-secondary me-3"
-              title="Back to Payments"
-            >
-              <i className="bi bi-arrow-left"></i>
-            </Link>
-            <div>
-              <h1 className="h2 mb-1">
-                <i className="bi bi-credit-card me-2 text-primary"></i>
-                Payment Details
-              </h1>
-              <p className="text-muted mb-0">
-                Transaction ID: {payment.transactionId}
-              </p>
-            </div>
-          </div>
+    <div className="w-full space-y-6 py-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href="/admin/payments"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
+          title="Back to Payments"
+        >
+          <i className="bi bi-arrow-left"></i>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            <i className="bi bi-credit-card mr-2 text-berryfy-primary"></i>
+            Payment Details
+          </h1>
+          <p className="text-sm text-slate-500">Transaction ID: {payment.transactionId}</p>
         </div>
       </div>
 
-      <div className="row g-4">
-        <div className="col-lg-8">
-          <div className="card shadow-sm border-0">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-info-circle me-2"></i>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-5 py-4">
+              <h5 className="text-base font-semibold text-slate-900">
+                <i className="bi bi-info-circle mr-2 text-berryfy-primary"></i>
                 Payment Information
               </h5>
             </div>
-            <div className="card-body">
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                    <div>
-                      <small className="text-muted d-block">Amount</small>
-                      <span className="h4 fw-bold text-success mb-0">
-                        ${payment.amount.toFixed(2)}
-                      </span>
-                      <small className="text-muted d-block">{payment.currency}</small>
-                    </div>
-                    <i className="bi bi-currency-dollar display-6 text-success opacity-75"></i>
+            <div className="space-y-6 p-5">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <div>
+                    <small className="block text-xs text-slate-500">Amount</small>
+                    <span className="text-2xl font-bold text-emerald-600">
+                      ${payment.amount.toFixed(2)}
+                    </span>
+                    <small className="block text-xs text-slate-500">{payment.currency}</small>
                   </div>
-                </div>
-                
-                <div className="col-md-6">
-                  <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                    <div>
-                      <small className="text-muted d-block">Status</small>
-                      <span className={`badge ${getStatusBadgeClass(payment.status)} fs-6`}>
-                        {getStatusText(payment.status)}
-                      </span>
-                    </div>
-                    <i className="bi bi-check-circle display-6 text-success opacity-75"></i>
-                  </div>
+                  <i className="bi bi-currency-dollar text-4xl text-emerald-600 opacity-75"></i>
                 </div>
 
-                <div className="col-md-6">
-                  <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                    <div>
-                      <small className="text-muted d-block">Payment Method</small>
-                      <span className="fw-medium">{getMethodText(payment.method)}</span>
-                      {payment.cardLast4 && (
-                        <small className="text-muted d-block">****{payment.cardLast4}</small>
-                      )}
-                    </div>
-                    <i className="bi bi-credit-card display-6 text-primary opacity-75"></i>
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <div>
+                    <small className="block text-xs text-slate-500">Status</small>
+                    <span
+                      className={`mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${getStatusBadgeClass(
+                        payment.status
+                      )}`}
+                    >
+                      {getStatusText(payment.status)}
+                    </span>
                   </div>
+                  <i className="bi bi-check-circle text-4xl text-emerald-600 opacity-75"></i>
                 </div>
 
-                <div className="col-md-6">
-                  <div className="d-flex justify-content-between align-items-center p-3 bg-light rounded">
-                    <div>
-                      <small className="text-muted d-block">Provider</small>
-                      <span className="fw-medium">{payment.provider}</span>
-                      {payment.providerTransactionId && (
-                        <small className="text-muted d-block">ID: {payment.providerTransactionId}</small>
-                      )}
-                    </div>
-                    <i className="bi bi-building display-6 text-info opacity-75"></i>
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <div>
+                    <small className="block text-xs text-slate-500">Payment Method</small>
+                    <span className="font-medium text-slate-900">
+                      {getMethodText(payment.method)}
+                    </span>
+                    {payment.cardLast4 && (
+                      <small className="block text-xs text-slate-500">****{payment.cardLast4}</small>
+                    )}
                   </div>
+                  <i className="bi bi-credit-card text-4xl text-berryfy-primary opacity-75"></i>
+                </div>
+
+                <div className="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <div>
+                    <small className="block text-xs text-slate-500">Provider</small>
+                    <span className="font-medium text-slate-900">{payment.provider}</span>
+                    {payment.providerTransactionId && (
+                      <small className="block text-xs text-slate-500">
+                        ID: {payment.providerTransactionId}
+                      </small>
+                    )}
+                  </div>
+                  <i className="bi bi-building text-4xl text-sky-600 opacity-75"></i>
                 </div>
               </div>
 
-              <hr />
+              <hr className="border-slate-200" />
 
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Transaction ID</label>
-                  <p className="form-control-plaintext">{payment.transactionId}</p>
-                </div>
-                
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Processing Fee</label>
-                  <p className="form-control-plaintext">${payment.processingFee.toFixed(2)}</p>
+              <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Transaction ID</div>
+                  <p className="mt-0.5 font-medium text-slate-900">{payment.transactionId}</p>
                 </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Net Amount</label>
-                  <p className="form-control-plaintext">${payment.netAmount.toFixed(2)}</p>
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Processing Fee</div>
+                  <p className="mt-0.5 font-medium text-slate-900">
+                    ${payment.processingFee.toFixed(2)}
+                  </p>
                 </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Created At</label>
-                  <p className="form-control-plaintext">{formatDate(payment.createdAt)}</p>
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Net Amount</div>
+                  <p className="mt-0.5 font-medium text-slate-900">
+                    ${payment.netAmount.toFixed(2)}
+                  </p>
+                </div>
+
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Created At</div>
+                  <p className="mt-0.5 text-slate-800">{formatDate(payment.createdAt)}</p>
                 </div>
 
                 {payment.processedAt && (
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Processed At</label>
-                    <p className="form-control-plaintext">{formatDate(payment.processedAt)}</p>
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">Processed At</div>
+                    <p className="mt-0.5 text-slate-800">{formatDate(payment.processedAt)}</p>
                   </div>
                 )}
 
                 {payment.completedAt && (
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Completed At</label>
-                    <p className="form-control-plaintext">{formatDate(payment.completedAt)}</p>
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">Completed At</div>
+                    <p className="mt-0.5 text-slate-800">{formatDate(payment.completedAt)}</p>
                   </div>
                 )}
 
                 {payment.failedAt && (
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Failed At</label>
-                    <p className="form-control-plaintext">{formatDate(payment.failedAt)}</p>
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">Failed At</div>
+                    <p className="mt-0.5 text-slate-800">{formatDate(payment.failedAt)}</p>
                   </div>
                 )}
 
                 {payment.refundedAt && (
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Refunded At</label>
-                    <p className="form-control-plaintext">{formatDate(payment.refundedAt)}</p>
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">Refunded At</div>
+                    <p className="mt-0.5 text-slate-800">{formatDate(payment.refundedAt)}</p>
                   </div>
                 )}
 
                 {payment.updatedAt && (
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">Last Updated</label>
-                    <p className="form-control-plaintext">{formatDate(payment.updatedAt)}</p>
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">Last Updated</div>
+                    <p className="mt-0.5 text-slate-800">{formatDate(payment.updatedAt)}</p>
                   </div>
                 )}
               </div>
@@ -253,44 +251,47 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
           </div>
         </div>
 
-        <div className="col-lg-4">
-          <div className="card shadow-sm border-0 mb-4">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-person me-2"></i>
+        <div className="space-y-6 lg:col-span-4">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-5 py-4">
+              <h5 className="text-base font-semibold text-slate-900">
+                <i className="bi bi-person mr-2 text-berryfy-primary"></i>
                 Customer Information
               </h5>
             </div>
-            <div className="card-body">
-              <div className="mb-3">
-                <label className="form-label fw-medium">Customer Name</label>
-                <p className="form-control-plaintext">{payment.payerName || 'N/A'}</p>
+            <div className="space-y-4 p-5 text-sm">
+              <div>
+                <div className="text-xs font-medium text-slate-500">Customer Name</div>
+                <p className="mt-0.5 font-medium text-slate-900">{payment.payerName || 'N/A'}</p>
               </div>
-              
-              <div className="mb-3">
-                <label className="form-label fw-medium">Email</label>
-                <p className="form-control-plaintext">{payment.payerEmail || 'N/A'}</p>
+
+              <div>
+                <div className="text-xs font-medium text-slate-500">Email</div>
+                <p className="mt-0.5 text-slate-800">{payment.payerEmail || 'N/A'}</p>
               </div>
 
               {payment.userName && (
-                <div className="mb-3">
-                  <label className="form-label fw-medium">User Name</label>
-                  <p className="form-control-plaintext">{payment.userName}</p>
+                <div>
+                  <div className="text-xs font-medium text-slate-500">User Name</div>
+                  <p className="mt-0.5 text-slate-800">{payment.userName}</p>
                 </div>
               )}
 
               {payment.userEmail && (
-                <div className="mb-3">
-                  <label className="form-label fw-medium">User Email</label>
-                  <p className="form-control-plaintext">{payment.userEmail}</p>
+                <div>
+                  <div className="text-xs font-medium text-slate-500">User Email</div>
+                  <p className="mt-0.5 text-slate-800">{payment.userEmail}</p>
                 </div>
               )}
 
               {payment.orderId && (
-                <div className="mb-3">
-                  <label className="form-label fw-medium">Order ID</label>
-                  <p className="form-control-plaintext">
-                    <Link href={`/admin/orders/${payment.orderId}`} className="text-decoration-none">
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Order ID</div>
+                  <p className="mt-0.5">
+                    <Link
+                      href={`/admin/orders/${payment.orderId}`}
+                      className="font-medium text-berryfy-primary hover:underline"
+                    >
                       {payment.orderId}
                     </Link>
                   </p>
@@ -298,37 +299,31 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
               )}
 
               {payment.orderReferenceNumber && (
-                <div className="mb-3">
-                  <label className="form-label fw-medium">Order Reference</label>
-                  <p className="form-control-plaintext">{payment.orderReferenceNumber}</p>
+                <div>
+                  <div className="text-xs font-medium text-slate-500">Order Reference</div>
+                  <p className="mt-0.5 text-slate-800">{payment.orderReferenceNumber}</p>
                 </div>
               )}
             </div>
           </div>
 
           {(payment.billingAddress1 || payment.billingCity || payment.billingState) && (
-            <div className="card shadow-sm border-0">
-              <div className="card-header bg-white py-3">
-                <h5 className="card-title mb-0">
-                  <i className="bi bi-geo-alt me-2"></i>
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-4">
+                <h5 className="text-base font-semibold text-slate-900">
+                  <i className="bi bi-geo-alt mr-2 text-berryfy-primary"></i>
                   Billing Address
                 </h5>
               </div>
-              <div className="card-body">
-                {payment.billingAddress1 && (
-                  <p className="mb-1">{payment.billingAddress1}</p>
-                )}
-                {payment.billingAddress2 && (
-                  <p className="mb-1">{payment.billingAddress2}</p>
-                )}
-                <p className="mb-1">
+              <div className="space-y-1 p-5 text-sm text-slate-700">
+                {payment.billingAddress1 && <p>{payment.billingAddress1}</p>}
+                {payment.billingAddress2 && <p>{payment.billingAddress2}</p>}
+                <p>
                   {payment.billingCity && `${payment.billingCity}, `}
                   {payment.billingState && `${payment.billingState} `}
                   {payment.billingPostalCode}
                 </p>
-                {payment.billingCountry && (
-                  <p className="mb-0">{payment.billingCountry}</p>
-                )}
+                {payment.billingCountry && <p>{payment.billingCountry}</p>}
               </div>
             </div>
           )}
@@ -336,91 +331,79 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
       </div>
 
       {(payment.errorMessage || payment.failureReason) && (
-        <div className="row mt-4">
-          <div className="col-12">
-            <div className="card border-danger">
-              <div className="card-header bg-danger text-white">
-                <h5 className="card-title mb-0">
-                  <i className="bi bi-exclamation-triangle me-2"></i>
-                  Error Information
-                </h5>
+        <div className="overflow-hidden rounded-xl border border-red-300 bg-white shadow-sm">
+          <div className="bg-red-600 px-5 py-3.5 text-white">
+            <h5 className="text-base font-semibold">
+              <i className="bi bi-exclamation-triangle mr-2"></i>
+              Error Information
+            </h5>
+          </div>
+          <div className="space-y-4 p-5 text-sm">
+            {payment.errorMessage && (
+              <div>
+                <div className="text-xs font-medium text-slate-500">Error Message</div>
+                <p className="mt-0.5 font-medium text-red-600">{payment.errorMessage}</p>
               </div>
-              <div className="card-body">
-                {payment.errorMessage && (
-                  <div className="mb-3">
-                    <label className="form-label fw-medium">Error Message</label>
-                    <p className="form-control-plaintext text-danger">{payment.errorMessage}</p>
-                  </div>
-                )}
-                {payment.failureReason && (
-                  <div className="mb-3">
-                    <label className="form-label fw-medium">Failure Reason</label>
-                    <p className="form-control-plaintext text-danger">{payment.failureReason}</p>
-                  </div>
-                )}
+            )}
+            {payment.failureReason && (
+              <div>
+                <div className="text-xs font-medium text-slate-500">Failure Reason</div>
+                <p className="mt-0.5 font-medium text-red-600">{payment.failureReason}</p>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
 
       {payment.notes && (
-        <div className="row mt-4">
-          <div className="col-12">
-            <div className="card">
-              <div className="card-header bg-white py-3">
-                <h5 className="card-title mb-0">
-                  <i className="bi bi-sticky me-2"></i>
-                  Notes
-                </h5>
-              </div>
-              <div className="card-body">
-                <p className="mb-0">{payment.notes}</p>
-              </div>
-            </div>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">
+              <i className="bi bi-sticky mr-2 text-berryfy-primary"></i>
+              Notes
+            </h5>
+          </div>
+          <div className="p-5 text-sm text-slate-700">
+            <p>{payment.notes}</p>
           </div>
         </div>
       )}
 
-      <div className="row mt-4">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-gear me-2"></i>
-                Actions
-              </h5>
-            </div>
-            <div className="card-body">
-              <div className="btn-group" role="group">
-                <Link
-                  href={`/admin/payments/update/${payment.id}`}
-                  className="btn btn-outline-primary"
-                >
-                  <i className="bi bi-pencil me-2"></i>
-                  Update Status
-                </Link>
-                {payment.status === PaymentStatus.Completed && (
-                  <Link
-                    href={`/admin/payments/refund/${payment.id}`}
-                    className="btn btn-outline-warning"
-                  >
-                    <i className="bi bi-arrow-return-left me-2"></i>
-                    Refund Payment
-                  </Link>
-                )}
-                <Link
-                  href={`/admin/payments/delete/${payment.id}`}
-                  className="btn btn-outline-danger"
-                >
-                  <i className="bi bi-trash me-2"></i>
-                  Delete Payment
-                </Link>
-              </div>
-            </div>
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 px-5 py-4">
+          <h5 className="text-base font-semibold text-slate-900">
+            <i className="bi bi-gear mr-2 text-berryfy-primary"></i>
+            Actions
+          </h5>
+        </div>
+        <div className="p-5">
+          <div className="flex flex-wrap gap-2.5" role="group">
+            <Link
+              href={`/admin/payments/update/${payment.id}`}
+              className="inline-flex items-center justify-center rounded-lg border border-berryfy-primary bg-white px-4 py-2 text-sm font-medium text-berryfy-primary transition hover:bg-indigo-50"
+            >
+              <i className="bi bi-pencil mr-2"></i>
+              Update Status
+            </Link>
+            {payment.status === PaymentStatus.Completed && (
+              <Link
+                href={`/admin/payments/refund/${payment.id}`}
+                className="inline-flex items-center justify-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-50"
+              >
+                <i className="bi bi-arrow-return-left mr-2"></i>
+                Refund Payment
+              </Link>
+            )}
+            <Link
+              href={`/admin/payments/delete/${payment.id}`}
+              className="inline-flex items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+            >
+              <i className="bi bi-trash mr-2"></i>
+              Delete Payment
+            </Link>
           </div>
         </div>
       </div>
     </div>
   );
-} 
+}

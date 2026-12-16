@@ -22,7 +22,7 @@ export default async function UpdatePaymentPage({ params, searchParams }: Props)
   try {
     payment = await getPaymentById(paymentId);
   } catch (error) {
-    console.error("Failed to load payment:", error);
+    console.error('Failed to load payment:', error);
     notFound();
   }
 
@@ -77,159 +77,161 @@ export default async function UpdatePaymentPage({ params, searchParams }: Props)
   };
 
   async function handleUpdatePaymentStatus(formData: FormData) {
-    'use server'
+    'use server';
     await updatePaymentStatus(formData);
   }
 
+  const statusBadgeClass =
+    payment.status === PaymentStatus.Completed
+      ? 'bg-emerald-100 text-emerald-800'
+      : payment.status === PaymentStatus.Failed
+        ? 'bg-red-100 text-red-800'
+        : payment.status === PaymentStatus.Processing
+          ? 'bg-amber-100 text-amber-900'
+          : 'bg-slate-200 text-slate-700';
+
   return (
-    <div className="container-fluid py-4">
-      <div className="row mb-4">
-        <div className="col-12">
-          <div className="d-flex align-items-center">
-            <Link
-              href={`/admin/payments/${payment.id}`}
-              className="btn btn-outline-secondary me-3"
-              title="Back to Payment Details"
-            >
-              <i className="bi bi-arrow-left"></i>
-            </Link>
-            <div>
-              <h1 className="h2 mb-1">
-                <i className="bi bi-pencil me-2 text-warning"></i>
-                Update Payment Status
-              </h1>
-              <p className="text-muted mb-0">
-                Transaction ID: {payment.transactionId}
-              </p>
-            </div>
-          </div>
+    <div className="w-full space-y-6 py-4">
+      <div className="flex items-center gap-3">
+        <Link
+          href={`/admin/payments/${payment.id}`}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
+          title="Back to Payment Details"
+        >
+          <i className="bi bi-arrow-left"></i>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            <i className="bi bi-pencil mr-2 text-amber-500"></i>
+            Update Payment Status
+          </h1>
+          <p className="text-sm text-slate-500">Transaction ID: {payment.transactionId}</p>
         </div>
       </div>
 
-      <div className="row justify-content-center">
-        <div className="col-lg-8 col-xl-6">
-          <div className="card shadow-sm border-0 mb-4">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-info-circle me-2"></i>
-                Payment Information
-              </h5>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">
+              <i className="bi bi-info-circle mr-2 text-berryfy-primary"></i>
+              Payment Information
+            </h5>
+          </div>
+          <div className="grid grid-cols-1 gap-4 p-5 text-sm md:grid-cols-2">
+            <div>
+              <div className="text-xs font-medium text-slate-500">Amount</div>
+              <p className="mt-0.5 text-lg font-bold text-emerald-600">
+                ${payment.amount.toFixed(2)} {payment.currency}
+              </p>
             </div>
-            <div className="card-body">
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Amount</label>
-                  <p className="form-control-plaintext h5 text-success">
-                    ${payment.amount.toFixed(2)} {payment.currency}
-                  </p>
-                </div>
-                
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Current Status</label>
-                  <p className="form-control-plaintext">
-                    <span className={`badge bg-${payment.status === PaymentStatus.Completed ? 'success' : 
-                      payment.status === PaymentStatus.Failed ? 'danger' : 
-                      payment.status === PaymentStatus.Processing ? 'warning' : 'secondary'}`}>
-                      {getStatusText(payment.status)}
-                    </span>
-                  </p>
-                </div>
 
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Payment Method</label>
-                  <p className="form-control-plaintext">{getMethodText(payment.method)}</p>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Provider</label>
-                  <p className="form-control-plaintext">{payment.provider}</p>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Customer</label>
-                  <p className="form-control-plaintext">{payment.payerName || 'N/A'}</p>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label fw-medium">Email</label>
-                  <p className="form-control-plaintext">{payment.payerEmail || 'N/A'}</p>
-                </div>
+            <div>
+              <div className="text-xs font-medium text-slate-500">Current Status</div>
+              <div className="mt-1">
+                <span
+                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass}`}
+                >
+                  {getStatusText(payment.status)}
+                </span>
               </div>
             </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500">Payment Method</div>
+              <p className="mt-0.5 text-slate-800">{getMethodText(payment.method)}</p>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500">Provider</div>
+              <p className="mt-0.5 text-slate-800">{payment.provider}</p>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500">Customer</div>
+              <p className="mt-0.5 text-slate-800">{payment.payerName || 'N/A'}</p>
+            </div>
+
+            <div>
+              <div className="text-xs font-medium text-slate-500">Email</div>
+              <p className="mt-0.5 text-slate-800">{payment.payerEmail || 'N/A'}</p>
+            </div>
           </div>
+        </div>
 
-          <div className="card shadow-sm border-0">
-            <div className="card-header bg-white py-3">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-gear me-2"></i>
-                Update Status
-              </h5>
-            </div>
-            <div className="card-body p-4">
-              <form action={handleUpdatePaymentStatus}>
-                <input type="hidden" name="id" value={payment.id} />
-                
-                <div className="mb-3">
-                  <label htmlFor="status" className="form-label fw-medium">
-                    New Status <span className="text-danger">*</span>
-                  </label>
-                  <select 
-                    name="status" 
-                    id="status" 
-                    className="form-select" 
-                    required
-                    defaultValue={payment.status}
-                  >
-                    <option value={PaymentStatus.Pending}>Pending</option>
-                    <option value={PaymentStatus.Processing}>Processing</option>
-                    <option value={PaymentStatus.Completed}>Completed</option>
-                    <option value={PaymentStatus.Failed}>Failed</option>
-                    <option value={PaymentStatus.Cancelled}>Cancelled</option>
-                    <option value={PaymentStatus.Refunded}>Refunded</option>
-                    <option value={PaymentStatus.PartiallyRefunded}>Partially Refunded</option>
-                    <option value={PaymentStatus.Disputed}>Disputed</option>
-                    <option value={PaymentStatus.Expired}>Expired</option>
-                  </select>
-                  <div className="form-text">
-                    Select the new status for this payment transaction.
-                  </div>
-                </div>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">
+              <i className="bi bi-gear mr-2 text-berryfy-primary"></i>
+              Update Status
+            </h5>
+          </div>
+          <div className="p-6">
+            <form action={handleUpdatePaymentStatus} className="space-y-5">
+              <input type="hidden" name="id" value={payment.id} />
 
-                <div className="mb-4">
-                  <label htmlFor="notes" className="form-label fw-medium">
-                    Notes
-                  </label>
-                  <textarea 
-                    name="notes" 
-                    id="notes" 
-                    className="form-control" 
-                    rows={4}
-                    placeholder="Add any notes about this status change..."
-                    defaultValue={payment.notes || ''}
-                  ></textarea>
-                  <div className="form-text">
-                    Optional notes explaining the reason for the status change.
-                  </div>
-                </div>
+              <div>
+                <label htmlFor="status" className="mb-1.5 block text-sm font-medium text-slate-700">
+                  New Status <span className="text-red-600">*</span>
+                </label>
+                <select
+                  name="status"
+                  id="status"
+                  className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
+                  required
+                  defaultValue={payment.status}
+                >
+                  <option value={PaymentStatus.Pending}>Pending</option>
+                  <option value={PaymentStatus.Processing}>Processing</option>
+                  <option value={PaymentStatus.Completed}>Completed</option>
+                  <option value={PaymentStatus.Failed}>Failed</option>
+                  <option value={PaymentStatus.Cancelled}>Cancelled</option>
+                  <option value={PaymentStatus.Refunded}>Refunded</option>
+                  <option value={PaymentStatus.PartiallyRefunded}>Partially Refunded</option>
+                  <option value={PaymentStatus.Disputed}>Disputed</option>
+                  <option value={PaymentStatus.Expired}>Expired</option>
+                </select>
+                <p className="mt-1.5 text-xs text-slate-500">
+                  Select the new status for this payment transaction.
+                </p>
+              </div>
 
-                <div className="d-flex gap-2">
-                  <button type="submit" className="btn btn-primary">
-                    <i className="bi bi-check-circle me-2"></i>
-                    Update Status
-                  </button>
-                  <Link
-                    href={`/admin/payments/${payment.id}`}
-                    className="btn btn-outline-secondary"
-                  >
-                    <i className="bi bi-x-circle me-2"></i>
-                    Cancel
-                  </Link>
-                </div>
-              </form>
-            </div>
+              <div>
+                <label htmlFor="notes" className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Notes
+                </label>
+                <textarea
+                  name="notes"
+                  id="notes"
+                  className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
+                  rows={4}
+                  placeholder="Add any notes about this status change..."
+                  defaultValue={payment.notes || ''}
+                ></textarea>
+                <p className="mt-1.5 text-xs text-slate-500">
+                  Optional notes explaining the reason for the status change.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition disabled:opacity-50"
+                >
+                  <i className="bi bi-check-circle mr-2"></i>
+                  Update Status
+                </button>
+                <Link
+                  href={`/admin/payments/${payment.id}`}
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <i className="bi bi-x-circle mr-2"></i>
+                  Cancel
+                </Link>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
   );
-} 
+}
