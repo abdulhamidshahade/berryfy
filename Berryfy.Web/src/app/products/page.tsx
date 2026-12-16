@@ -10,26 +10,22 @@ export const dynamic = 'force-dynamic';
 
 function ProductsLoadingSkeleton() {
   return (
-    <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: 12 }, (_, i) => (
-        <div key={i} className="col">
-          <div className="card h-100">
-            <div className="card-img-top bg-light" style={{ height: '250px' }}>
-              <div className="d-flex align-items-center justify-content-center h-100">
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-              </div>
+        <div key={i} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex h-60 items-center justify-center bg-slate-100">
+            <div
+              className="h-8 w-8 animate-spin rounded-full border-[3px] border-berryfy-primary border-t-transparent"
+              role="status"
+            >
+              <span className="sr-only">Loading...</span>
             </div>
-            <div className="card-body">
-              <div className="placeholder-glow">
-                <span className="placeholder col-7"></span>
-                <span className="placeholder col-4"></span>
-                <span className="placeholder col-4"></span>
-                <span className="placeholder col-6"></span>
-                <span className="placeholder col-8"></span>
-              </div>
-            </div>
+          </div>
+          <div className="animate-pulse space-y-2.5 p-5">
+            <div className="h-4 w-7/12 rounded bg-slate-200"></div>
+            <div className="h-3 w-4/12 rounded bg-slate-200"></div>
+            <div className="h-3 w-9/12 rounded bg-slate-200"></div>
+            <div className="h-4 w-6/12 rounded bg-slate-200"></div>
           </div>
         </div>
       ))}
@@ -45,12 +41,12 @@ async function ProductsList({ filter }: { filter: ProductFilterDto }) {
     const searchText = filter.searchTerm ? ` matching "${filter.searchTerm}"` : '';
     
     return (
-      <div className="text-center py-5">
+      <div className="py-16 text-center">
         <div className="mb-4">
-          <i className="bi bi-box-seam display-1 text-muted"></i>
+          <i className="bi bi-box-seam text-7xl text-slate-300"></i>
         </div>
-        <h3 className="text-muted">No products found{categoryText}{searchText}</h3>
-        <p className="text-muted mb-4">
+        <h3 className="mb-2 text-xl font-semibold text-slate-700">No products found{categoryText}{searchText}</h3>
+        <p className="mb-6 text-slate-500">
           {filter.category && filter.category !== 'all' 
             ? `No products found in the ${filter.category} category. Try selecting a different category or search term.`
             : filter.searchTerm
@@ -58,8 +54,11 @@ async function ProductsList({ filter }: { filter: ProductFilterDto }) {
             : 'Please check back later for new products.'
           }
         </p>
-        <a href="/products" className="btn btn-primary">
-          <i className="bi bi-arrow-clockwise me-2"></i>Show All Products
+        <a
+          href="/products"
+          className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white no-underline transition"
+        >
+          <i className="bi bi-arrow-clockwise mr-2"></i>Show All Products
         </a>
       </div>
     );
@@ -67,7 +66,7 @@ async function ProductsList({ filter }: { filter: ProductFilterDto }) {
 
   return (
     <>
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {paginationResult.data.map((product) => (
           <ProductCard 
             key={product.id} 
@@ -101,19 +100,19 @@ function ProductsHeader({ category, searchTerm, totalCount }: {
   const countText = totalCount > 0 ? ` (${totalCount} items)` : '';
   
   return (
-    <div className="bg-primary text-white py-4 py-md-5 mb-4 mb-md-5">
-      <div className="container">
-        <div className="row align-items-center">
-          <div className="col-lg-8">
-            <h1 className="h2 h1-md fw-bold mb-3">
-              <i className="bi bi-shop me-2"></i>{categoryText}{searchText}
+    <div className="berryfy-gradient mb-8 py-10 text-white md:mb-10 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <h1 className="mb-3 text-3xl font-bold tracking-tight md:text-4xl">
+              <i className="bi bi-shop mr-2.5"></i>{categoryText}{searchText}
             </h1>
-            <p className="mb-0 text-white-75">
+            <p className="mb-0 text-white/80">
               Browse the live catalog of this dedicated Berryfy store{countText} — filter by category, search, or sort items.
             </p>
           </div>
-          <div className="col-lg-4 text-end d-none d-lg-block">
-            <i className="bi bi-box-seam-fill display-1 opacity-50"></i>
+          <div className="hidden text-right lg:col-span-4 lg:block">
+            <i className="bi bi-box-seam-fill text-8xl opacity-40"></i>
           </div>
         </div>
       </div>
@@ -160,7 +159,7 @@ export default async function ProductsPage({ searchParams }: {
         totalCount={paginationResult.totalCount}
       />
       
-      <div className="container">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <ProductSearchFilters 
           currentCategory={category}
           currentSort={sortBy}
@@ -169,18 +168,19 @@ export default async function ProductsPage({ searchParams }: {
           availableCategories={activeCategoryNames}
         />
         
-        <div className="mb-4">
+        <div className="mb-6">
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item">
-                <a href="/" className="text-decoration-none">
-                  <i className="bi bi-house-door me-1"></i>Home
+            <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+              <li>
+                <a href="/" className="text-berryfy-primary no-underline hover:underline">
+                  <i className="bi bi-house-door mr-1"></i>Home
                 </a>
               </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                <i className="bi bi-box-seam me-1"></i>Products
-                {category !== 'all' && <span className="text-muted ms-1">({category})</span>}
-                {searchTerm && <span className="text-muted ms-1">(Search: {searchTerm})</span>}
+              <li aria-hidden="true">/</li>
+              <li className="font-medium text-slate-700" aria-current="page">
+                <i className="bi bi-box-seam mr-1"></i>Products
+                {category !== 'all' && <span className="ml-1 text-slate-500">({category})</span>}
+                {searchTerm && <span className="ml-1 text-slate-500">(Search: {searchTerm})</span>}
               </li>
             </ol>
           </nav>
@@ -190,11 +190,11 @@ export default async function ProductsPage({ searchParams }: {
           <ProductsList filter={filter} />
         </Suspense>
 
-        <div className="text-center py-5">
-          <p className="text-muted">
+        <div className="py-12 text-center">
+          <p className="text-sm text-slate-500">
             Looking for something specific? 
-            <a href="/contact" className="text-decoration-none ms-1">Contact us</a> 
-            for personalized assistance.
+            <a href="/contact" className="ml-1 font-medium text-berryfy-primary no-underline hover:underline">Contact us</a> 
+            {' '}for personalized assistance.
           </p>
         </div>
       </div>
