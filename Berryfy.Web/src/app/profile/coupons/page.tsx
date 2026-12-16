@@ -12,18 +12,14 @@ import { redirect } from 'next/navigation';
 
 function CouponsLoadingSkeleton() {
   return (
-    <div className="row">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="col-md-6 col-lg-4 mb-4">
-          <div className="card h-100">
-            <div className="card-body">
-              <div className="placeholder-glow">
-                <span className="placeholder col-6 mb-2"></span>
-                <span className="placeholder col-4 mb-3"></span>
-                <span className="placeholder col-8 mb-2"></span>
-                <span className="placeholder col-5"></span>
-              </div>
-            </div>
+        <div key={i} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="animate-pulse space-y-3">
+            <div className="h-4 w-6/12 rounded bg-slate-200"></div>
+            <div className="h-3 w-4/12 rounded bg-slate-200"></div>
+            <div className="h-3 w-8/12 rounded bg-slate-200"></div>
+            <div className="h-4 w-5/12 rounded bg-slate-200"></div>
           </div>
         </div>
       ))}
@@ -34,89 +30,94 @@ function CouponsLoadingSkeleton() {
 async function CouponCard({ coupon, userId }: { coupon: CouponDto; userId: number }) {
   const hasUsed = await hasUserUsedCoupon(userId, coupon.code);
 
+  const borderClass = !coupon.isActive
+    ? 'border-slate-300 opacity-75'
+    : hasUsed
+    ? 'border-amber-300'
+    : 'border-berryfy-primary/40 shadow-sm';
+
   return (
-    <div key={coupon.id} className="col-md-6 col-lg-4 mb-4">
-      <div className={`card h-100 ${!coupon.isActive ? 'border-secondary opacity-75' : hasUsed ? 'border-warning' : 'border-primary shadow-sm'}`}>
-        <div className="card-header bg-light d-flex justify-content-between align-items-start align-items-sm-center flex-wrap gap-2">
-          <div className="d-flex align-items-center">
-            <i className="bi bi-ticket-detailed me-2 text-primary"></i>
-            <strong className="text-primary">{coupon.code}</strong>
-          </div>
-          <div>
-            {!coupon.isActive ? (
-              <span className="badge bg-secondary">
-                <i className="bi bi-x-circle me-1"></i>
-                Inactive
-              </span>
-            ) : hasUsed ? (
-              <span className="badge bg-warning text-dark">
-                <i className="bi bi-check-circle me-1"></i>
-                Used
-              </span>
-            ) : (
-              <span className="badge bg-success">
-                <i className="bi bi-circle me-1"></i>
-                Available
-              </span>
-            )}
-          </div>
+    <div className={`flex h-full flex-col overflow-hidden rounded-xl border bg-white ${borderClass}`}>
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3.5 sm:items-center">
+        <div className="flex items-center">
+          <i className="bi bi-ticket-detailed mr-2 text-berryfy-primary"></i>
+          <strong className="font-mono text-sm text-berryfy-primary">{coupon.code}</strong>
         </div>
-        <div className="card-body">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <CouponTypeDisplay type={coupon.type} />
-            <div className="text-end">
-              <div className="h4 mb-0 text-success">
-                <CouponValueDisplay coupon={coupon} />
-              </div>
-              <small className="text-muted">Discount</small>
-            </div>
-          </div>
-
-          <p className="card-text text-muted mb-3">
-            {coupon.description}
-          </p>
-
-          {coupon.minimumOrderAmount > 0 && (
-            <div className="mb-3">
-              <small className="text-muted">
-                <i className="bi bi-cart me-1"></i>
-                Minimum order: <strong><CouponMinimumAmountDisplay minimumAmount={coupon.minimumOrderAmount} /></strong>
-              </small>
-            </div>
-          )}
-
-          {coupon.isForNewUsersOnly && (
-            <div className="mb-3">
-              <span className="badge bg-info text-dark">
-                <i className="bi bi-person-plus me-1"></i>
-                New Users Only
-              </span>
-            </div>
-          )}
-        </div>
-        <div className="card-footer bg-transparent">
+        <div>
           {!coupon.isActive ? (
-            <div className="text-center text-muted">
-              <i className="bi bi-x-circle me-1"></i>
-              This coupon is not active
-            </div>
+            <span className="inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+              <i className="bi bi-x-circle mr-1"></i>
+              Inactive
+            </span>
           ) : hasUsed ? (
-            <div className="text-center text-warning">
-              <i className="bi bi-check-circle me-1"></i>
-              You&apos;ve already used this coupon
-            </div>
+            <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+              <i className="bi bi-check-circle mr-1"></i>
+              Used
+            </span>
           ) : (
-            <div className="d-grid">
-              <Link href={{
-                pathname: '/cart',
-  query: { code: coupon.code }
-              }} className="btn btn-outline-primary">
-                <i className="bi bi-cart me-1"></i>
-                Use in Cart
-              </Link>
-            </div>
+            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+              <i className="bi bi-circle mr-1"></i>
+              Available
+            </span>
           )}
         </div>
+      </div>
+      <div className="flex-1 p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <CouponTypeDisplay type={coupon.type} />
+          <div className="text-right">
+            <div className="text-2xl font-bold text-emerald-600">
+              <CouponValueDisplay coupon={coupon} />
+            </div>
+            <small className="text-xs text-slate-500">Discount</small>
+          </div>
+        </div>
+
+        <p className="mb-3 text-sm text-slate-600">
+          {coupon.description}
+        </p>
+
+        {coupon.minimumOrderAmount > 0 && (
+          <div className="mb-3">
+            <small className="text-xs text-slate-500">
+              <i className="bi bi-cart mr-1"></i>
+              Minimum order: <strong className="text-slate-800"><CouponMinimumAmountDisplay minimumAmount={coupon.minimumOrderAmount} /></strong>
+            </small>
+          </div>
+        )}
+
+        {coupon.isForNewUsersOnly && (
+          <div className="mb-2">
+            <span className="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+              <i className="bi bi-person-plus mr-1"></i>
+              New Users Only
+            </span>
+          </div>
+        )}
+      </div>
+      <div className="border-t border-slate-100 px-5 py-3.5">
+        {!coupon.isActive ? (
+          <div className="text-center text-xs text-slate-500">
+            <i className="bi bi-x-circle mr-1"></i>
+            This coupon is not active
+          </div>
+        ) : hasUsed ? (
+          <div className="text-center text-xs font-medium text-amber-700">
+            <i className="bi bi-check-circle mr-1"></i>
+            You&apos;ve already used this coupon
+          </div>
+        ) : (
+          <Link
+            href={{
+              pathname: '/cart',
+              query: { code: coupon.code }
+            }}
+            className="inline-flex w-full items-center justify-center rounded-lg border border-berryfy-primary bg-white px-4 py-2 text-sm font-medium text-berryfy-primary no-underline transition hover:bg-berryfy-primary hover:text-white"
+          >
+            <i className="bi bi-cart mr-1.5"></i>
+            Use in Cart
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -132,14 +133,17 @@ async function UserCouponsList() {
 
   if (userCoupons.length === 0) {
     return (
-      <div className="text-center py-5">
+      <div className="py-12 text-center">
         <div className="mb-4">
-          <i className="bi bi-ticket-detailed display-1 text-muted"></i>
+          <i className="bi bi-ticket-detailed text-7xl text-slate-300"></i>
         </div>
-        <h3 className="text-muted">No Coupons Available</h3>
-        <p className="text-muted mb-4">You don&apos;t have any coupons yet. Keep shopping to earn discounts!</p>
-        <Link href="/" className="btn btn-primary">
-          <i className="bi bi-shop me-2"></i>Continue Shopping
+        <h3 className="mb-2 text-xl font-semibold text-slate-700">No Coupons Available</h3>
+        <p className="mb-6 text-slate-500">You don&apos;t have any coupons yet. Keep shopping to earn discounts!</p>
+        <Link
+          href="/"
+          className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white no-underline transition"
+        >
+          <i className="bi bi-shop mr-2"></i>Continue Shopping
         </Link>
       </div>
     );
@@ -149,37 +153,33 @@ async function UserCouponsList() {
   const inactiveCoupons = userCoupons.filter(coupon => !coupon.isActive);
 
   return (
-    <div>
+    <div className="space-y-8">
       {activeCoupons.length > 0 && (
-        <>
-          <div className="d-flex align-items-center mb-3">
-            <h5 className="mb-0 text-success">
-              <i className="bi bi-check-circle me-2"></i>
-              Active Coupons ({activeCoupons.length})
-            </h5>
-          </div>
-          <div className="row">
+        <div>
+          <h5 className="mb-4 text-base font-semibold text-emerald-700">
+            <i className="bi bi-check-circle mr-2"></i>
+            Active Coupons ({activeCoupons.length})
+          </h5>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {activeCoupons.map((coupon) => (
               <CouponCard key={coupon.id} coupon={coupon} userId={currentUser.id} />
             ))}
           </div>
-        </>
+        </div>
       )}
 
       {inactiveCoupons.length > 0 && (
-        <>
-          <div className="d-flex align-items-center mb-3 mt-4">
-            <h5 className="mb-0 text-muted">
-              <i className="bi bi-x-circle me-2"></i>
-              Inactive Coupons ({inactiveCoupons.length})
-            </h5>
-          </div>
-          <div className="row">
+        <div>
+          <h5 className="mb-4 text-base font-semibold text-slate-500">
+            <i className="bi bi-x-circle mr-2"></i>
+            Inactive Coupons ({inactiveCoupons.length})
+          </h5>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {inactiveCoupons.map((coupon) => (
               <CouponCard key={coupon.id} coupon={coupon} userId={currentUser.id} />
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   );
@@ -193,51 +193,52 @@ export default async function UserCouponsPage() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="row">
-        <div className="col-12">
-          <nav aria-label="breadcrumb" className="mb-4">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item">
-                <Link href="/" className="text-decoration-none">
-                  <i className="bi bi-house-door me-1"></i>Home
-                </Link>
-              </li>
-              <li className="breadcrumb-item">
-                <Link href="/profile" className="text-decoration-none">
-                  <i className="bi bi-person-circle me-1"></i>Profile
-                </Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                <i className="bi bi-ticket-detailed me-1"></i>My Coupons
-              </li>
-            </ol>
-          </nav>
-
-          <div className="d-flex justify-content-between align-items-center mb-4">
-            <div>
-              <h1 className="h2 mb-1">
-                <i className="bi bi-ticket-detailed me-2"></i>My Coupons
-              </h1>
-              <p className="text-muted mb-0">View and manage your available discount coupons</p>
-            </div>
-            <Link href="/profile" className="btn btn-outline-secondary">
-              <i className="bi bi-arrow-left me-1"></i>Back to Profile
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <nav aria-label="breadcrumb" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/" className="text-berryfy-primary no-underline hover:underline">
+              <i className="bi bi-house-door mr-1"></i>Home
             </Link>
-          </div>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/profile" className="text-berryfy-primary no-underline hover:underline">
+              <i className="bi bi-person-circle mr-1"></i>Profile
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-medium text-slate-700" aria-current="page">
+            <i className="bi bi-ticket-detailed mr-1"></i>My Coupons
+          </li>
+        </ol>
+      </nav>
 
-          <div className="card shadow-sm">
-            <div className="card-header bg-light">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-list-ul me-2"></i>Available Coupons
-              </h5>
-            </div>
-            <div className="card-body">
-              <Suspense fallback={<CouponsLoadingSkeleton />}>
-                <UserCouponsList />
-              </Suspense>
-            </div>
-          </div>
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="mb-1 text-2xl font-bold text-slate-900">
+            <i className="bi bi-ticket-detailed mr-2 text-berryfy-primary"></i>My Coupons
+          </h1>
+          <p className="mb-0 text-sm text-slate-500">View and manage your available discount coupons</p>
+        </div>
+        <Link
+          href="/profile"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+        >
+          <i className="bi bi-arrow-left mr-1.5"></i>Back to Profile
+        </Link>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 bg-slate-50 px-6 py-4">
+          <h5 className="mb-0 text-base font-semibold text-slate-900">
+            <i className="bi bi-list-ul mr-2 text-berryfy-primary"></i>Available Coupons
+          </h5>
+        </div>
+        <div className="p-6">
+          <Suspense fallback={<CouponsLoadingSkeleton />}>
+            <UserCouponsList />
+          </Suspense>
         </div>
       </div>
     </div>
@@ -247,4 +248,4 @@ export default async function UserCouponsPage() {
 export const metadata = {
   title: 'My Coupons - Berryfy',
   description: 'View and manage your available discount coupons',
-}; 
+};

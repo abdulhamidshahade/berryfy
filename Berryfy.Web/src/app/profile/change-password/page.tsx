@@ -15,20 +15,16 @@ export default async function ChangePasswordPage() {
   }
 
   return (
-    <div className="container py-5">
-      <div className="row">
-        <div className="col-md-6 mx-auto">
-          <div className="card shadow">
-            <div className="card-header bg-primary text-white">
-              <h2 className="card-title mb-0">
-                <i className="bi bi-key me-2"></i>
-                Change Password
-              </h2>
-            </div>
-            <div className="card-body p-4">
-              <ChangePasswordForm />
-            </div>
-          </div>
+    <div className="mx-auto max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="berryfy-gradient px-6 py-4 text-white">
+          <h2 className="mb-0 text-xl font-semibold">
+            <i className="bi bi-key mr-2"></i>
+            Change Password
+          </h2>
+        </div>
+        <div className="p-6">
+          <ChangePasswordForm />
         </div>
       </div>
     </div>

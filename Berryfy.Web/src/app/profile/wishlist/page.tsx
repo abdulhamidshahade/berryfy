@@ -33,20 +33,16 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
   }
 
   return (
-    <div className="container-fluid py-4">
-      <div className="row">
-        <div className="col-12">
-          <WishlistManagement 
-            wishlists={wishlists}
-            currentUser={user}
-            showModal={resolvedSearchParams.modal}
-            selectedWishlistId={resolvedSearchParams.id || resolvedSearchParams.wishlistId}
-            selectedProductId={resolvedSearchParams.productId}
-            success={resolvedSearchParams.success}
-            error={resolvedSearchParams.error || loadError}
-          />
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <WishlistManagement 
+        wishlists={wishlists}
+        currentUser={user}
+        showModal={resolvedSearchParams.modal}
+        selectedWishlistId={resolvedSearchParams.id || resolvedSearchParams.wishlistId}
+        selectedProductId={resolvedSearchParams.productId}
+        success={resolvedSearchParams.success}
+        error={resolvedSearchParams.error || loadError}
+      />
     </div>
   );
 }
@@ -54,4 +50,4 @@ export default async function WishlistPage({ searchParams }: WishlistPageProps) 
 export const metadata = {
   title: 'My Wishlists | Berryfy',
   description: 'Manage your wishlists and saved products on Berryfy.',
-}; 
+};
