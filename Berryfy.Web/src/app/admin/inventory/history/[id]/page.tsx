@@ -1,5 +1,4 @@
-import { unstable_rethrow } from 'next/navigation';
-import { notFound } from 'next/navigation';
+import { unstable_rethrow, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getProduct } from '../../../../../lib/actions/product-actions';
 import { getInventoryHistory } from '../../../../../lib/actions/inventory-actions';
@@ -14,23 +13,23 @@ interface PageProps {
 function getChangeTypeIcon(changeType: InventoryChangeType): string {
   switch (changeType) {
     case InventoryChangeType.Restock:
-      return 'bi-arrow-up-circle-fill text-success';
+      return 'bi bi-arrow-up-circle-fill text-emerald-600';
     case InventoryChangeType.Purchase:
-      return 'bi-cart-fill text-primary';
+      return 'bi bi-cart-fill text-berryfy-primary';
     case InventoryChangeType.Return:
-      return 'bi-arrow-clockwise text-info';
+      return 'bi bi-arrow-clockwise text-sky-600';
     case InventoryChangeType.StockAdjustment:
-      return 'bi-gear-fill text-warning';
+      return 'bi bi-gear-fill text-amber-500';
     case InventoryChangeType.Damaged:
-      return 'bi-exclamation-triangle-fill text-danger';
+      return 'bi bi-exclamation-triangle-fill text-red-600';
     case InventoryChangeType.Reserved:
-      return 'bi-lock-fill text-secondary';
+      return 'bi bi-lock-fill text-slate-500';
     case InventoryChangeType.ReleaseReservation:
-      return 'bi-unlock-fill text-secondary';
+      return 'bi bi-unlock-fill text-slate-500';
     case InventoryChangeType.InitialStock:
-      return 'bi-plus-circle-fill text-primary';
+      return 'bi bi-plus-circle-fill text-berryfy-primary';
     default:
-      return 'bi-circle-fill text-muted';
+      return 'bi bi-circle-fill text-slate-400';
   }
 }
 
@@ -61,17 +60,17 @@ function formatQuantityChange(quantity: number): { text: string; className: stri
   if (quantity > 0) {
     return {
       text: `+${quantity}`,
-      className: 'text-success fw-bold'
+      className: 'font-bold text-emerald-600',
     };
   } else if (quantity < 0) {
     return {
       text: `${quantity}`,
-      className: 'text-danger fw-bold'
+      className: 'font-bold text-red-600',
     };
   } else {
     return {
       text: '0',
-      className: 'text-muted'
+      className: 'text-slate-400',
     };
   }
 }
@@ -83,9 +82,12 @@ export default async function InventoryHistoryPage({ params }: PageProps) {
     unstable_rethrow(error);
     console.error('Error loading inventory history:', error);
     return (
-      <div className="container-fluid">
-        <div className="alert alert-danger" role="alert">
-          <i className="bi bi-exclamation-triangle me-2"></i>
+      <div className="w-full">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
+          <i className="bi bi-exclamation-triangle mr-2"></i>
           <strong>Error!</strong> Unable to load inventory history. Please try again later.
         </div>
       </div>
@@ -94,202 +96,206 @@ export default async function InventoryHistoryPage({ params }: PageProps) {
 }
 
 async function loadInventoryHistoryPage({ params }: PageProps) {
-  var resolvedSearchParams = await params;
+  const resolvedSearchParams = await params;
   const productId = parseInt(resolvedSearchParams.id);
-  
+
   if (isNaN(productId)) {
     notFound();
   }
 
-  
-    const [product, history] = await Promise.all([
-      getProduct(productId),
-      getInventoryHistory(productId, 100)
-    ]);
+  const [product, history] = await Promise.all([
+    getProduct(productId),
+    getInventoryHistory(productId, 100),
+  ]);
 
-    if (!product) {
-      notFound();
-    }
+  if (!product) {
+    notFound();
+  }
 
-    return (
-      <div className="container-fluid">
-        <div className="row">
-          <div className="col-12">
-            <nav aria-label="breadcrumb" className="mb-4">
-              <ol className="breadcrumb">
-                <li className="breadcrumb-item">
-                  <Link href="/admin" className="text-decoration-none">
-                    <i className="bi bi-house-door me-1"></i>Admin
-                  </Link>
-                </li>
-                <li className="breadcrumb-item">
-                  <Link href="/admin/inventory" className="text-decoration-none">
-                    <i className="bi bi-boxes me-1"></i>Inventory
-                  </Link>
-                </li>
-                <li className="breadcrumb-item active" aria-current="page">
-                  <i className="bi bi-clock-history me-1"></i>History: {product.name}
-                </li>
-              </ol>
-            </nav>
+  return (
+    <div className="w-full space-y-6">
+      <nav aria-label="breadcrumb">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/admin" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-house-door mr-1"></i>Admin
+            </Link>
+          </li>
+          <li className="text-slate-300">/</li>
+          <li>
+            <Link href="/admin/inventory" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-boxes mr-1"></i>Inventory
+            </Link>
+          </li>
+          <li className="text-slate-300">/</li>
+          <li className="font-medium text-slate-800" aria-current="page">
+            <i className="bi bi-clock-history mr-1"></i>History: {product.name}
+          </li>
+        </ol>
+      </nav>
 
-            <div className="card mb-4">
-              <div className="card-header bg-primary text-white">
-                <div className="row align-items-center">
-                  <div className="col">
-                    <h4 className="mb-0">
-                      <i className="bi bi-clock-history me-2"></i>
-                      Inventory History: {product.name}
-                    </h4>
-                  </div>
-                  <div className="col-auto">
-                    <Link 
-                      href={`/admin/products/update/${product.id}`}
-                      className="btn btn-light btn-sm"
-                    >
-                      <i className="bi bi-pencil-square me-1"></i>
-                      Edit Product
-                    </Link>
-                  </div>
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="berryfy-gradient flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-white">
+          <h4 className="text-lg font-semibold">
+            <i className="bi bi-clock-history mr-2"></i>
+            Inventory History: {product.name}
+          </h4>
+          <Link
+            href={`/admin/products/update/${product.id}`}
+            className="inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:bg-slate-100"
+          >
+            <i className="bi bi-pencil-square mr-1.5"></i>
+            Edit Product
+          </Link>
+        </div>
+        <div className="p-6">
+          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+            <div className="md:col-span-2">
+              {product.imageUrl ? (
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="max-h-24 w-full rounded-lg object-cover"
+                />
+              ) : (
+                <div className="flex h-24 w-full items-center justify-center rounded-lg bg-slate-100">
+                  <i className="bi bi-image text-3xl text-slate-400"></i>
                 </div>
-              </div>
-              <div className="card-body">
-                <div className="row">
-                  <div className="col-md-2">
-                    {product.imageUrl ? (
-                      <img 
-                        src={product.imageUrl} 
-                        alt={product.name}
-                        className="img-fluid rounded"
-                        style={{ maxHeight: '100px', objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <div 
-                        className="bg-light rounded d-flex align-items-center justify-content-center"
-                        style={{ height: '100px' }}
-                      >
-                        <i className="bi bi-image text-muted fs-1"></i>
-                      </div>
-                    )}
-                  </div>
-                  <div className="col-md-10">
-                    <div className="row">
-                      <div className="col-md-3">
-                        <strong>SKU:</strong><br />
-                        <code>{product.sku}</code>
-                      </div>
-                      <div className="col-md-3">
-                        <strong>Current Stock:</strong><br />
-                        <span className="badge bg-primary fs-6">{product.stockQuantity}</span>
-                      </div>
-                      <div className="col-md-3">
-                        <strong>Reserved:</strong><br />
-                        <span className="badge bg-secondary fs-6">{product.reservedStock}</span>
-                      </div>
-                      <div className="col-md-3">
-                        <strong>Available:</strong><br />
-                        <span className="badge bg-success fs-6">{product.stockQuantity - product.reservedStock}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
-
-            <div className="card">
-              <div className="card-header">
-                <h5 className="mb-0">
-                  <i className="bi bi-list-ul me-2"></i>
-                  Transaction History
-                </h5>
-              </div>
-              <div className="card-body">
-                {history && history.length > 0 ? (
-                  <div className="table-responsive">
-                    <table className="table table-striped table-hover">
-                      <thead className="table-dark">
-                        <tr>
-                          <th>Date</th>
-                          <th>Type</th>
-                          <th>Quantity Change</th>
-                          <th>Stock After</th>
-                          <th>Reference</th>
-                          <th>Notes</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {history.map((log) => {
-                          const quantityChange = formatQuantityChange(log.quantityChanged);
-                          return (
-                            <tr key={log.id}>
-                              <td>
-                                <div>
-                                  <strong>{new Date(log.createdAt).toLocaleDateString()}</strong>
-                                  <br />
-                                  <small className="text-muted">
-                                    {new Date(log.createdAt).toLocaleTimeString()}
-                                  </small>
-                                </div>
-                              </td>
-                              <td>
-                                <div className="d-flex align-items-center">
-                                  <i className={`${getChangeTypeIcon(log.changeType)} me-2`}></i>
-                                  <span>{getChangeTypeName(log.changeType)}</span>
-                                </div>
-                              </td>
-                              <td>
-                                <span className={quantityChange.className}>
-                                  {quantityChange.text}
-                                </span>
-                              </td>
-                              <td>
-                                <strong>{log.currentStockQuantity}</strong>
-                              </td>
-                              <td>
-                                {log.referenceType && log.referenceId > 0 ? (
-                                  <div>
-                                    <small className="text-muted">{log.referenceType}</small>
-                                    <br />
-                                    <code>#{log.referenceId}</code>
-                                  </div>
-                                ) : (
-                                  <span className="text-muted">-</span>
-                                )}
-                              </td>
-                              <td>
-                                {log.notes ? (
-                                  <span className="text-muted">{log.notes}</span>
-                                ) : (
-                                  <span className="text-muted">-</span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+            <div className="md:col-span-10">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    SKU
                   </div>
-                ) : (
-                  <div className="text-center py-5">
-                    <i className="bi bi-clock-history text-muted" style={{ fontSize: '3rem' }}></i>
-                    <h5 className="text-muted mt-3">No inventory history found</h5>
-                    <p className="text-muted">
-                      Inventory transactions will appear here once stock changes are made.
-                    </p>
-                    <Link 
-                      href="/admin/inventory"
-                      className="btn btn-primary"
-                    >
-                      <i className="bi bi-arrow-left me-2"></i>
-                      Back to Inventory
-                    </Link>
+                  <code className="mt-1 inline-block rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-800">
+                    {product.sku}
+                  </code>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Current Stock
                   </div>
-                )}
+                  <span className="mt-1 inline-flex items-center rounded-full bg-indigo-100 px-3 py-0.5 text-sm font-semibold text-indigo-800">
+                    {product.stockQuantity}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Reserved
+                  </div>
+                  <span className="mt-1 inline-flex items-center rounded-full bg-slate-200 px-3 py-0.5 text-sm font-semibold text-slate-700">
+                    {product.reservedStock}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Available
+                  </div>
+                  <span className="mt-1 inline-flex items-center rounded-full bg-emerald-100 px-3 py-0.5 text-sm font-semibold text-emerald-800">
+                    {product.stockQuantity - product.reservedStock}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    );
-  
-} 
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+          <h5 className="text-base font-semibold text-slate-800">
+            <i className="bi bi-list-ul mr-2"></i>
+            Transaction History
+          </h5>
+        </div>
+        <div className="p-5">
+          {history && history.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="bg-slate-800 text-xs font-semibold uppercase tracking-wider text-white">
+                  <tr>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Quantity Change</th>
+                    <th className="px-4 py-3">Stock After</th>
+                    <th className="px-4 py-3">Reference</th>
+                    <th className="px-4 py-3">Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {history.map((log) => {
+                    const quantityChange = formatQuantityChange(log.quantityChanged);
+                    return (
+                      <tr key={log.id} className="odd:bg-white even:bg-slate-50/60 hover:bg-slate-100/70">
+                        <td className="px-4 py-3">
+                          <div className="font-semibold text-slate-900">
+                            {new Date(log.createdAt).toLocaleDateString()}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {new Date(log.createdAt).toLocaleTimeString()}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center">
+                            <i className={`${getChangeTypeIcon(log.changeType)} mr-2`}></i>
+                            <span className="text-slate-800">{getChangeTypeName(log.changeType)}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={quantityChange.className}>{quantityChange.text}</span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <strong className="font-semibold text-slate-900">
+                            {log.currentStockQuantity}
+                          </strong>
+                        </td>
+                        <td className="px-4 py-3">
+                          {log.referenceType && log.referenceId > 0 ? (
+                            <div>
+                              <div className="text-xs text-slate-500">{log.referenceType}</div>
+                              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                                #{log.referenceId}
+                              </code>
+                            </div>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {log.notes ? (
+                            <span className="text-slate-600">{log.notes}</span>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-12 text-center">
+              <i className="bi bi-clock-history text-5xl text-slate-300"></i>
+              <h5 className="mt-3 text-base font-semibold text-slate-600">
+                No inventory history found
+              </h5>
+              <p className="mt-1 mb-5 text-sm text-slate-500">
+                Inventory transactions will appear here once stock changes are made.
+              </p>
+              <Link
+                href="/admin/inventory"
+                className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+              >
+                <i className="bi bi-arrow-left mr-2"></i>
+                Back to Inventory
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
