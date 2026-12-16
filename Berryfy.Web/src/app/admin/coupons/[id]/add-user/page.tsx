@@ -1,15 +1,17 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getCoupon} from '../../../../../lib/actions/coupon-actions';
+import { getCoupon } from '../../../../../lib/actions/coupon-actions';
 import {
   CouponTypeDisplay,
   CouponValueDisplay,
   CouponMinimumAmountDisplay,
   CouponStatusDisplay,
-  CouponNewUserDisplay
+  CouponNewUserDisplay,
 } from '../../../../../components/coupon/CouponDisplayComponents';
 import { AddUserForm } from '../../../../../components/coupon/AddUserForm';
+import { DismissibleAlert } from '@/components/ui/DismissibleAlert';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 interface SearchParams {
   error?: string;
@@ -24,18 +26,17 @@ interface PageProps {
 
 function ErrorAlert({ message }: { message: string }) {
   return (
-    <div className="alert alert-danger alert-dismissible fade show" role="alert">
-      <i className="bi bi-exclamation-circle-fill me-2"></i>
+    <DismissibleAlert variant="danger" className="mb-4">
+      <i className="bi bi-exclamation-circle-fill mr-2"></i>
       {decodeURIComponent(message)}
-      <button type="button" className="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    </DismissibleAlert>
   );
 }
 
 export default async function AddUserToCouponPage({ params, searchParams }: PageProps) {
   const { id } = await params;
   const { error } = await searchParams;
-  
+
   const couponId = parseInt(id);
 
   if (isNaN(couponId)) {
@@ -49,114 +50,126 @@ export default async function AddUserToCouponPage({ params, searchParams }: Page
   }
 
   return (
-    <div className="container-fluid">
-      <nav aria-label="breadcrumb" className="mb-4">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item">
-            <Link href="/admin" className="text-decoration-none">
-              <i className="bi bi-speedometer2 me-1"></i>Admin
+    <div className="w-full space-y-6">
+      <nav aria-label="breadcrumb">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/admin" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-speedometer2 mr-1"></i>Admin
             </Link>
           </li>
-          <li className="breadcrumb-item">
-            <Link href="/admin/coupons" className="text-decoration-none">
-              <i className="bi bi-tag me-1"></i>Coupons
+          <li className="text-slate-300">/</li>
+          <li>
+            <Link href="/admin/coupons" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-tag mr-1"></i>Coupons
             </Link>
           </li>
-          <li className="breadcrumb-item">
-            <Link href={`/admin/coupons/${couponId}/users`} className="text-decoration-none">
-              <i className="bi bi-people me-1"></i>Users for {coupon.code}
+          <li className="text-slate-300">/</li>
+          <li>
+            <Link
+              href={`/admin/coupons/${couponId}/users`}
+              className="transition hover:text-berryfy-primary"
+            >
+              <i className="bi bi-people mr-1"></i>Users for {coupon.code}
             </Link>
           </li>
-          <li className="breadcrumb-item active" aria-current="page">
-            <i className="bi bi-person-plus me-1"></i>Add User
+          <li className="text-slate-300">/</li>
+          <li className="font-medium text-slate-800" aria-current="page">
+            <i className="bi bi-person-plus mr-1"></i>Add User
           </li>
         </ol>
       </nav>
 
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="h2 mb-1">
-            <i className="bi bi-person-plus me-2"></i>Add User to Coupon: {coupon.code}
+          <h1 className="text-2xl font-bold text-slate-900">
+            <i className="bi bi-person-plus mr-2 text-berryfy-primary"></i>Add User to Coupon: {coupon.code}
           </h1>
-          <p className="text-muted mb-0">Grant a user access to this coupon</p>
+          <p className="mt-1 text-sm text-slate-500">Grant a user access to this coupon</p>
         </div>
         <Link
           href={`/admin/coupons/${couponId}/users`}
-          className="btn btn-outline-secondary"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
         >
-          <i className="bi bi-arrow-left me-1"></i>Back to Users
+          <i className="bi bi-arrow-left mr-1.5"></i>Back to Users
         </Link>
       </div>
 
       {error && <ErrorAlert message={error} />}
 
-      <div className="row">
-        <div className="col-md-8">
-          <div className="card shadow-sm">
-            <div className="card-header bg-light">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-person-plus me-2"></i>Select User
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+        <div className="md:col-span-8">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+              <h5 className="text-base font-semibold text-slate-800">
+                <i className="bi bi-person-plus mr-2"></i>Select User
               </h5>
             </div>
-            <div className="card-body">
-              <Suspense fallback={
-                <div className="d-flex justify-content-center py-4">
-                  <div className="spinner-border text-primary" role="status">
-                    <span className="visually-hidden">Loading...</span>
-                  </div>
-                </div>
-              }>
+            <div className="p-6">
+              <Suspense fallback={<LoadingSpinner />}>
                 <AddUserForm couponId={couponId} />
               </Suspense>
             </div>
           </div>
         </div>
 
-        <div className="col-md-4">
-          <div className="card shadow-sm">
-            <div className="card-header bg-light">
-              <h5 className="card-title mb-0">
-                <i className="bi bi-tag me-2"></i>Coupon Details
+        <div className="md:col-span-4">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+              <h5 className="text-base font-semibold text-slate-800">
+                <i className="bi bi-tag mr-2"></i>Coupon Details
               </h5>
             </div>
-            <div className="card-body">
-              <div className="mb-3">
-                <strong>Code:</strong><br />
-                <span className="text-primary fs-5">{coupon.code}</span>
+            <div className="space-y-4 p-5 text-sm">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Code</div>
+                <span className="mt-0.5 block text-lg font-bold text-berryfy-primary">{coupon.code}</span>
               </div>
 
-              <div className="mb-3">
-                <strong>Type:</strong><br />
-                <CouponTypeDisplay type={coupon.type} />
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Type</div>
+                <div className="mt-1">
+                  <CouponTypeDisplay type={coupon.type} />
+                </div>
               </div>
 
-              <div className="mb-3">
-                <strong>Value:</strong><br />
-                <span className="text-success fs-5"><CouponValueDisplay coupon={coupon} /></span>
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Value</div>
+                <span className="mt-0.5 block text-lg font-bold text-emerald-600">
+                  <CouponValueDisplay coupon={coupon} />
+                </span>
               </div>
 
               {coupon.minimumOrderAmount > 0 && (
-                <div className="mb-3">
-                  <strong>Minimum Amount:</strong><br />
-                  <CouponMinimumAmountDisplay minimumAmount={coupon.minimumOrderAmount} />
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Minimum Amount
+                  </div>
+                  <div className="mt-0.5 font-medium text-slate-800">
+                    <CouponMinimumAmountDisplay minimumAmount={coupon.minimumOrderAmount} />
+                  </div>
                 </div>
               )}
 
-              <div className="mb-3">
-                <strong>Status:</strong><br />
-                <CouponStatusDisplay isActive={coupon.isActive} />
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</div>
+                <div className="mt-1">
+                  <CouponStatusDisplay isActive={coupon.isActive} />
+                </div>
               </div>
 
               {coupon.isForNewUsersOnly && (
-                <div className="mb-3">
+                <div>
                   <CouponNewUserDisplay isForNewUsersOnly={coupon.isForNewUsersOnly} />
                 </div>
               )}
 
               {coupon.description && (
-                <div className="mb-0">
-                  <strong>Description:</strong><br />
-                  <span className="text-muted">{coupon.description}</span>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Description
+                  </div>
+                  <p className="mt-0.5 text-slate-600">{coupon.description}</p>
                 </div>
               )}
             </div>
@@ -170,4 +183,4 @@ export default async function AddUserToCouponPage({ params, searchParams }: Page
 export const metadata = {
   title: 'Add User to Coupon - Admin Dashboard',
   description: 'Grant a user access to a coupon',
-}; 
+};

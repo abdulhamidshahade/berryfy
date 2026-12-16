@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { AddCouponToNewUsersForm } from '../../../../components/coupon/AddCouponToNewUsersForm';
+import { DismissibleAlert } from '@/components/ui/DismissibleAlert';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 interface SearchParams {
   error?: string;
@@ -12,70 +14,63 @@ interface PageProps {
 
 function ErrorAlert({ message }: { message: string }) {
   return (
-    <div className="alert alert-danger alert-dismissible fade show" role="alert">
-      <i className="bi bi-exclamation-circle-fill me-2"></i>
+    <DismissibleAlert variant="danger" className="mb-4">
+      <i className="bi bi-exclamation-circle-fill mr-2"></i>
       {decodeURIComponent(message)}
-      <button type="button" className="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    </DismissibleAlert>
   );
 }
-
-
 
 export default async function AddCouponToNewUsersPage({ searchParams }: PageProps) {
   const { error } = await searchParams;
 
   return (
-    <div className="container-fluid">
-      <nav aria-label="breadcrumb" className="mb-4">
-        <ol className="breadcrumb">
-          <li className="breadcrumb-item">
-            <Link href="/admin" className="text-decoration-none">
-              <i className="bi bi-speedometer2 me-1"></i>Admin
+    <div className="w-full space-y-6">
+      <nav aria-label="breadcrumb">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/admin" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-speedometer2 mr-1"></i>Admin
             </Link>
           </li>
-          <li className="breadcrumb-item">
-            <Link href="/admin/coupons" className="text-decoration-none">
-              <i className="bi bi-tag me-1"></i>Coupons
+          <li className="text-slate-300">/</li>
+          <li>
+            <Link href="/admin/coupons" className="transition hover:text-berryfy-primary">
+              <i className="bi bi-tag mr-1"></i>Coupons
             </Link>
           </li>
-          <li className="breadcrumb-item active" aria-current="page">
-            <i className="bi bi-person-plus me-1"></i>Add to New Users
+          <li className="text-slate-300">/</li>
+          <li className="font-medium text-slate-800" aria-current="page">
+            <i className="bi bi-person-plus mr-1"></i>Add to New Users
           </li>
         </ol>
       </nav>
 
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="h2 mb-1">
-            <i className="bi bi-person-plus me-2"></i>Add Coupon to New Users
+          <h1 className="text-2xl font-bold text-slate-900">
+            <i className="bi bi-person-plus mr-2 text-berryfy-primary"></i>Add Coupon to New Users
           </h1>
-          <p className="text-muted mb-0">Grant new users access to a specific coupon</p>
+          <p className="mt-1 text-sm text-slate-500">Grant new users access to a specific coupon</p>
         </div>
-        <Link 
-          href="/admin/coupons" 
-          className="btn btn-outline-secondary"
+        <Link
+          href="/admin/coupons"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
         >
-          <i className="bi bi-arrow-left me-1"></i>Back to Coupons
+          <i className="bi bi-arrow-left mr-1.5"></i>Back to Coupons
         </Link>
       </div>
 
       {error && <ErrorAlert message={error} />}
 
-      <div className="card shadow-sm">
-        <div className="card-header bg-light">
-          <h5 className="card-title mb-0">
-            <i className="bi bi-person-plus me-2"></i>Add Coupon to New Users
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+          <h5 className="text-base font-semibold text-slate-800">
+            <i className="bi bi-person-plus mr-2"></i>Add Coupon to New Users
           </h5>
         </div>
-        <div className="card-body">
-          <Suspense fallback={
-            <div className="d-flex justify-content-center py-4">
-              <div className="spinner-border text-primary" role="status">
-                <span className="visually-hidden">Loading...</span>
-              </div>
-            </div>
-          }>
+        <div className="p-6">
+          <Suspense fallback={<LoadingSpinner />}>
             <AddCouponToNewUsersForm />
           </Suspense>
         </div>
@@ -87,4 +82,4 @@ export default async function AddCouponToNewUsersPage({ searchParams }: PageProp
 export const metadata = {
   title: 'Add Coupon to New Users - Admin Dashboard',
   description: 'Grant new users access to a coupon',
-}; 
+};
