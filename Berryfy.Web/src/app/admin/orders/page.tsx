@@ -3,14 +3,17 @@ import { formatCurrency } from '../../../lib/utils/formatCurrency';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import { OrderStatus } from '../../../types/order';
-import { 
-  StatusUpdateModal, 
-  CancelOrderModal, 
-  RefundOrderModal, 
+import {
+  StatusUpdateModal,
+  CancelOrderModal,
+  RefundOrderModal,
   MarkPaidModal,
-  ProcessOrderModal 
+  ProcessOrderModal,
 } from '../../../components/admin/OrderActionModals';
 import { ExportOrdersModal } from '../../../components/admin/ExportOrdersModal';
+import { DismissibleAlert } from '@/components/ui/DismissibleAlert';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { ModalTrigger } from '@/components/ui/Modal';
 
 interface SearchParams {
   success?: string;
@@ -27,15 +30,14 @@ function SuccessAlert({ message }: { message: string }) {
     'order-refunded': 'Order refunded successfully!',
     'order-marked-paid': 'Order marked as paid successfully!',
     'order-processed': 'Order processed successfully!',
-    'export-prepared': 'Export prepared successfully!'
+    'export-prepared': 'Export prepared successfully!',
   };
 
   return (
-    <div className="alert alert-success alert-dismissible fade show" role="alert">
-      <i className="bi bi-check-circle-fill me-2"></i>
+    <DismissibleAlert variant="success" className="mb-4">
+      <i className="bi bi-check-circle-fill mr-2"></i>
       {messages[message as keyof typeof messages] || message}
-      <button type="button" className="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    </DismissibleAlert>
   );
 }
 
@@ -46,28 +48,27 @@ function ErrorAlert({ message }: { message: string }) {
     'refund-failed': 'Failed to refund order. Please try again.',
     'mark-paid-failed': 'Failed to mark order as paid. Please try again.',
     'process-failed': 'Failed to process order. Please try again.',
-    'export-failed': 'Failed to export orders. Please try again.'
+    'export-failed': 'Failed to export orders. Please try again.',
   };
 
   return (
-    <div className="alert alert-danger alert-dismissible fade show" role="alert">
-      <i className="bi bi-exclamation-circle-fill me-2"></i>
+    <DismissibleAlert variant="danger" className="mb-4">
+      <i className="bi bi-exclamation-circle-fill mr-2"></i>
       {messages[message as keyof typeof messages] || message}
-      <button type="button" className="btn-close" data-bs-dismiss="alert"></button>
-    </div>
+    </DismissibleAlert>
   );
 }
 
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams>
+  searchParams: Promise<SearchParams>;
 }) {
   const { success, error, status, page, search } = await searchParams;
   const currentPage = Math.max(1, parseInt(page || '1', 10) || 1);
   const pageSize = 50;
   const orderService = new OrderService();
-  
+
   let orders;
   if (status && status !== 'all') {
     orders = await orderService.getOrdersByStatus(parseInt(status) as OrderStatus, currentPage, pageSize);
@@ -87,318 +88,374 @@ export default async function AdminOrdersPage({
   }
 
   return (
-    <div className="container-fluid py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="w-full space-y-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="h3 fw-bold text-dark mb-1">Orders Management</h1>
-          <p className="text-muted mb-0">Manage all customer orders across the platform</p>
+          <h1 className="text-2xl font-bold text-slate-900">Orders Management</h1>
+          <p className="mt-1 text-sm text-slate-500">Manage all customer orders across the platform</p>
         </div>
-        <div className="d-flex gap-2">
-          <div className="dropdown">
-            <button className="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-              <i className="bi bi-funnel me-2"></i>Filter Status
-            </button>
-            <ul className="dropdown-menu">
-              <li><Link className="dropdown-item" href="/admin/orders">All Orders</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=0">Pending</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=1">Processing</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=2">Shipped</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=3">Delivered</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=4">Completed</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=5">Cancelled</Link></li>
-              <li><Link className="dropdown-item" href="/admin/orders?status=6">Refunded</Link></li>
-            </ul>
-          </div>
-          <button className="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
-            <i className="bi bi-download me-2"></i>Export
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Dropdown
+            align="right"
+            buttonClassName="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            trigger={
+              <>
+                <i className="bi bi-funnel mr-1"></i>
+                Filter Status
+                <i className="bi bi-chevron-down ml-1 text-xs"></i>
+              </>
+            }
+          >
+            <Link
+              href="/admin/orders"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              All Orders
+            </Link>
+            <Link
+              href="/admin/orders?status=0"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Pending
+            </Link>
+            <Link
+              href="/admin/orders?status=1"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Processing
+            </Link>
+            <Link
+              href="/admin/orders?status=2"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Shipped
+            </Link>
+            <Link
+              href="/admin/orders?status=3"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Delivered
+            </Link>
+            <Link
+              href="/admin/orders?status=4"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Completed
+            </Link>
+            <Link
+              href="/admin/orders?status=5"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Cancelled
+            </Link>
+            <Link
+              href="/admin/orders?status=6"
+              role="menuitem"
+              className="block px-4 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
+            >
+              Refunded
+            </Link>
+          </Dropdown>
+
+          <ModalTrigger
+            targetId="exportModal"
+            className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+          >
+            <i className="bi bi-download mr-2"></i>Export
+          </ModalTrigger>
         </div>
       </div>
 
       {success && <SuccessAlert message={success} />}
       {error && <ErrorAlert message={error} />}
 
-      <div className="row mb-4">
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <div className="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
-                  <i className="bi bi-receipt text-primary fs-4"></i>
-                </div>
-                <div>
-                  <h5 className="card-title mb-1">{orders.length}</h5>
-                  <p className="text-muted small mb-0">Total Orders</p>
-                </div>
-              </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center">
+            <div className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-berryfy-primary">
+              <i className="bi bi-receipt text-2xl"></i>
+            </div>
+            <div>
+              <h5 className="text-xl font-bold text-slate-900">{orders.length}</h5>
+              <p className="text-xs text-slate-500">Total Orders</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <div className="bg-warning bg-opacity-10 rounded-circle p-3 me-3">
-                  <i className="bi bi-clock text-warning fs-4"></i>
-                </div>
-                <div>
-                  <h5 className="card-title mb-1">{orders.filter(o => o.status === OrderStatus.Pending).length}</h5>
-                  <p className="text-muted small mb-0">Pending Orders</p>
-                </div>
-              </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center">
+            <div className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+              <i className="bi bi-clock text-2xl"></i>
+            </div>
+            <div>
+              <h5 className="text-xl font-bold text-slate-900">
+                {orders.filter((o) => o.status === OrderStatus.Pending).length}
+              </h5>
+              <p className="text-xs text-slate-500">Pending Orders</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <div className="bg-success bg-opacity-10 rounded-circle p-3 me-3">
-                  <i className="bi bi-check-circle text-success fs-4"></i>
-                </div>
-                <div>
-                  <h5 className="card-title mb-1">{orders.filter(o => o.status === OrderStatus.Completed).length}</h5>
-                  <p className="text-muted small mb-0">Completed Orders</p>
-                </div>
-              </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center">
+            <div className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+              <i className="bi bi-check-circle text-2xl"></i>
+            </div>
+            <div>
+              <h5 className="text-xl font-bold text-slate-900">
+                {orders.filter((o) => o.status === OrderStatus.Completed).length}
+              </h5>
+              <p className="text-xs text-slate-500">Completed Orders</p>
             </div>
           </div>
         </div>
-        <div className="col-md-3">
-          <div className="card border-0 shadow-sm">
-            <div className="card-body">
-              <div className="d-flex align-items-center">
-                <div className="bg-info bg-opacity-10 rounded-circle p-3 me-3">
-                  <i className="bi bi-currency-dollar text-info fs-4"></i>
-                </div>
-                <div>
-                  <h5 className="card-title mb-1">{formatCurrency(orders.reduce((total, order) => total + order.total, 0))}</h5>
-                  <p className="text-muted small mb-0">Total Revenue</p>
-                </div>
-              </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center">
+            <div className="mr-4 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-50 text-sky-600">
+              <i className="bi bi-currency-dollar text-2xl"></i>
+            </div>
+            <div>
+              <h5 className="text-xl font-bold text-slate-900">
+                {formatCurrency(orders.reduce((total, order) => total + order.total, 0))}
+              </h5>
+              <p className="text-xs text-slate-500">Total Revenue</p>
             </div>
           </div>
         </div>
       </div>
 
       {orders.length === 0 ? (
-        <div className="card border-0 shadow-sm">
-          <div className="card-body text-center py-5">
-            <div className="mb-4">
-              <i className="bi bi-receipt display-1 text-muted"></i>
-            </div>
-            <h3 className="h4 text-dark mb-2">No orders found</h3>
-            <p className="text-muted mb-0">Orders will appear here once customers start placing them.</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+          <div className="mb-4">
+            <i className="bi bi-receipt text-6xl text-slate-300"></i>
           </div>
+          <h3 className="text-xl font-semibold text-slate-800">No orders found</h3>
+          <p className="mt-1 text-sm text-slate-500">
+            Orders will appear here once customers start placing them.
+          </p>
         </div>
       ) : (
-        <div className="card border-0 shadow-sm">
-          <div className="card-header bg-white border-bottom">
-            <div className="row align-items-center">
-              <div className="col">
-                <h5 className="card-title mb-0">Orders List</h5>
-              </div>
-              <div className="col-auto">
-                <div className="d-flex gap-2">
-                  <input 
-                    type="search" 
-                    className="form-control form-control-sm" 
-                    placeholder="Search orders..."
-                    style={{ width: '200px' }}
-                  />
-                  <button className="btn btn-outline-secondary btn-sm">
-                    <i className="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <h5 className="text-base font-semibold text-slate-900">Orders List</h5>
+            <div className="flex items-center gap-2">
+              <input
+                type="search"
+                className="w-52 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
+                placeholder="Search orders..."
+              />
+              <button
+                type="button"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-600 transition hover:bg-slate-50"
+              >
+                <i className="bi bi-search"></i>
+              </button>
             </div>
           </div>
-          <div className="table-responsive">
-            <table className="table table-hover mb-0">
-              <thead className="table-light">
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
                 <tr>
-                  <th className="border-0 fw-semibold">Order ID</th>
-                  <th className="border-0 fw-semibold">Customer</th>
-                  <th className="border-0 fw-semibold">Date</th>
-                  <th className="border-0 fw-semibold">Items</th>
-                  <th className="border-0 fw-semibold">Total</th>
-                  <th className="border-0 fw-semibold">Status</th>
-                  <th className="border-0 fw-semibold">Payment</th>
-                  <th className="border-0 fw-semibold">Actions</th>
+                  <th className="px-4 py-3">Order ID</th>
+                  <th className="px-4 py-3">Customer</th>
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Items</th>
+                  <th className="px-4 py-3">Total</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Payment</th>
+                  <th className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-200">
                 {orders.map((order) => (
-                  <tr key={order.id}>
-                    <td className="align-middle">
-                      <div>
-                        <div className="fw-semibold">#{order.referenceNumber || order.id}</div>
-                        <small className="text-muted">ID: {order.id}</small>
+                  <tr key={order.id} className="transition hover:bg-slate-50">
+                    <td className="px-4 py-3 align-middle">
+                      <div className="font-semibold text-slate-900">
+                        #{order.referenceNumber || order.id}
                       </div>
+                      <small className="text-xs text-slate-500">ID: {order.id}</small>
                     </td>
-                    <td className="align-middle">
-                      <div>
-                        <div className="fw-semibold">{order.shippingName || 'N/A'}</div>
-                        <small className="text-muted">{order.customerEmail}</small>
+                    <td className="px-4 py-3 align-middle">
+                      <div className="font-semibold text-slate-900">{order.shippingName || 'N/A'}</div>
+                      <small className="text-xs text-slate-500">{order.customerEmail}</small>
+                    </td>
+                    <td className="px-4 py-3 align-middle">
+                      <div className="text-slate-800">
+                        {format(new Date(order.createdAt), 'MMM dd, yyyy')}
                       </div>
+                      <small className="text-xs text-slate-500">
+                        {format(new Date(order.createdAt), 'hh:mm a')}
+                      </small>
                     </td>
-                    <td className="align-middle">
-                      <div>
-                        <div>{format(new Date(order.createdAt), 'MMM dd, yyyy')}</div>
-                        <small className="text-muted">{format(new Date(order.createdAt), 'hh:mm a')}</small>
-                      </div>
-                    </td>
-                    <td className="align-middle">
-                      <span className="badge bg-light text-dark">
+                    <td className="px-4 py-3 align-middle">
+                      <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
                         {order.orderItems?.length || 0} items
                       </span>
                     </td>
-                    <td className="align-middle">
-                      <div className="fw-semibold">{formatCurrency(order.total)}</div>
+                    <td className="px-4 py-3 align-middle">
+                      <div className="font-semibold text-slate-900">{formatCurrency(order.total)}</div>
                     </td>
-                    <td className="align-middle">
-                      <span 
-                        className="badge px-2 py-1"
-                        style={{
-                          backgroundColor: getStatusColor(order.status),
-                          color: 'white'
-                        }}
+                    <td className="px-4 py-3 align-middle">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white ${getStatusColor(order.status)}`}
                       >
                         {getStatusText(order.status)}
                       </span>
                     </td>
-                    <td className="align-middle">
+                    <td className="px-4 py-3 align-middle">
                       {order.isPaid ? (
-                        <span className="badge bg-success">
-                          <i className="bi bi-check-circle me-1"></i>Paid
+                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                          <i className="bi bi-check-circle mr-1"></i>Paid
                         </span>
                       ) : (
-                        <span className="badge bg-warning text-dark">
-                          <i className="bi bi-clock me-1"></i>Pending
+                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
+                          <i className="bi bi-clock mr-1"></i>Pending
                         </span>
                       )}
                     </td>
-                    <td className="align-middle">
-                      <div className="dropdown">
-                        <button 
-                          className="btn btn-outline-secondary btn-sm dropdown-toggle" 
-                          type="button" 
-                          data-bs-toggle="dropdown"
+                    <td className="px-4 py-3 align-middle">
+                      <Dropdown
+                        align="right"
+                        buttonClassName="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                        trigger={
+                          <>
+                            Actions
+                            <i className="bi bi-chevron-down text-[10px]"></i>
+                          </>
+                        }
+                      >
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          role="menuitem"
+                          className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
                         >
-                          Actions
-                        </button>
-                        <ul className="dropdown-menu">
-                          <li>
-                            <Link className="dropdown-item" href={`/admin/orders/${order.id}`}>
-                              <i className="bi bi-eye me-2"></i>View Details
-                            </Link>
-                          </li>
-                          <li>
-                            <button 
-                              className="dropdown-item" 
-                              type="button"
-                              data-bs-toggle="modal" 
-                              data-bs-target={`#statusModal-${order.id}`}
+                          <i className="bi bi-eye mr-2 text-slate-500"></i>View Details
+                        </Link>
+                        <ModalTrigger
+                          targetId={`statusModal-${order.id}`}
+                          role="menuitem"
+                          className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <i className="bi bi-pencil mr-2 text-slate-500"></i>Edit Status
+                        </ModalTrigger>
+                        {order.status === OrderStatus.Pending && (
+                          <ModalTrigger
+                            targetId={`processModal-${order.id}`}
+                            role="menuitem"
+                            className="flex w-full items-center px-4 py-2 text-left text-sm text-berryfy-primary transition hover:bg-slate-100"
+                          >
+                            <i className="bi bi-gear mr-2"></i>Process Order
+                          </ModalTrigger>
+                        )}
+                        {!order.isPaid && (
+                          <ModalTrigger
+                            targetId={`markPaidModal-${order.id}`}
+                            role="menuitem"
+                            className="flex w-full items-center px-4 py-2 text-left text-sm text-emerald-600 transition hover:bg-slate-100"
+                          >
+                            <i className="bi bi-credit-card mr-2"></i>Mark as Paid
+                          </ModalTrigger>
+                        )}
+                        {(order.status === OrderStatus.Pending ||
+                          order.status === OrderStatus.Processing) && (
+                          <ModalTrigger
+                            targetId={`cancelModal-${order.id}`}
+                            role="menuitem"
+                            className="flex w-full items-center px-4 py-2 text-left text-sm text-red-600 transition hover:bg-slate-100"
+                          >
+                            <i className="bi bi-x-circle mr-2"></i>Cancel Order
+                          </ModalTrigger>
+                        )}
+                        {(order.status === OrderStatus.Completed ||
+                          order.status === OrderStatus.Delivered) &&
+                          order.isPaid && (
+                            <ModalTrigger
+                              targetId={`refundModal-${order.id}`}
+                              role="menuitem"
+                              className="flex w-full items-center px-4 py-2 text-left text-sm text-amber-600 transition hover:bg-slate-100"
                             >
-                              <i className="bi bi-pencil me-2"></i>Edit Status
-                            </button>
-                          </li>
-                          {order.status === OrderStatus.Pending && (
-                            <li>
-                              <button
-                                className="dropdown-item text-primary"
-                                type="button"
-                                data-bs-toggle="modal"
-                                data-bs-target={`#processModal-${order.id}`}
-                              >
-                                <i className="bi bi-gear me-2"></i>Process Order
-                              </button>
-                            </li>
+                              <i className="bi bi-arrow-counterclockwise mr-2"></i>Refund Order
+                            </ModalTrigger>
                           )}
-                          {!order.isPaid && (
-                            <li>
-                              <button 
-                                className="dropdown-item text-success" 
-                                type="button"
-                                data-bs-toggle="modal" 
-                                data-bs-target={`#markPaidModal-${order.id}`}
-                              >
-                                <i className="bi bi-credit-card me-2"></i>Mark as Paid
-                              </button>
-                            </li>
-                          )}
-                          {(order.status === OrderStatus.Pending || order.status === OrderStatus.Processing) && (
-                            <li>
-                              <button 
-                                className="dropdown-item text-danger" 
-                                type="button"
-                                data-bs-toggle="modal" 
-                                data-bs-target={`#cancelModal-${order.id}`}
-                              >
-                                <i className="bi bi-x-circle me-2"></i>Cancel Order
-                              </button>
-                            </li>
-                          )}
-                          {(order.status === OrderStatus.Completed || order.status === OrderStatus.Delivered) && order.isPaid && (
-                            <li>
-                              <button 
-                                className="dropdown-item text-warning" 
-                                type="button"
-                                data-bs-toggle="modal" 
-                                data-bs-target={`#refundModal-${order.id}`}
-                              >
-                                <i className="bi bi-arrow-counterclockwise me-2"></i>Refund Order
-                              </button>
-                            </li>
-                          )}
-                          <li><hr className="dropdown-divider" /></li>
-                          <li>
-                            <button className="dropdown-item" type="button">
-                              <i className="bi bi-printer me-2"></i>Print Invoice
-                            </button>
-                          </li>
-                          <li>
-                            <button className="dropdown-item" type="button">
-                              <i className="bi bi-envelope me-2"></i>Send Email
-                            </button>
-                          </li>
-                        </ul>
-                      </div>
+                        <hr className="my-1 border-slate-200" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <i className="bi bi-printer mr-2 text-slate-500"></i>Print Invoice
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="flex w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+                        >
+                          <i className="bi bi-envelope mr-2 text-slate-500"></i>Send Email
+                        </button>
+                      </Dropdown>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="card-footer bg-white border-top">
-            <div className="d-flex justify-content-between align-items-start align-items-sm-center flex-wrap gap-2">
-              <div className="text-muted small">
-                Showing {orders.length} orders (Page {currentPage})
-              </div>
-              <nav>
-                <ul className="pagination pagination-sm mb-0">
-                  <li className={`page-item ${currentPage <= 1 ? 'disabled' : ''}`}>
-                    {currentPage <= 1 ? (
-                      <span className="page-link">Previous</span>
-                    ) : (
-                      <Link className="page-link" href={`/admin/orders?page=${currentPage - 1}${status ? `&status=${status}` : ''}`}>Previous</Link>
-                    )}
-                  </li>
-                  {[1, 2, 3].map((p) => (
-                    <li key={p} className={`page-item ${currentPage === p ? 'active' : ''}`}>
-                      <Link className="page-link" href={`/admin/orders?page=${p}${status ? `&status=${status}` : ''}`}>{p}</Link>
-                    </li>
-                  ))}
-                  <li className={`page-item ${orders.length < pageSize ? 'disabled' : ''}`}>
-                    {orders.length < pageSize ? (
-                      <span className="page-link">Next</span>
-                    ) : (
-                      <Link className="page-link" href={`/admin/orders?page=${currentPage + 1}${status ? `&status=${status}` : ''}`}>Next</Link>
-                    )}
-                  </li>
-                </ul>
-              </nav>
+
+          <div className="flex flex-wrap items-start justify-between gap-3 border-t border-slate-200 px-5 py-3.5 sm:items-center">
+            <div className="text-xs text-slate-500">
+              Showing {orders.length} orders (Page {currentPage})
             </div>
+            <nav aria-label="Orders pagination">
+              <ul className="inline-flex items-center -space-x-px text-xs">
+                <li>
+                  {currentPage <= 1 ? (
+                    <span className="inline-flex cursor-not-allowed items-center rounded-l-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-400">
+                      Previous
+                    </span>
+                  ) : (
+                    <Link
+                      className="inline-flex items-center rounded-l-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 transition hover:bg-slate-50"
+                      href={`/admin/orders?page=${currentPage - 1}${status ? `&status=${status}` : ''}`}
+                    >
+                      Previous
+                    </Link>
+                  )}
+                </li>
+                {[1, 2, 3].map((p) => (
+                  <li key={p}>
+                    <Link
+                      className={`inline-flex items-center border px-3 py-1.5 transition ${
+                        currentPage === p
+                          ? 'z-10 border-berryfy-primary bg-berryfy-primary font-semibold text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                      href={`/admin/orders?page=${p}${status ? `&status=${status}` : ''}`}
+                    >
+                      {p}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  {orders.length < pageSize ? (
+                    <span className="inline-flex cursor-not-allowed items-center rounded-r-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-400">
+                      Next
+                    </span>
+                  ) : (
+                    <Link
+                      className="inline-flex items-center rounded-r-lg border border-slate-300 bg-white px-3 py-1.5 text-slate-700 transition hover:bg-slate-50"
+                      href={`/admin/orders?page=${currentPage + 1}${status ? `&status=${status}` : ''}`}
+                    >
+                      Next
+                    </Link>
+                  )}
+                </li>
+              </ul>
+            </nav>
           </div>
         </div>
       )}
@@ -420,15 +477,15 @@ export default async function AdminOrdersPage({
 
 export function getStatusColor(status: OrderStatus): string {
   const colors: { [key in OrderStatus]: string } = {
-    [OrderStatus.Pending]: '#F59E0B',      // Amber
-    [OrderStatus.Processing]: '#3B82F6',   // Blue
-    [OrderStatus.Shipped]: '#10B981',      // Emerald
-    [OrderStatus.Delivered]: '#059669',    // Green
-    [OrderStatus.Completed]: '#059669',    // Green
-    [OrderStatus.Cancelled]: '#EF4444',    // Red
-    [OrderStatus.Refunded]: '#6B7280',     // Gray
+    [OrderStatus.Pending]: 'bg-amber-500',
+    [OrderStatus.Processing]: 'bg-blue-500',
+    [OrderStatus.Shipped]: 'bg-emerald-500',
+    [OrderStatus.Delivered]: 'bg-emerald-600',
+    [OrderStatus.Completed]: 'bg-emerald-600',
+    [OrderStatus.Cancelled]: 'bg-red-500',
+    [OrderStatus.Refunded]: 'bg-gray-500',
   };
-  return colors[status] || '#6B7280';
+  return colors[status] || 'bg-gray-500';
 }
 
 export function getStatusText(status: OrderStatus): string {
@@ -442,4 +499,4 @@ export function getStatusText(status: OrderStatus): string {
     [OrderStatus.Refunded]: 'Refunded',
   };
   return statusTexts[status] || 'Unknown';
-} 
+}
