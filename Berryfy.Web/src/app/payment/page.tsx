@@ -111,229 +111,244 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
 
   const hasSavedData = !!(savedPaymentData || savedCheckoutData || order);
 
+  const inputBase =
+    'block w-full rounded-lg border bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 shadow-xs transition focus:outline-none focus:ring-2 disabled:bg-slate-100';
+  const inputNormal = `${inputBase} border-slate-300 focus:border-berryfy-primary focus:ring-berryfy-primary/25`;
+  const inputError = `${inputBase} border-red-400 focus:border-red-500 focus:ring-red-500/25`;
+
   return (
-    <div className="min-vh-100 bg-light">
-      <div className="container py-4">
-        <nav aria-label="breadcrumb" className="mb-4">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <Link href="/" className="text-decoration-none">
-                <i className="bi bi-house-fill me-2"></i>
+    <div className="min-h-screen bg-berryfy-bg-light">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav aria-label="breadcrumb" className="mb-6">
+          <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <li>
+              <Link href="/" className="text-berryfy-primary no-underline hover:underline">
+                <i className="bi bi-house-fill mr-1.5"></i>
                 Home
               </Link>
             </li>
-            <li className="breadcrumb-item">
-              <Link href="/products" className="text-decoration-none">Products</Link>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/products" className="text-berryfy-primary no-underline hover:underline">Products</Link>
             </li>
-            <li className="breadcrumb-item">
-              <Link href="/cart" className="text-decoration-none">Cart</Link>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/cart" className="text-berryfy-primary no-underline hover:underline">Cart</Link>
             </li>
-            <li className="breadcrumb-item">
-              <Link href="/checkout" className="text-decoration-none">Checkout</Link>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/checkout" className="text-berryfy-primary no-underline hover:underline">Checkout</Link>
             </li>
-            <li className="breadcrumb-item">
-              <Link href="/checkout/order" className="text-decoration-none">Order Review</Link>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href="/checkout/order" className="text-berryfy-primary no-underline hover:underline">Order Review</Link>
             </li>
-            <li className="breadcrumb-item active" aria-current="page">Payment</li>
+            <li aria-hidden="true">/</li>
+            <li className="font-medium text-slate-700" aria-current="page">Payment</li>
           </ol>
         </nav>
 
-        <div className="alert alert-info mb-4">
-          <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2">
-            <div className="d-flex align-items-center flex-grow-1">
-              <i className="bi bi-info-circle-fill me-2 flex-shrink-0"></i>
+        <div className="mb-6 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center">
+              <i className="bi bi-info-circle-fill mr-2.5 shrink-0"></i>
               <div>
                 <strong>Need to make changes?</strong> You can still modify your cart items before completing payment.
               </div>
             </div>
-            <Link href="/cart" className="btn btn-sm btn-outline-primary flex-shrink-0">
-              <i className="bi bi-cart me-1"></i> Edit Cart
+            <Link
+              href="/cart"
+              className="inline-flex shrink-0 items-center rounded-lg border border-berryfy-primary bg-white px-3 py-1.5 text-xs font-medium text-berryfy-primary no-underline transition hover:bg-berryfy-primary hover:text-white"
+            >
+              <i className="bi bi-cart mr-1.5"></i> Edit Cart
             </Link>
           </div>
         </div>
 
         {/* Payment progress stepper — scrollable on small screens */}
-        <div className="mb-4 overflow-x-auto">
-          <div className="d-flex align-items-center justify-content-center text-center" style={{minWidth: '320px'}}>
-            <div className="d-flex align-items-center text-primary">
-              <i className="bi bi-check-circle-fill me-1 me-sm-2"></i>
-              <span className="fw-medium small">Cart</span>
+        <div className="mb-8 overflow-x-auto">
+          <div className="mx-auto flex min-w-[320px] max-w-2xl items-center justify-center text-center">
+            <div className="flex items-center text-berryfy-primary">
+              <i className="bi bi-check-circle-fill mr-1 sm:mr-2"></i>
+              <span className="text-xs font-medium sm:text-sm">Cart</span>
             </div>
-            <div className="border-top border-primary mx-2 mx-sm-3 flex-fill" style={{minWidth: '24px'}}></div>
-            <div className="d-flex align-items-center text-primary">
-              <i className="bi bi-check-circle-fill me-1 me-sm-2"></i>
-              <span className="fw-medium small">Checkout</span>
+            <div className="mx-2 min-w-6 flex-1 border-t-2 border-berryfy-primary sm:mx-3"></div>
+            <div className="flex items-center text-berryfy-primary">
+              <i className="bi bi-check-circle-fill mr-1 sm:mr-2"></i>
+              <span className="text-xs font-medium sm:text-sm">Checkout</span>
             </div>
-            <div className="border-top border-primary mx-2 mx-sm-3 flex-fill" style={{minWidth: '24px'}}></div>
-            <div className="d-flex align-items-center text-primary">
-              <i className="bi bi-check-circle-fill me-1 me-sm-2"></i>
-              <span className="fw-medium small">Order Review</span>
+            <div className="mx-2 min-w-6 flex-1 border-t-2 border-berryfy-primary sm:mx-3"></div>
+            <div className="flex items-center text-berryfy-primary">
+              <i className="bi bi-check-circle-fill mr-1 sm:mr-2"></i>
+              <span className="text-xs font-medium sm:text-sm">Order Review</span>
             </div>
-            <div className="border-top border-secondary mx-2 mx-sm-3 flex-fill" style={{minWidth: '24px'}}></div>
-            <div className="d-flex align-items-center text-muted">
-              <span className="small fw-semibold">Payment</span>
+            <div className="mx-2 min-w-6 flex-1 border-t border-slate-300 sm:mx-3"></div>
+            <div className="flex items-center text-slate-700">
+              <span className="text-xs font-semibold sm:text-sm">Payment</span>
             </div>
           </div>
         </div>
 
-        <div className="text-center mb-4">
-          <h1 className="display-5 fw-bold text-dark">Secure Payment</h1>
-          <p className="text-muted">Complete your purchase securely</p>
+        <div className="mb-8 text-center">
+          <h1 className="mb-2 text-3xl font-bold text-slate-900 sm:text-4xl">Secure Payment</h1>
+          <p className="text-slate-500">Complete your purchase securely</p>
         </div>
 
         {hasSavedData && !error && (
-          <div className="mb-4">
-            <div className="alert alert-info d-flex align-items-center" role="alert">
-              <i className="bi bi-info-circle-fill me-3"></i>
-              <div>
-                Your billing information has been pre-filled from your checkout details. You can modify any field before proceeding.
-              </div>
+          <div
+            className="mb-6 flex items-center rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
+            role="alert"
+          >
+            <i className="bi bi-info-circle-fill mr-3 shrink-0"></i>
+            <div>
+              Your billing information has been pre-filled from your checkout details. You can modify any field before proceeding.
             </div>
           </div>
         )}
 
         {error && (
-          <div className="mb-4">
-            <div className="alert alert-danger d-flex align-items-center" role="alert">
-              <i className="bi bi-exclamation-triangle-fill me-3"></i>
-              <div>
-                <h6 className="alert-heading mb-1">Payment Error</h6>
-                <p className="mb-0">{error}</p>
-              </div>
+          <div
+            className="mb-6 flex items-start rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            <i className="bi bi-exclamation-triangle-fill mr-3 mt-0.5 shrink-0"></i>
+            <div>
+              <h6 className="mb-0.5 font-semibold">Payment Error</h6>
+              <p className="mb-0">{error}</p>
             </div>
           </div>
         )}
 
-        <div className="row g-4">
-          <div className="col-lg-7">
-            <div className="card shadow-sm">
-              <div className="card-header bg-white border-bottom">
-                <h5 className="card-title mb-1">Payment Information</h5>
-                <p className="card-text text-muted mb-0">Complete your payment to finalize your order</p>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 bg-white px-6 py-4">
+                <h5 className="mb-0.5 text-lg font-semibold text-slate-900">Payment Information</h5>
+                <p className="mb-0 text-sm text-slate-500">Complete your payment to finalize your order</p>
               </div>
 
-              <div className="card-body">
-                <form action={processPayment}>
+              <div className="p-6">
+                <form action={processPayment} className="space-y-6">
                   {orderId && <input type="hidden" name="orderId" value={orderId} />}
                   <input type="hidden" name="amount" value={orderAmount} />
                   <input type="hidden" name="currency" value="USD" />
                   <input type="hidden" name="provider" value="stripe" />
                   
-                  <div className="mb-4">
-                    <fieldset>
-                      <legend className="fs-6 fw-medium text-dark mb-3">Payment Method</legend>
-                      <div className="mb-3">
-                        <div className="form-check d-flex align-items-center justify-content-between">
-                          <div className="d-flex align-items-center">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="method"
-                              id="credit-card"
-                              value="0"
-                              defaultChecked
-                            />
-                            <label className="form-check-label ms-2" htmlFor="credit-card">
-                              Credit / Debit Card
-                            </label>
-                          </div>
-                          <div className="d-flex gap-2">
-                            <span className="badge bg-primary px-2 py-1">Visa</span>
-                            <span className="badge bg-danger px-2 py-1">MC</span>
-                            <span className="badge bg-info px-2 py-1">Amex</span>
-                          </div>
+                  <fieldset>
+                    <legend className="mb-3 text-sm font-semibold text-slate-900">Payment Method</legend>
+                    <div className="space-y-2.5">
+                      <label
+                        htmlFor="credit-card"
+                        className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3.5 transition hover:bg-slate-50"
+                      >
+                        <div className="flex items-center">
+                          <input
+                            className="h-4 w-4 border-slate-300 text-berryfy-primary focus:ring-berryfy-primary"
+                            type="radio"
+                            name="method"
+                            id="credit-card"
+                            value="0"
+                            defaultChecked
+                          />
+                          <span className="ml-2.5 text-sm font-medium text-slate-800">
+                            Credit / Debit Card
+                          </span>
                         </div>
-                      </div>
-                      <div className="mb-3">
-                        <div className="form-check d-flex align-items-center justify-content-between">
-                          <div className="d-flex align-items-center">
-                            <input
-                              className="form-check-input"
-                              type="radio"
-                              name="method"
-                              id="paypal"
-                              value="2"
-                            />
-                            <label className="form-check-label ms-2" htmlFor="paypal">
-                              PayPal
-                            </label>
-                          </div>
-                          <div>
-                            <span className="badge bg-primary px-3 py-1">PayPal</span>
-                          </div>
+                        <div className="flex gap-1.5">
+                          <span className="rounded bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white">Visa</span>
+                          <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">MC</span>
+                          <span className="rounded bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white">Amex</span>
                         </div>
-                      </div>
-                      {validation.paymentMethod && (
-                        <div className="text-danger small">{validation.paymentMethod}</div>
-                      )}
-                    </fieldset>
-                  </div>
+                      </label>
+                      <label
+                        htmlFor="paypal"
+                        className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3.5 transition hover:bg-slate-50"
+                      >
+                        <div className="flex items-center">
+                          <input
+                            className="h-4 w-4 border-slate-300 text-berryfy-primary focus:ring-berryfy-primary"
+                            type="radio"
+                            name="method"
+                            id="paypal"
+                            value="2"
+                          />
+                          <span className="ml-2.5 text-sm font-medium text-slate-800">
+                            PayPal
+                          </span>
+                        </div>
+                        <span className="rounded bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">PayPal</span>
+                      </label>
+                    </div>
+                    {validation.paymentMethod && (
+                      <div className="mt-1.5 text-xs text-red-600">{validation.paymentMethod}</div>
+                    )}
+                  </fieldset>
 
-                  <div className="mb-4">
-                    <div className="mb-3">
-                      <label htmlFor="cardNumber" className="form-label fw-medium">
+                  <div className="space-y-4">
+                    <div>
+                      <label htmlFor="cardNumber" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Card Number
                       </label>
                       <input
                         type="text"
-                        className={`form-control ${validation.cardNumber ? 'is-invalid' : ''}`}
+                        className={validation.cardNumber ? inputError : inputNormal}
                         id="cardNumber"
                         name="cardNumber"
                         placeholder="1234 5678 9012 3456"
                         maxLength={19}
                       />
                       {validation.cardNumber && (
-                        <div className="invalid-feedback">{validation.cardNumber}</div>
+                        <div className="mt-1 text-xs text-red-600">{validation.cardNumber}</div>
                       )}
                     </div>
 
-                    <div className="row g-3 mb-3">
-                      <div className="col-6">
-                        <label htmlFor="expiryDate" className="form-label fw-medium">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="expiryDate" className="mb-1.5 block text-sm font-medium text-slate-700">
                           Expiry Date
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.expiryDate ? 'is-invalid' : ''}`}
+                          className={validation.expiryDate ? inputError : inputNormal}
                           id="expiryDate"
                           name="expiryDate"
                           placeholder="MM/YY"
                           maxLength={5}
                         />
                         {validation.expiryDate && (
-                          <div className="invalid-feedback">{validation.expiryDate}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.expiryDate}</div>
                         )}
                       </div>
-                      <div className="col-6">
-                        <label htmlFor="cvv" className="form-label fw-medium">
+                      <div>
+                        <label htmlFor="cvv" className="mb-1.5 block text-sm font-medium text-slate-700">
                           CVV
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.cvv ? 'is-invalid' : ''}`}
+                          className={validation.cvv ? inputError : inputNormal}
                           id="cvv"
                           name="cvv"
                           placeholder="123"
                           maxLength={4}
                         />
                         {validation.cvv && (
-                          <div className="invalid-feedback">{validation.cvv}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.cvv}</div>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="mb-4">
-                    <h6 className="fw-medium text-dark mb-3">Billing Information</h6>
+                  <div className="space-y-4">
+                    <h6 className="text-sm font-semibold text-slate-900">Billing Information</h6>
                     
-                    <div className="row g-3 mb-3">
-                      <div className="col-sm-6">
-                        <label htmlFor="payerName" className="form-label fw-medium">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="payerName" className="mb-1.5 block text-sm font-medium text-slate-700">
                           Full Name
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.payerName ? 'is-invalid' : ''}`}
+                          className={validation.payerName ? inputError : inputNormal}
                           id="payerName"
                           name="payerName"
                           placeholder="John Doe"
@@ -341,16 +356,16 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                           required
                         />
                         {validation.payerName && (
-                          <div className="invalid-feedback">{validation.payerName}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.payerName}</div>
                         )}
                       </div>
-                      <div className="col-sm-6">
-                        <label htmlFor="payerEmail" className="form-label fw-medium">
+                      <div>
+                        <label htmlFor="payerEmail" className="mb-1.5 block text-sm font-medium text-slate-700">
                           Email Address
                         </label>
                         <input
                           type="email"
-                          className={`form-control ${validation.payerEmail ? 'is-invalid' : ''}`}
+                          className={validation.payerEmail ? inputError : inputNormal}
                           id="payerEmail"
                           name="payerEmail"
                           placeholder="john@example.com"
@@ -358,18 +373,18 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                           required
                         />
                         {validation.payerEmail && (
-                          <div className="invalid-feedback">{validation.payerEmail}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.payerEmail}</div>
                         )}
                       </div>
                     </div>
 
-                    <div className="mb-3">
-                      <label htmlFor="billingAddress1" className="form-label fw-medium">
+                    <div>
+                      <label htmlFor="billingAddress1" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Address Line 1
                       </label>
                       <input
                         type="text"
-                        className={`form-control ${validation.billingAddress1 ? 'is-invalid' : ''}`}
+                        className={validation.billingAddress1 ? inputError : inputNormal}
                         id="billingAddress1"
                         name="billingAddress1"
                         placeholder="123 Main Street"
@@ -377,17 +392,17 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                         required
                       />
                       {validation.billingAddress1 && (
-                        <div className="invalid-feedback">{validation.billingAddress1}</div>
+                        <div className="mt-1 text-xs text-red-600">{validation.billingAddress1}</div>
                       )}
                     </div>
 
-                    <div className="mb-3">
-                      <label htmlFor="billingAddress2" className="form-label fw-medium">
+                    <div>
+                      <label htmlFor="billingAddress2" className="mb-1.5 block text-sm font-medium text-slate-700">
                         Address Line 2 (Optional)
                       </label>
                       <input
                         type="text"
-                        className="form-control"
+                        className={inputNormal}
                         id="billingAddress2"
                         name="billingAddress2"
                         placeholder="Apartment, suite, etc."
@@ -395,14 +410,14 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                       />
                     </div>
 
-                    <div className="row g-3">
-                      <div className="col-md-4">
-                        <label htmlFor="billingCity" className="form-label fw-medium">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                      <div>
+                        <label htmlFor="billingCity" className="mb-1.5 block text-sm font-medium text-slate-700">
                           City
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.billingCity ? 'is-invalid' : ''}`}
+                          className={validation.billingCity ? inputError : inputNormal}
                           id="billingCity"
                           name="billingCity"
                           placeholder="New York"
@@ -410,16 +425,16 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                           required
                         />
                         {validation.billingCity && (
-                          <div className="invalid-feedback">{validation.billingCity}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.billingCity}</div>
                         )}
                       </div>
-                      <div className="col-md-4">
-                        <label htmlFor="billingState" className="form-label fw-medium">
+                      <div>
+                        <label htmlFor="billingState" className="mb-1.5 block text-sm font-medium text-slate-700">
                           State
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.billingState ? 'is-invalid' : ''}`}
+                          className={validation.billingState ? inputError : inputNormal}
                           id="billingState"
                           name="billingState"
                           placeholder="NY"
@@ -427,16 +442,16 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                           required
                         />
                         {validation.billingState && (
-                          <div className="invalid-feedback">{validation.billingState}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.billingState}</div>
                         )}
                       </div>
-                      <div className="col-md-4">
-                        <label htmlFor="billingPostalCode" className="form-label fw-medium">
+                      <div>
+                        <label htmlFor="billingPostalCode" className="mb-1.5 block text-sm font-medium text-slate-700">
                           Postal Code
                         </label>
                         <input
                           type="text"
-                          className={`form-control ${validation.billingPostalCode ? 'is-invalid' : ''}`}
+                          className={validation.billingPostalCode ? inputError : inputNormal}
                           id="billingPostalCode"
                           name="billingPostalCode"
                           placeholder="10001"
@@ -444,7 +459,7 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                           required
                         />
                         {validation.billingPostalCode && (
-                          <div className="invalid-feedback">{validation.billingPostalCode}</div>
+                          <div className="mt-1 text-xs text-red-600">{validation.billingPostalCode}</div>
                         )}
                       </div>
                     </div>
@@ -452,23 +467,26 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
                     <input type="hidden" name="billingCountry" value="US" />
                   </div>
 
-                  <div className="alert alert-success d-flex align-items-start mb-4" role="alert">
-                    <i className="bi bi-shield-lock-fill me-3 mt-1"></i>
+                  <div
+                    className="flex items-start rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+                    role="alert"
+                  >
+                    <i className="bi bi-shield-lock-fill mr-3 mt-0.5 shrink-0"></i>
                     <div>
-                      <h6 className="alert-heading mb-1">Your payment is secured</h6>
-                      <p className="mb-0">All transactions are encrypted and processed securely through our payment partners.</p>
+                      <h6 className="mb-0.5 font-semibold">Your payment is secured</h6>
+                      <p className="mb-0 text-xs">All transactions are encrypted and processed securely through our payment partners.</p>
                     </div>
                   </div>
 
-                  <div className="d-grid">
+                  <div>
                     <button
                       type="submit"
-                      className="btn btn-primary btn-lg d-flex align-items-center justify-content-center"
+                      className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg px-5 py-3 text-base font-medium text-white transition"
                     >
-                      <i className="bi bi-lock-fill me-2"></i>
+                      <i className="bi bi-lock-fill mr-2"></i>
                       Complete Payment - ${total.toFixed(2)}
                     </button>
-                    <p className="text-muted text-center mt-2 small">
+                    <p className="mt-2.5 text-center text-xs text-slate-500">
                       By completing your purchase you agree to our Terms of Service
                     </p>
                   </div>
@@ -477,79 +495,81 @@ export default async function PaymentPage({ searchParams }: PaymentPageProps) {
             </div>
           </div>
 
-          <div className="col-lg-5">
-            <div className="card shadow-sm sticky-top" style={{top: '2rem'}}>
-              <div className="card-header bg-white border-bottom">
-                <h5 className="card-title mb-0">Payment Summary</h5>
+          <div className="lg:col-span-5">
+            <div className="sticky top-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 bg-white px-6 py-4">
+                <h5 className="mb-0 text-base font-semibold text-slate-900">Payment Summary</h5>
               </div>
 
-              <div className="card-body">
-                <div className="border-top pt-3">
+              <div className="p-6">
+                <div className="space-y-2 text-sm">
                   {order ? (
                     <>
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Subtotal</span>
-                        <span className="fw-medium">${order.subTotal.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Subtotal</span>
+                        <span className="font-medium text-slate-900">${order.subTotal.toFixed(2)}</span>
                       </div>
                       {order.discountTotal > 0 && (
-                        <div className="d-flex justify-content-between mb-2 text-success">
-                          <span className="fw-medium">Discount</span>
-                          <span className="fw-medium">-${order.discountTotal.toFixed(2)}</span>
+                        <div className="flex justify-between text-emerald-600">
+                          <span className="font-medium">Discount</span>
+                          <span className="font-medium">-${order.discountTotal.toFixed(2)}</span>
                         </div>
                       )}
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Shipping</span>
-                        <span className="fw-medium">${order.shippingAmount.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Shipping</span>
+                        <span className="font-medium text-slate-900">${order.shippingAmount.toFixed(2)}</span>
                       </div>
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Tax</span>
-                        <span className="fw-medium">${order.taxAmount.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Tax</span>
+                        <span className="font-medium text-slate-900">${order.taxAmount.toFixed(2)}</span>
                       </div>
-                      <div className="border-top pt-3 d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Order Total</span>
-                        <span className="fw-medium">${order.total.toFixed(2)}</span>
+                      <div className="flex justify-between border-t border-slate-200 pt-3 text-slate-600">
+                        <span className="font-medium">Order Total</span>
+                        <span className="font-medium text-slate-900">${order.total.toFixed(2)}</span>
                       </div>
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Processing Fee</span>
-                        <span className="fw-medium">${processingFee.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Processing Fee</span>
+                        <span className="font-medium text-slate-900">${processingFee.toFixed(2)}</span>
                       </div>
-                      <div className="border-top pt-3 d-flex justify-content-between">
-                        <span className="fs-5 fw-bold">Total</span>
-                        <span className="fs-5 fw-bold">${total.toFixed(2)}</span>
+                      <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold text-slate-900">
+                        <span>Total</span>
+                        <span className="text-berryfy-primary">${total.toFixed(2)}</span>
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Order Total</span>
-                        <span className="fw-medium">${amount}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Order Total</span>
+                        <span className="font-medium text-slate-900">${amount}</span>
                       </div>
-                      <div className="d-flex justify-content-between mb-2">
-                        <span className="fw-medium">Processing Fee</span>
-                        <span className="fw-medium">${processingFee.toFixed(2)}</span>
+                      <div className="flex justify-between text-slate-600">
+                        <span className="font-medium">Processing Fee</span>
+                        <span className="font-medium text-slate-900">${processingFee.toFixed(2)}</span>
                       </div>
-                      <div className="border-top pt-3 d-flex justify-content-between">
-                        <span className="fs-5 fw-bold">Total</span>
-                        <span className="fs-5 fw-bold">${total.toFixed(2)}</span>
+                      <div className="flex justify-between border-t border-slate-200 pt-3 text-lg font-bold text-slate-900">
+                        <span>Total</span>
+                        <span className="text-berryfy-primary">${total.toFixed(2)}</span>
                       </div>
                     </>
                   )}
                 </div>
 
                 {orderId && (
-                  <div className="mt-4 pt-4 border-top">
-                    <h6 className="fw-medium mb-2">Order Details</h6>
-                    <p className="text-muted mb-1">Order ID: <span className="fw-medium">{orderId}</span></p>
+                  <div className="mt-5 border-t border-slate-200 pt-5">
+                    <h6 className="mb-1.5 text-sm font-semibold text-slate-900">Order Details</h6>
+                    <p className="mb-0 text-sm text-slate-500">
+                      Order ID: <span className="font-medium text-slate-800">{orderId}</span>
+                    </p>
                   </div>
                 )}
 
-                <div className="mt-4 pt-4 border-top">
-                  <div className="d-flex align-items-center text-muted small">
-                    <i className="bi bi-shield-check me-2"></i>
+                <div className="mt-5 space-y-1.5 border-t border-slate-200 pt-5 text-xs text-slate-500">
+                  <div className="flex items-center">
+                    <i className="bi bi-shield-check mr-2 text-emerald-600"></i>
                     <span>256-bit SSL encryption</span>
                   </div>
-                  <div className="d-flex align-items-center text-muted small mt-1">
-                    <i className="bi bi-lock me-2"></i>
+                  <div className="flex items-center">
+                    <i className="bi bi-lock mr-2 text-emerald-600"></i>
                     <span>PCI DSS compliant</span>
                   </div>
                 </div>
