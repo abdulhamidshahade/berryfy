@@ -28,328 +28,340 @@ async function loadOrderDetailPage({ params }: OrderDetailPageProps) {
     notFound();
   }
 
-  
-    const orderService = new OrderService();
-    const order = await orderService.getById(orderId);
-    if (!order) {
-      notFound();
+  const orderService = new OrderService();
+  const order = await orderService.getById(orderId);
+  if (!order) {
+    notFound();
+  }
+
+  const getStatusBadgeClass = (status: OrderStatus) => {
+    switch (status) {
+      case OrderStatus.Completed:
+        return 'bg-emerald-100 text-emerald-800';
+      case OrderStatus.Processing:
+        return 'bg-amber-100 text-amber-800';
+      case OrderStatus.Shipped:
+        return 'bg-sky-100 text-sky-800';
+      case OrderStatus.Delivered:
+        return 'bg-indigo-100 text-indigo-800';
+      case OrderStatus.Cancelled:
+        return 'bg-red-100 text-red-800';
+      case OrderStatus.Refunded:
+        return 'bg-slate-200 text-slate-700';
+      default:
+        return 'bg-slate-100 text-slate-700';
     }
+  };
 
-    const getStatusBadgeClass = (status: OrderStatus) => {
-      switch (status) {
-        case OrderStatus.Completed:
-          return 'bg-success';
-        case OrderStatus.Processing:
-          return 'bg-warning text-dark';
-        case OrderStatus.Shipped:
-          return 'bg-info';
-        case OrderStatus.Delivered:
-          return 'bg-primary';
-        case OrderStatus.Cancelled:
-          return 'bg-danger';
-        case OrderStatus.Refunded:
-          return 'bg-secondary';
-        default:
-          return 'bg-light text-dark';
-      }
-    };
+  const getStatusText = (status: OrderStatus) => {
+    switch (status) {
+      case OrderStatus.Pending:
+        return 'Pending';
+      case OrderStatus.Processing:
+        return 'Processing';
+      case OrderStatus.Shipped:
+        return 'Shipped';
+      case OrderStatus.Delivered:
+        return 'Delivered';
+      case OrderStatus.Completed:
+        return 'Completed';
+      case OrderStatus.Cancelled:
+        return 'Cancelled';
+      case OrderStatus.Refunded:
+        return 'Refunded';
+      default:
+        return 'Unknown';
+    }
+  };
 
-    const getStatusText = (status: OrderStatus) => {
-      switch (status) {
-        case OrderStatus.Pending:
-          return 'Pending';
-        case OrderStatus.Processing:
-          return 'Processing';
-        case OrderStatus.Shipped:
-          return 'Shipped';
-        case OrderStatus.Delivered:
-          return 'Delivered';
-        case OrderStatus.Completed:
-          return 'Completed';
-        case OrderStatus.Cancelled:
-          return 'Cancelled';
-        case OrderStatus.Refunded:
-          return 'Refunded';
-        default:
-          return 'Unknown';
-      }
-    };
-
-    return (
-      <div className="container py-4">
-        <nav aria-label="breadcrumb" className="mb-4">
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <Link href="/" className="text-decoration-none">
-                <i className="bi bi-house-fill me-2"></i>
-                Home
-              </Link>
-            </li>
-            <li className="breadcrumb-item">
-              <Link href="/profile" className="text-decoration-none">Profile</Link>
-            </li>
-            <li className="breadcrumb-item">
-              <Link href="/orders" className="text-decoration-none">My Orders</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">Order Details</li>
-          </ol>
-        </nav>
-
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h1 className="h3 fw-bold mb-2">Order Details</h1>
-            <p className="text-muted mb-0">
-              Order #{order.referenceNumber || order.id} • Placed on {new Date(order.createdAt).toLocaleDateString()}
-            </p>
-          </div>
-          <div className="d-flex gap-2">
-            <Link href="/orders" className="btn btn-outline-secondary">
-              <i className="bi bi-arrow-left me-2"></i>
-              Back to Orders
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <nav aria-label="breadcrumb" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <li>
+            <Link href="/" className="text-berryfy-primary no-underline hover:underline">
+              <i className="bi bi-house-fill mr-1.5"></i>
+              Home
             </Link>
-            {order.isPaid && (
-              <Link
-                href={`/profile/payments?orderId=${order.id}`}
-                className="btn btn-outline-primary"
-              >
-                <i className="bi bi-receipt me-2"></i>
-                View Receipt
-              </Link>
-            )}
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/profile" className="text-berryfy-primary no-underline hover:underline">Profile</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/orders" className="text-berryfy-primary no-underline hover:underline">My Orders</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-medium text-slate-700" aria-current="page">Order Details</li>
+        </ol>
+      </nav>
+
+      <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="mb-1 text-2xl font-bold text-slate-900">Order Details</h1>
+          <p className="mb-0 text-sm text-slate-500">
+            Order #{order.referenceNumber || order.id} • Placed on {new Date(order.createdAt).toLocaleDateString()}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/orders"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+          >
+            <i className="bi bi-arrow-left mr-2"></i>
+            Back to Orders
+          </Link>
+          {order.isPaid && (
+            <Link
+              href={`/profile/payments?orderId=${order.id}`}
+              className="inline-flex items-center justify-center rounded-lg border border-berryfy-primary bg-white px-4 py-2 text-sm font-medium text-berryfy-primary no-underline transition hover:bg-berryfy-primary hover:text-white"
+            >
+              <i className="bi bi-receipt mr-2"></i>
+              View Receipt
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
+          <div>
+            <h5 className="mb-2 text-sm font-medium text-slate-500">Order Status</h5>
+            <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${getStatusBadgeClass(order.status)}`}>
+              {getStatusText(order.status)}
+            </span>
+          </div>
+          <div className="md:text-right">
+            <h5 className="mb-1 text-sm font-medium text-slate-500">Total Amount</h5>
+            <h4 className="mb-0 text-2xl font-bold text-berryfy-primary">${order.total.toFixed(2)}</h4>
           </div>
         </div>
+      </div>
 
-        <div className="row mb-4">
-          <div className="col-12">
-            <div className="card">
-              <div className="card-body">
-                <div className="row align-items-center">
-                  <div className="col-md-6">
-                    <h5 className="mb-0">Order Status</h5>
-                    <span className={`badge ${getStatusBadgeClass(order.status)} fs-6 mt-2`}>
-                      {getStatusText(order.status)}
-                    </span>
-                  </div>
-                  <div className="col-md-6 text-md-end">
-                    <h5 className="mb-0">Total Amount</h5>
-                    <h4 className="text-primary mb-0 mt-2">${order.total.toFixed(2)}</h4>
-                  </div>
-                </div>
-              </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-8">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-6 py-4">
+              <h5 className="mb-0 text-base font-semibold text-slate-900">
+                <i className="bi bi-box-seam mr-2 text-berryfy-primary"></i>
+                Order Items ({order.orderItems?.length || 0})
+              </h5>
             </div>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-8">
-            <div className="card mb-4">
-              <div className="card-header">
-                <h5 className="mb-0">
-                  <i className="bi bi-box-seam me-2"></i>
-                  Order Items ({order.orderItems?.length || 0})
-                </h5>
-              </div>
-              <div className="card-body">
-                {order.orderItems && order.orderItems.length > 0 ? (
-                  <div className="table-responsive">
-                    <table className="table">
-                      <thead>
-                        <tr>
-                          <th>Product</th>
-                          <th>Quantity</th>
-                          <th>Unit Price</th>
-                          <th>Discount</th>
-                          <th>Total</th>
+            <div className="p-6">
+              {order.orderItems && order.orderItems.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="pb-3 pr-4">Product</th>
+                        <th className="pb-3 px-4">Quantity</th>
+                        <th className="pb-3 px-4">Unit Price</th>
+                        <th className="pb-3 px-4">Discount</th>
+                        <th className="pb-3 pl-4 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {order.orderItems.map(item => (
+                        <tr key={item.id}>
+                          <td className="py-3.5 pr-4">
+                            <h6 className="mb-0 font-semibold text-slate-900">{item.productName}</h6>
+                            <small className="text-xs text-slate-500">Product ID: {item.productId}</small>
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-700">{item.quantity}</td>
+                          <td className="py-3.5 px-4 text-slate-700">${item.unitPrice.toFixed(2)}</td>
+                          <td className="py-3.5 px-4">
+                            {item.discountAmount > 0 ? (
+                              <span className="text-emerald-600">-${item.discountAmount.toFixed(2)}</span>
+                            ) : (
+                              <span className="text-slate-400">$0.00</span>
+                            )}
+                          </td>
+                          <td className="py-3.5 pl-4 text-right font-semibold text-slate-900">
+                            ${item.totalPrice.toFixed(2)}
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {order.orderItems.map(item => (
-                          <tr key={item.id}>
-                            <td>
-                              <div>
-                                <h6 className="mb-0">{item.productName}</h6>
-                                <small className="text-muted">Product ID: {item.productId}</small>
-                              </div>
-                            </td>
-                            <td>{item.quantity}</td>
-                            <td>${item.unitPrice.toFixed(2)}</td>
-                            <td>
-                              {item.discountAmount > 0 ? (
-                                <span className="text-success">-${item.discountAmount.toFixed(2)}</span>
-                              ) : (
-                                <span className="text-muted">$0.00</span>
-                              )}
-                            </td>
-                            <td><strong>${item.totalPrice.toFixed(2)}</strong></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="text-center py-4">
-                    <i className="bi bi-box display-4 text-muted"></i>
-                    <p className="text-muted mt-2">No items found in this order</p>
-                  </div>
-                )}
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-8 text-center">
+                  <i className="bi bi-box text-5xl text-slate-300"></i>
+                  <p className="mt-2 text-sm text-slate-500">No items found in this order</p>
+                </div>
+              )}
             </div>
+          </div>
 
-            
-            <div className="card">
-              <div className="card-header">
-                <h5 className="mb-0">Order Summary</h5>
-              </div>
-              <div className="card-body">
-                <div className="row">
-                  <div className="col-md-6">
-                    <div className="d-flex justify-content-between mb-2">
-                      <span>Subtotal:</span>
-                      <span>${order.subTotal.toFixed(2)}</span>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-6 py-4">
+              <h5 className="mb-0 text-base font-semibold text-slate-900">Order Summary</h5>
+            </div>
+            <div className="p-6">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Subtotal:</span>
+                    <span className="font-medium text-slate-900">${order.subTotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Tax:</span>
+                    <span className="font-medium text-slate-900">${order.taxAmount.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-600">
+                    <span>Shipping:</span>
+                    <span className="font-medium text-slate-900">${order.shippingAmount.toFixed(2)}</span>
+                  </div>
+                  {order.discountTotal > 0 && (
+                    <div className="flex justify-between text-emerald-600">
+                      <span>Discount:</span>
+                      <span className="font-medium">-${order.discountTotal.toFixed(2)}</span>
                     </div>
-                    <div className="d-flex justify-content-between mb-2">
-                      <span>Tax:</span>
-                      <span>${order.taxAmount.toFixed(2)}</span>
-                    </div>
-                    <div className="d-flex justify-content-between mb-2">
-                      <span>Shipping:</span>
-                      <span>${order.shippingAmount.toFixed(2)}</span>
-                    </div>
-                    {order.discountTotal > 0 && (
-                      <div className="d-flex justify-content-between mb-2 text-success">
-                        <span>Discount:</span>
-                        <span>-${order.discountTotal.toFixed(2)}</span>
+                  )}
+                  <hr className="my-3 border-slate-200" />
+                  <div className="flex justify-between text-base font-bold text-slate-900">
+                    <span>Total:</span>
+                    <span className="text-berryfy-primary">${order.total.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <h6 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Payment Status
+                  </h6>
+                  <div className="mb-4">
+                    {order.isPaid ? (
+                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                        Paid
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                        Unpaid
+                      </span>
+                    )}
+                    {order.paidAt && (
+                      <div className="mt-1">
+                        <small className="text-xs text-slate-500">
+                          Paid on {new Date(order.paidAt).toLocaleDateString()}
+                        </small>
                       </div>
                     )}
-                    <hr />
-                    <div className="d-flex justify-content-between">
-                      <strong>Total:</strong>
-                      <strong>${order.total.toFixed(2)}</strong>
-                    </div>
                   </div>
-                  <div className="col-md-6">
-                    <h6 className="text-muted mb-2">Payment Status</h6>
-                    <div className="mb-3">
-                      {order.isPaid ? (
-                        <span className="badge bg-success">Paid</span>
-                      ) : (
-                        <span className="badge bg-warning text-dark">Unpaid</span>
-                      )}
-                      {order.paidAt && (
-                        <div className="mt-1">
-                          <small className="text-muted">
-                            Paid on {new Date(order.paidAt).toLocaleDateString()}
-                          </small>
-                        </div>
-                      )}
+                  {order.paymentProvider && (
+                    <div>
+                      <h6 className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Payment Method
+                      </h6>
+                      <p className="mb-0 text-sm font-medium text-slate-800">{order.paymentProvider}</p>
                     </div>
-                    {order.paymentProvider && (
-                      <div>
-                        <h6 className="text-muted mb-2">Payment Method</h6>
-                        <p className="mb-0">{order.paymentProvider}</p>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="col-lg-4">
-            <div className="card mb-4">
-              <div className="card-header">
-                <h5 className="mb-0">Customer Information</h5>
+        <div className="space-y-6 lg:col-span-4">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-5 py-3.5">
+              <h5 className="mb-0 text-base font-semibold text-slate-900">Customer Information</h5>
+            </div>
+            <div className="space-y-1.5 p-5 text-sm text-slate-600">
+              <p className="mb-0"><strong className="text-slate-900">Email:</strong> {order.customerEmail}</p>
+              {order.customerPhone && (
+                <p className="mb-0"><strong className="text-slate-900">Phone:</strong> {order.customerPhone}</p>
+              )}
+              <p className="mb-0"><strong className="text-slate-900">Order Date:</strong> {new Date(order.createdAt).toLocaleDateString()}</p>
+            </div>
+          </div>
+
+          {order.shippingName && (
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-200 px-5 py-3.5">
+                <h5 className="mb-0 text-base font-semibold text-slate-900">Shipping Address</h5>
               </div>
-              <div className="card-body">
-                <p className="mb-1"><strong>Email:</strong> {order.customerEmail}</p>
-                {order.customerPhone && (
-                  <p className="mb-1"><strong>Phone:</strong> {order.customerPhone}</p>
+              <div className="space-y-1 p-5 text-sm text-slate-600">
+                <p className="mb-1"><strong className="text-slate-900">Name:</strong> {order.shippingName}</p>
+                {order.shippingAddress1 && (
+                  <div className="space-y-0.5">
+                    <p className="mb-0">{order.shippingAddress1}</p>
+                    {order.shippingAddress2 && <p className="mb-0">{order.shippingAddress2}</p>}
+                    <p className="mb-0">
+                      {order.shippingCity}, {order.shippingState} {order.shippingPostalCode}
+                    </p>
+                    <p className="mb-0">{order.shippingCountry}</p>
+                  </div>
                 )}
-                <p className="mb-0"><strong>Order Date:</strong> {new Date(order.createdAt).toLocaleDateString()}</p>
               </div>
             </div>
+          )}
 
-            {order.shippingName && (
-              <div className="card mb-4">
-                <div className="card-header">
-                  <h5 className="mb-0">Shipping Address</h5>
-                </div>
-                <div className="card-body">
-                  <p className="mb-1"><strong>Name:</strong> {order.shippingName}</p>
-                  {order.shippingAddress1 && (
-                    <div className="mb-2">
-                      <p className="mb-0">{order.shippingAddress1}</p>
-                      {order.shippingAddress2 && <p className="mb-0">{order.shippingAddress2}</p>}
-                      <p className="mb-0">
-                        {order.shippingCity}, {order.shippingState} {order.shippingPostalCode}
-                      </p>
-                      <p className="mb-0">{order.shippingCountry}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="card">
-              <div className="card-header">
-                <h5 className="mb-0">Actions</h5>
-              </div>
-              <div className="card-body">
-                <div className="d-grid gap-2">
-                  {order.isPaid && (
-                    <Link
-                      href={`/profile/payments?orderId=${order.id}`}
-                      className="btn btn-primary"
-                    >
-                      <i className="bi bi-receipt me-2"></i>
-                      View Receipt
-                    </Link>
-                  )}
-                  
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-5 py-3.5">
+              <h5 className="mb-0 text-base font-semibold text-slate-900">Actions</h5>
+            </div>
+            <div className="p-5">
+              <div className="grid gap-2.5">
+                {order.isPaid && (
                   <Link
-                    href="/orders"
-                    className="btn btn-outline-secondary"
+                    href={`/profile/payments?orderId=${order.id}`}
+                    className="btn-berryfy inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white no-underline transition"
                   >
-                    <i className="bi bi-arrow-left me-2"></i>
-                    Back to Orders
+                    <i className="bi bi-receipt mr-2"></i>
+                    View Receipt
                   </Link>
-                  
-                  {order.status === OrderStatus.Pending && (
-                    <Link
-                      href={`/orders/${order.id}/cancel`}
-                      className="btn btn-outline-danger"
-                    >
-                      <i className="bi bi-x-circle me-2"></i>
-                      Cancel Order
-                    </Link>
-                  )}
-                </div>
+                )}
+                
+                <Link
+                  href="/orders"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+                >
+                  <i className="bi bi-arrow-left mr-2"></i>
+                  Back to Orders
+                </Link>
+                
+                {order.status === OrderStatus.Pending && (
+                  <Link
+                    href={`/orders/${order.id}/cancel`}
+                    className="inline-flex items-center justify-center rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 no-underline transition hover:bg-red-50"
+                  >
+                    <i className="bi bi-x-circle mr-2"></i>
+                    Cancel Order
+                  </Link>
+                )}
               </div>
             </div>
+          </div>
 
-            <div className="card mt-4">
-              <div className="card-header">
-                <h5 className="mb-0">Need Help?</h5>
-              </div>
-              <div className="card-body">
-                <p className="card-text mb-3">
-                  Have questions about this order? We&apos;re here to help.
-                </p>
-                <div className="d-grid gap-2">
-                    <a href="mailto:support@berryfy.org" className="btn btn-outline-primary btn-sm">
-                    <i className="bi bi-envelope me-2"></i>
-                    Contact Support
-                  </a>
-                  <Link href="/help" className="btn btn-outline-secondary btn-sm">
-                    <i className="bi bi-question-circle me-2"></i>
-                    Help Center
-                  </Link>
-                </div>
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-200 px-5 py-3.5">
+              <h5 className="mb-0 text-base font-semibold text-slate-900">Need Help?</h5>
+            </div>
+            <div className="p-5">
+              <p className="mb-4 text-sm text-slate-600">
+                Have questions about this order? We&apos;re here to help.
+              </p>
+              <div className="grid gap-2">
+                <a
+                  href="mailto:support@berryfy.org"
+                  className="inline-flex items-center justify-center rounded-lg border border-berryfy-primary bg-white px-3 py-1.5 text-xs font-medium text-berryfy-primary no-underline transition hover:bg-berryfy-primary hover:text-white"
+                >
+                  <i className="bi bi-envelope mr-2"></i>
+                  Contact Support
+                </a>
+                <Link
+                  href="/help"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 no-underline transition hover:bg-slate-50"
+                >
+                  <i className="bi bi-question-circle mr-2"></i>
+                  Help Center
+                </Link>
               </div>
             </div>
           </div>
         </div>
       </div>
-    );
-  
-} 
+    </div>
+  );
+}
