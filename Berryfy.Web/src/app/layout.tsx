@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import "./globals.css";
 import Navigation from "../components/layout/Navigation";
 import { CartProvider } from "../components/cart/CartProvider";
 import { getCart } from "../lib/actions/cart-actions";
-
-//important
-import Script from 'next/script';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,27 +35,23 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col bg-white text-slate-800 antialiased`}>
         <CartProvider initialItemCount={initialItemCount} initialTotal={initialTotal}>
           <Navigation />
-          <main className="min-vh-100">
+          <main className="min-h-screen flex-1">
             {children}
-            <Script
-            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO"
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
           </main>
-          <footer className="berryfy-footer text-light py-4 mt-5">
-            <div className="container">
-              <div className="row">
-                <div className="col-md-6">
-                  <h5>Berryfy</h5>
-                  <p className="text-white-50">Dedicated, single-tenant online stores anyone in the world can launch in one click.</p>
+          <footer className="berryfy-footer mt-12 py-8 text-slate-100">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
+                <div>
+                  <h5 className="text-lg font-semibold text-white">Berryfy</h5>
+                  <p className="mt-1 text-sm text-white/60">
+                    Dedicated, single-tenant online stores anyone in the world can launch in one click.
+                  </p>
                 </div>
-                <div className="col-md-6 text-md-end">
-                  <p className="text-white-50 mb-0">
+                <div className="md:text-right">
+                  <p className="mb-0 text-sm text-white/60">
                     &copy; 2026 Berryfy. All rights reserved.
                   </p>
                 </div>

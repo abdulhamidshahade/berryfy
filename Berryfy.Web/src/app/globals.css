@@ -1,5 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  /* Berryfy Brand Palette */
+  --color-berryfy-primary: #667eea;
+  --color-berryfy-primary-dark: #5a67d8;
+  --color-berryfy-primary-end: #764ba2;
+  --color-berryfy-accent-light: #c7d2fe;
+
+  --color-berryfy-text: #1e293b;
+  --color-berryfy-text-secondary: #475569;
+  --color-berryfy-text-muted: #64748b;
+  --color-berryfy-bg-light: #f8fafc;
+  --color-berryfy-bg-subtle: #f1f5f9;
+
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --shadow-berryfy-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-berryfy-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
 :root {
-  /* Berryfy.org Brand Palette */
   --berryfy-primary: #667eea;
   --berryfy-primary-dark: #5a67d8;
   --berryfy-primary-end: #764ba2;
@@ -7,213 +28,51 @@
   --berryfy-gradient-hover: linear-gradient(135deg, #5a67d8 0%, #6b4196 100%);
   --berryfy-gradient-soft: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
   --berryfy-footer-gradient: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e293b 100%);
-
-  --berryfy-text: #1e293b;
-  --berryfy-text-secondary: #475569;
-  --berryfy-text-muted: #64748b;
-  --berryfy-bg-light: #f8fafc;
-  --berryfy-bg-subtle: #f1f5f9;
-  --berryfy-border: rgba(0, 0, 0, 0.07);
-
   --berryfy-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
   --berryfy-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
-
-  --background: #ffffff;
-  --foreground: #1e293b;
-
-  /* Bootstrap 5 Theme Variable Overrides */
-  --bs-primary: #667eea;
-  --bs-primary-rgb: 102, 126, 234;
-  --bs-primary-text-emphasis: #434190;
-  --bs-primary-bg-subtle: #e0e7ff;
-  --bs-primary-border-subtle: #c7d2fe;
-  --bs-link-color: #667eea;
-  --bs-link-color-rgb: 102, 126, 234;
-  --bs-link-hover-color: #5a67d8;
-  --bs-link-hover-color-rgb: 90, 103, 216;
-  --bs-focus-ring-color: rgba(102, 126, 234, 0.25);
-  --bs-body-color: #1e293b;
-  --bs-body-color-rgb: 30, 41, 59;
-  --bs-secondary-color: #64748b;
-  --bs-light: #f8fafc;
-  --bs-light-rgb: 248, 250, 252;
 }
 
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  scroll-behavior: smooth;
+@layer base {
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: var(--color-berryfy-text);
+    background-color: #ffffff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.6;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--berryfy-primary);
+    outline-offset: 2px;
+  }
 }
 
-body {
-  color: var(--berryfy-text);
-  background: var(--background);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-/* Focus styles for accessibility - only show for keyboard navigation */
-*:focus {
-  outline: 2px solid var(--berryfy-primary);
-  outline-offset: 2px;
-}
-
-*:focus:not(:focus-visible) {
-  outline: none;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* ===== Berryfy.org Theme Overrides for Bootstrap ===== */
-
-/* Navbar */
-.navbar.bg-primary {
-  background: var(--berryfy-gradient) !important;
-  box-shadow: var(--berryfy-shadow-md);
-}
-
-.navbar.bg-primary .nav-link {
-  color: rgba(255, 255, 255, 0.88) !important;
-  border-radius: 0.625rem;
-  transition: all 0.25s ease;
-}
-
-.navbar.bg-primary .nav-link:hover,
-.navbar.bg-primary .nav-link.active {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.15);
-}
-
-/* Primary Banners, Hero Sections & Card Headers */
-section.bg-primary,
-div.bg-primary.text-white,
-.card.bg-primary,
-.card-header.bg-primary:not([class*="bg-opacity-"]),
-.berryfy-gradient-bg {
-  background: var(--berryfy-gradient) !important;
-}
-
-/* Solid Primary Utilities (respecting bg-opacity-*) */
-.bg-primary {
-  background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity, 1)) !important;
-}
-
-.text-primary {
-  color: var(--berryfy-primary) !important;
-}
-
-.border-primary {
-  border-color: var(--berryfy-primary) !important;
-}
-
-.badge.bg-primary,
-.progress-bar.bg-primary {
-  background: var(--berryfy-gradient) !important;
-}
-
-/* Buttons */
-.btn-primary {
-  --bs-btn-color: #ffffff;
-  --bs-btn-bg: var(--berryfy-primary);
-  --bs-btn-border-color: var(--berryfy-primary);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: var(--berryfy-primary-dark);
-  --bs-btn-hover-border-color: var(--berryfy-primary-dark);
-  --bs-btn-focus-shadow-rgb: 102, 126, 234;
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: var(--berryfy-primary-dark);
-  --bs-btn-active-border-color: var(--berryfy-primary-dark);
-  --bs-btn-disabled-color: #ffffff;
-  --bs-btn-disabled-bg: var(--berryfy-primary);
-  --bs-btn-disabled-border-color: var(--berryfy-primary);
+/* Berryfy Brand Gradients & Accents */
+.berryfy-gradient {
   background: var(--berryfy-gradient);
-  border-color: transparent;
-  box-shadow: var(--berryfy-shadow-sm);
-  transition: all 0.25s ease;
 }
 
-.btn-primary:hover,
-.btn-primary:focus-visible {
+.berryfy-gradient-hover:hover {
   background: var(--berryfy-gradient-hover);
-  border-color: transparent;
-  box-shadow: var(--berryfy-shadow-md);
 }
 
-.btn-primary:active,
-.btn-primary.active {
-  background: var(--berryfy-gradient-hover) !important;
-  border-color: transparent !important;
+.berryfy-gradient-soft {
+  background: var(--berryfy-gradient-soft);
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--berryfy-primary);
-  --bs-btn-border-color: var(--berryfy-primary);
-  --bs-btn-hover-color: #ffffff;
-  --bs-btn-hover-bg: var(--berryfy-primary);
-  --bs-btn-hover-border-color: var(--berryfy-primary);
-  --bs-btn-focus-shadow-rgb: 102, 126, 234;
-  --bs-btn-active-color: #ffffff;
-  --bs-btn-active-bg: var(--berryfy-primary-dark);
-  --bs-btn-active-border-color: var(--berryfy-primary-dark);
-  --bs-btn-disabled-color: var(--berryfy-primary);
-  --bs-btn-disabled-border-color: var(--berryfy-primary);
+.berryfy-footer,
+.berryfy-dark-section {
+  background: var(--berryfy-footer-gradient);
 }
 
-/* Form controls, checks, pills, pagination, dropdown active */
-.form-control:focus,
-.form-select:focus {
-  border-color: #a5b4fc;
-  box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
-}
-
-.form-check-input:checked {
-  background-color: var(--berryfy-primary);
-  border-color: var(--berryfy-primary);
-}
-
-.form-check-input:focus {
-  border-color: #a5b4fc;
-  box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
-}
-
-.nav-pills .nav-link.active,
-.nav-pills .show > .nav-link,
-.list-group-item.active,
-.dropdown-item.active,
-.dropdown-item:active {
-  background: var(--berryfy-gradient);
-  border-color: var(--berryfy-primary);
-  color: #ffffff;
-}
-
-.page-link {
-  color: var(--berryfy-primary);
-}
-
-.page-link:hover {
-  color: var(--berryfy-primary-dark);
-  background-color: #eef2ff;
-}
-
-.page-item.active .page-link {
-  background: var(--berryfy-gradient);
-  border-color: var(--berryfy-primary);
-  color: #ffffff;
-}
-
-/* Berryfy Hero & Footer Accents */
 .berryfy-text-gradient {
   background: linear-gradient(135deg, #ffffff 0%, #c7d2fe 60%, #e9d5ff 100%);
   -webkit-background-clip: text;
@@ -229,32 +88,75 @@ div.bg-primary.text-white,
   border-radius: 9999px;
 }
 
-.berryfy-hero-cta {
-  color: var(--berryfy-primary-dark) !important;
-  font-weight: 600;
+/* Reusable Berryfy Button Helpers */
+.btn-berryfy {
+  background: var(--berryfy-gradient);
+  color: #ffffff;
   box-shadow: var(--berryfy-shadow-sm);
+  transition: all 0.2s ease;
 }
 
-.berryfy-hero-cta:hover {
-  background-color: #f8fafc !important;
-  color: var(--berryfy-primary-end) !important;
+.btn-berryfy:hover {
+  background: var(--berryfy-gradient-hover);
   box-shadow: var(--berryfy-shadow-md);
 }
 
-.berryfy-footer,
-.berryfy-dark-section {
-  background: var(--berryfy-footer-gradient) !important;
+/* Hover & Entrance Animations (ported from home.css) */
+.hover-lift {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.berryfy-accent-light {
-  color: #c7d2fe !important;
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
-.text-white-75 {
-  color: rgba(255, 255, 255, 0.82) !important;
+.fade-in {
+  animation: fadeIn 0.6s ease-in;
 }
 
-/* Custom scrollbar */
+.hero-content {
+  animation: slideInLeft 0.8s ease-out;
+}
+
+.hero-image {
+  animation: slideInRight 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -270,48 +172,4 @@ div.bg-primary.text-white,
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--berryfy-primary);
-}
-
-/* Utility classes */
-.text-truncate-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.text-truncate-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* User menu dropdown - show all items without truncation */
-.dropdown-menu-user {
-  max-height: none !important;
-}
-
-/* Ensure user dropdown appears above sticky cart summary or other positioned elements */
-.dropdown-menu-user,
-.dropdown-menu {
-  z-index: 3000 !important;
-}
-
-/* Ensure dropdowns inside cards/containers are not clipped by ancestor overflow */
-.card .dropdown,
-.container .dropdown,
-.dropdown {
-  overflow: visible !important;
-}
-
-/* Filter card - ensure dropdowns can extend beyond card bounds */
-.card.overflow-visible,
-.card.overflow-visible .card-body {
-  overflow: visible !important;
-}
-
-.dropdown-menu {
-  max-height: none !important;
-  overflow: visible !important;
 }

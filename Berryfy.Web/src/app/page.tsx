@@ -5,53 +5,56 @@ import { getCurrentUser } from '../lib/actions/auth-actions';
 import { formatCurrency } from '../lib/utils/formatCurrency';
 import { ProductDto } from '../types/product';
 import { CategoryDto } from '../types/category';
-import './home.css';
+import { DismissibleAlert } from '../components/ui/DismissibleAlert';
 
 function HeroSection() {
   return (
-    <section className="bg-primary text-white py-5">
-      <div className="container">
-        <div className="row align-items-center min-vh-50">
-          <div className="col-lg-6">
-            <div className="hero-content">
-              <h1 className="display-4 fw-bold mb-4">
-                Welcome to <span className="berryfy-text-gradient">Berryfy</span>
-              </h1>
-              <p className="lead mb-4 text-white-75">
-                Explore a live Berryfy storefront — your own private, single-tenant online store
-                that anyone in the world can launch in one click with complete brand and data ownership.
-              </p>
-              <div className="d-flex gap-3 flex-wrap">
-                <Link href="/products" className="btn btn-light berryfy-hero-cta btn-lg px-4">
-                  <i className="bi bi-shop me-2"></i>
-                  Explore Products
-                </Link>
-                <Link href="/categories" className="btn btn-outline-light btn-lg px-4">
-                  <i className="bi bi-grid me-2"></i>
-                  Browse Categories
-                </Link>
-              </div>
+    <section className="berryfy-gradient py-16 text-white lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+          <div className="hero-content">
+            <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Welcome to <span className="berryfy-text-gradient">Berryfy</span>
+            </h1>
+            <p className="mb-8 text-lg leading-relaxed text-white/85 sm:text-xl">
+              Explore a live Berryfy storefront — your own private, single-tenant online store
+              that anyone in the world can launch in one click with complete brand and data ownership.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-semibold text-berryfy-primary shadow-md transition hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-lg"
+              >
+                <i className="bi bi-shop mr-2"></i>
+                Explore Products
+              </Link>
+              <Link
+                href="/categories"
+                className="inline-flex items-center justify-center rounded-lg border border-white/75 px-6 py-3 text-base font-medium text-white transition hover:bg-white/15"
+              >
+                <i className="bi bi-grid mr-2"></i>
+                Browse Categories
+              </Link>
             </div>
           </div>
-          <div className="col-lg-6 text-center">
-            <div className="hero-image mt-4 mt-lg-0">
-              <i className="bi bi-bag-heart display-1 berryfy-accent-light opacity-75"></i>
-                <div className="mt-3">
-                  <div className="d-flex justify-content-center align-items-center gap-2 flex-wrap">
-                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-lightning-charge me-1"></i>
-                      One-Click Store
-                    </div>
-                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-house-lock me-1"></i>
-                      Single-Tenant
-                    </div>
-                    <div className="badge berryfy-hero-pill fs-6 px-3 py-2">
-                      <i className="bi bi-globe2 me-1"></i>
-                      For Anyone Worldwide
-                    </div>
-                  </div>
+
+          <div className="hero-image text-center">
+            <i className="bi bi-bag-heart text-8xl text-berryfy-accent-light opacity-80 sm:text-9xl"></i>
+            <div className="mt-6">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="berryfy-hero-pill inline-flex items-center px-4 py-2 text-sm font-medium">
+                  <i className="bi bi-lightning-charge mr-1.5"></i>
+                  One-Click Store
                 </div>
+                <div className="berryfy-hero-pill inline-flex items-center px-4 py-2 text-sm font-medium">
+                  <i className="bi bi-house-lock mr-1.5"></i>
+                  Single-Tenant
+                </div>
+                <div className="berryfy-hero-pill inline-flex items-center px-4 py-2 text-sm font-medium">
+                  <i className="bi bi-globe2 mr-1.5"></i>
+                  For Anyone Worldwide
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -66,49 +69,50 @@ function FeaturesSection() {
       icon: 'bi-lightning-charge',
       title: 'One-Click Launch',
       description: 'Start your own online store in one click — no setup hassle, built for any user anywhere in the world.',
-      color: 'text-primary'
+      color: 'text-berryfy-primary'
     },
     {
       icon: 'bi-house-lock',
       title: 'Dedicated Single-Tenant',
       description: 'Your store is 100% private and isolated to your business — your brand, your customers, and your data only.',
-      color: 'text-success'
+      color: 'text-emerald-600'
     },
     {
       icon: 'bi-shop-window',
       title: 'Complete Storefront',
       description: 'Product catalog, categories, search, wishlists, promo codes, and smooth checkout ready from day one.',
-      color: 'text-primary'
+      color: 'text-berryfy-primary'
     },
     {
       icon: 'bi-speedometer2',
       title: 'All-in-One Control',
       description: 'Manage products, inventory, orders, payments, customers, and staff roles from one clean owner dashboard.',
-      color: 'text-success'
+      color: 'text-emerald-600'
     }
   ];
 
   return (
-    <section className="py-5 bg-light">
-      <div className="container">
-        <div className="row">
-          <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">Your Own Dedicated Store in One Click</h2>
-            <p className="lead text-muted">Everything any seller in the world needs to launch and run an independent online store</p>
-          </div>
+    <section className="bg-berryfy-bg-light py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Your Own Dedicated Store in One Click
+          </h2>
+          <p className="mt-3 text-lg text-slate-600">
+            Everything any seller in the world needs to launch and run an independent online store
+          </p>
         </div>
-        <div className="row g-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {features.map((feature, index) => (
-            <div key={index} className="col-md-6 col-lg-3">
-              <div className="card h-100 border-0 shadow-sm hover-lift">
-                <div className="card-body text-center p-4">
-                  <div className={`display-4 ${feature.color} mb-3`}>
-                    <i className={feature.icon}></i>
-                  </div>
-                  <h5 className="card-title fw-bold">{feature.title}</h5>
-                  <p className="card-text text-muted">{feature.description}</p>
-                </div>
+            <div
+              key={index}
+              className="hover-lift h-full rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm"
+            >
+              <div className={`mb-4 text-5xl ${feature.color}`}>
+                <i className={`bi ${feature.icon}`}></i>
               </div>
+              <h5 className="mb-2 text-lg font-bold text-slate-900">{feature.title}</h5>
+              <p className="text-sm leading-relaxed text-slate-600">{feature.description}</p>
             </div>
           ))}
         </div>
@@ -119,7 +123,7 @@ function FeaturesSection() {
 
 async function CategoriesSection() {
   let categories: CategoryDto[] = [];
-  
+
   try {
     const categoryService = new CategoryService();
     const allCategories = await categoryService.getAll();
@@ -129,62 +133,66 @@ async function CategoriesSection() {
   }
 
   return (
-    <section className="py-5">
-      <div className="container">
-        <div className="row">
-          <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">Store Categories</h2>
-            <p className="lead text-muted">Browse organized categories from this live Berryfy store</p>
-          </div>
+    <section className="py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Store Categories
+          </h2>
+          <p className="mt-3 text-lg text-slate-600">
+            Browse organized categories from this live Berryfy store
+          </p>
         </div>
-        <div className="row g-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {categories.length > 0 ? (
             categories.map((category) => (
-              <div key={category.id} className="col-md-6 col-lg-4">
-                <Link href={`/categories/${category.id}`} className="text-decoration-none">
-                  <div className="card border-0 shadow-sm hover-lift h-100">
-                    <div className="card-img-top bg-primary bg-opacity-10 d-flex align-items-center justify-content-center" style={{ height: '200px' }}>
-                      {category.imageUrl ? (
-                        <img 
-                          src={category.imageUrl} 
-                          alt={category.name}
-                          className="img-fluid rounded"
-                          style={{ maxHeight: '150px', objectFit: 'cover' }}
-                        />
-                      ) : (
-                        <i className="bi bi-grid display-1 text-primary opacity-50"></i>
-                      )}
-                    </div>
-                    <div className="card-body text-center">
-                      <h5 className="card-title fw-bold text-dark">{category.name}</h5>
-                      <p className="card-text text-muted small">{category.description}</p>
-                      <div className="btn btn-outline-primary btn-sm">
-                        <i className="bi bi-arrow-right me-1"></i>
-                        Explore
-                      </div>
-                    </div>
+              <Link
+                key={category.id}
+                href={`/categories/${category.id}`}
+                className="group block h-full"
+              >
+                <div className="hover-lift flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex h-[200px] items-center justify-center bg-berryfy-primary/10 p-4">
+                    {category.imageUrl ? (
+                      <img
+                        src={category.imageUrl}
+                        alt={category.name}
+                        className="max-h-[150px] max-w-full rounded-lg object-cover"
+                      />
+                    ) : (
+                      <i className="bi bi-grid text-6xl text-berryfy-primary opacity-50"></i>
+                    )}
                   </div>
-                </Link>
-              </div>
+                  <div className="flex flex-1 flex-col items-center p-6 text-center">
+                    <h5 className="mb-2 text-lg font-bold text-slate-900">{category.name}</h5>
+                    <p className="mb-4 flex-1 text-sm text-slate-600">{category.description}</p>
+                    <span className="inline-flex items-center rounded-lg border border-berryfy-primary px-3.5 py-1.5 text-xs font-medium text-berryfy-primary transition group-hover:bg-berryfy-primary group-hover:text-white">
+                      <i className="bi bi-arrow-right mr-1.5"></i>
+                      Explore
+                    </span>
+                  </div>
+                </div>
+              </Link>
             ))
           ) : (
-            <div className="col-12 text-center">
-              <div className="py-5">
-                <i className="bi bi-grid display-1 text-muted opacity-50"></i>
-                <h4 className="text-muted mt-3">No Categories Yet</h4>
-                <p className="text-muted">Store owners can add and organize categories anytime from the dashboard.</p>
-              </div>
+            <div className="col-span-full py-12 text-center">
+              <i className="bi bi-grid text-7xl text-slate-400 opacity-50"></i>
+              <h4 className="mt-4 text-xl font-semibold text-slate-600">No Categories Yet</h4>
+              <p className="mt-2 text-slate-500">
+                Store owners can add and organize categories anytime from the dashboard.
+              </p>
             </div>
           )}
         </div>
         {categories.length > 0 && (
-          <div className="row mt-4">
-            <div className="col-12 text-center">
-              <Link href="/categories" className="btn btn-primary btn-lg">
-                <i className="bi bi-grid me-2"></i>
-                View All Categories
-              </Link>
-            </div>
+          <div className="mt-10 text-center">
+            <Link
+              href="/categories"
+              className="btn-berryfy inline-flex items-center justify-center rounded-lg px-6 py-3 text-base font-medium text-white"
+            >
+              <i className="bi bi-grid mr-2"></i>
+              View All Categories
+            </Link>
           </div>
         )}
       </div>
@@ -192,15 +200,14 @@ async function CategoriesSection() {
   );
 }
 
-
 async function FeaturedProductsSection() {
   let products: ProductDto[] = [];
-  
+
   try {
     const productService = new ProductService();
     const paginatedProducts = await productService.getPaginated({
       pageNumber: 1,
-      pageSize: 50, 
+      pageSize: 50,
       isActive: true
     });
     products = paginatedProducts.data.slice(0, 8);
@@ -209,15 +216,17 @@ async function FeaturedProductsSection() {
   }
 
   return (
-    <section className="py-5 bg-light">
-      <div className="container">
-        <div className="row">
-          <div className="col-12 text-center mb-5">
-            <h2 className="display-5 fw-bold text-dark">Featured Products</h2>
-            <p className="lead text-muted">Live catalog items managed directly from the Berryfy store dashboard</p>
-          </div>
+    <section className="bg-berryfy-bg-light py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Featured Products
+          </h2>
+          <p className="mt-3 text-lg text-slate-600">
+            Live catalog items managed directly from the Berryfy store dashboard
+          </p>
         </div>
-        <div className="row g-4">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
           {products.length > 0 ? (
             products.map((product) => {
               const stockStatus =
@@ -232,72 +241,77 @@ async function FeaturedProductsSection() {
                   : stockStatus === 'warning'
                   ? 'bi-exclamation-circle-fill'
                   : 'bi-check-circle-fill';
+              const stockBadgeClass =
+                stockStatus === 'danger'
+                  ? 'bg-red-600 text-white'
+                  : stockStatus === 'warning'
+                  ? 'bg-amber-400 text-slate-900'
+                  : 'bg-emerald-600 text-white';
 
               return (
-                <div key={product.id} className="col-md-6 col-lg-3">
-                  <div className="card border-0 shadow-sm hover-lift h-100 position-relative">
-                    <div className="position-relative">
-                      <div className="card-img-top bg-white d-flex align-items-center justify-content-center" style={{ height: '250px' }}>
-                        {product.imageUrl ? (
-                          <img 
-                            src={product.imageUrl} 
-                            alt={product.name}
-                            className="img-fluid"
-                            style={{ maxHeight: '200px', objectFit: 'cover' }}
-                          />
-                        ) : (
-                          <i className="bi bi-box display-1 text-muted opacity-50"></i>
-                        )}
-                      </div>
-                    </div>
-                    <div className="card-body d-flex flex-column">
-                      <Link
-                        href={`/products/${product.id}`}
-                        className="stretched-link"
-                        aria-label={`View ${product.name}`}
+                <div
+                  key={product.id}
+                  className="hover-lift relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                >
+                  <div className="flex h-[250px] items-center justify-center bg-white p-4">
+                    {product.imageUrl ? (
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="max-h-[200px] max-w-full object-cover"
                       />
-                      <h6 className="card-title fw-bold text-truncate" title={product.name}>
-                        {product.name}
-                      </h6>
-                      <p className="card-text text-muted small flex-grow-1 text-truncate-2">
-                        {product.description}
-                      </p>
-                      <div className="mt-auto">
-                        <div className="d-flex justify-content-between align-items-center mb-2">
-                          <span className="h5 text-primary fw-bold mb-0">
-                            {formatCurrency(product.price)}
-                          </span>
-                          <span className={`badge bg-${stockStatus}`}>
-                            <i className={`bi ${stockIcon} me-1`}></i>
-                            {stockStatus === 'success'
-                              ? 'In Stock'
-                              : `Only ${product.stockQuantity} left`}
-                          </span>
-                        </div>
-                      </div>
+                    ) : (
+                      <i className="bi bi-box text-7xl text-slate-400 opacity-50"></i>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col border-t border-slate-100 p-4">
+                    <Link
+                      href={`/products/${product.id}`}
+                      className="absolute inset-0 z-10"
+                      aria-label={`View ${product.name}`}
+                    />
+                    <h6 className="truncate text-base font-bold text-slate-900" title={product.name}>
+                      {product.name}
+                    </h6>
+                    <p className="mt-1.5 mb-4 line-clamp-2 flex-1 text-sm text-slate-500">
+                      {product.description}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <span className="text-lg font-bold text-berryfy-primary">
+                        {formatCurrency(product.price)}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${stockBadgeClass}`}
+                      >
+                        <i className={`bi ${stockIcon} mr-1`}></i>
+                        {stockStatus === 'success'
+                          ? 'In Stock'
+                          : `Only ${product.stockQuantity} left`}
+                      </span>
                     </div>
                   </div>
                 </div>
               );
             })
           ) : (
-            <div className="col-12 text-center">
-              <div className="py-5">
-                <i className="bi bi-box-seam display-1 text-muted opacity-50"></i>
-                <h4 className="text-muted mt-3">No Products Yet</h4>
-                <p className="text-muted">Store owners can publish products with pricing and inventory from the dashboard.</p>
-              </div>
+            <div className="col-span-full py-12 text-center">
+              <i className="bi bi-box-seam text-7xl text-slate-400 opacity-50"></i>
+              <h4 className="mt-4 text-xl font-semibold text-slate-600">No Products Yet</h4>
+              <p className="mt-2 text-slate-500">
+                Store owners can publish products with pricing and inventory from the dashboard.
+              </p>
             </div>
           )}
         </div>
         {products.length > 0 && (
-          <div className="row mt-4">
-            <div className="col-12 text-center">
-              <Link href="/products" className="btn btn-primary btn-lg">
-                <i className="bi bi-shop me-2"></i>
-                View All Products
-              </Link>
-            </div>
+          <div className="mt-10 text-center">
+            <Link
+              href="/products"
+              className="btn-berryfy inline-flex items-center justify-center rounded-lg px-6 py-3 text-base font-medium text-white"
+            >
+              <i className="bi bi-shop mr-2"></i>
+              View All Products
+            </Link>
           </div>
         )}
       </div>
@@ -307,35 +321,35 @@ async function FeaturedProductsSection() {
 
 function LaunchStoreSection() {
   return (
-    <section className="py-5 bg-primary text-white">
-      <div className="container">
-        <div className="row justify-content-center">
-          <div className="col-lg-8 text-center">
-            <h2 className="display-5 fw-bold mb-4">Launch Your Dedicated Store in One Click</h2>
-            <p className="lead mb-4 text-white-75">
-              Every Berryfy store is single-tenant and 100% yours — built so anyone in the world
-              can own their storefront, brand, and customer relationships from day one.
-            </p>
-            <div className="d-flex justify-content-center gap-3 flex-wrap">
-              <a
-                href="https://berryfy.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-light berryfy-hero-cta btn-lg px-4"
-              >
-                <i className="bi bi-globe2 me-2"></i>
-                Visit berryfy.org
-              </a>
-              <a
-                href="https://github.com/abdulhamidshahade/berryfy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline-light btn-lg px-4"
-              >
-                <i className="bi bi-github me-2"></i>
-                Source Code
-              </a>
-            </div>
+    <section className="berryfy-gradient py-16 text-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
+            Launch Your Dedicated Store in One Click
+          </h2>
+          <p className="mb-8 text-lg leading-relaxed text-white/85">
+            Every Berryfy store is single-tenant and 100% yours — built so anyone in the world
+            can own their storefront, brand, and customer relationships from day one.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a
+              href="https://berryfy.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3 text-base font-semibold text-berryfy-primary shadow-md transition hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-lg"
+            >
+              <i className="bi bi-globe2 mr-2"></i>
+              Visit berryfy.org
+            </a>
+            <a
+              href="https://github.com/abdulhamidshahade/berryfy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-lg border border-white/75 px-6 py-3 text-base font-medium text-white transition hover:bg-white/15"
+            >
+              <i className="bi bi-github mr-2"></i>
+              Source Code
+            </a>
           </div>
         </div>
       </div>
@@ -351,29 +365,27 @@ interface HomePageProps {
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const user = await getCurrentUser();
+  await getCurrentUser();
   const params = await searchParams;
   const { error, message } = params;
 
   return (
     <>
       {error && (
-        <div className="container mt-3">
-          <div className="alert alert-danger alert-dismissible fade show" role="alert">
-            <i className="bi bi-exclamation-triangle me-2"></i>
+        <div className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <DismissibleAlert variant="danger">
+            <i className="bi bi-exclamation-triangle mr-2"></i>
             {decodeURIComponent(error)}
-            <button type="button" className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
+          </DismissibleAlert>
         </div>
       )}
-      
+
       {message && (
-        <div className="container mt-3">
-          <div className="alert alert-success alert-dismissible fade show" role="alert">
-            <i className="bi bi-check-circle me-2"></i>
+        <div className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <DismissibleAlert variant="success">
+            <i className="bi bi-check-circle mr-2"></i>
             {decodeURIComponent(message)}
-            <button type="button" className="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
+          </DismissibleAlert>
         </div>
       )}
 
