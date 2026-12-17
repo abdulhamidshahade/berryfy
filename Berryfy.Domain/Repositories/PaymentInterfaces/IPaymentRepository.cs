@@ -6,8 +6,9 @@ namespace Berryfy.Domain.Repositories.PaymentInterfaces
 {
     public interface IPaymentRepository
     {
-        Task<InfrastructureResponse<Payment>> GetByIdAsync(int id);
+        Task<InfrastructureResponse<Payment?>> GetByIdAsync(int id);
         Task<InfrastructureResponse<Payment?>> GetByTransactionIdAsync(string transactionId);
+        Task<InfrastructureResponse<Payment?>> GetByProviderTransactionIdAsync(string providerTransactionId);
         Task<InfrastructureResponse<Payment?>> GetByOrderIdAsync(int orderId);
         Task<InfrastructureResponse<IEnumerable<Payment>>> GetAllAsync();
         Task<InfrastructureResponse<IEnumerable<Payment>>> GetByUserIdAsync(int userId);
