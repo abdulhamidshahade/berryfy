@@ -145,7 +145,7 @@ export default async function OrderReviewPage({ searchParams }: OrderReviewPageP
 
               <div className="mt-5">
                 <Link
-                  href={`/payment?orderId=${order.id}&amount=${order.total}`}
+                  href={`/payment?orderId=${order.id}`}
                   className="btn-berryfy inline-flex w-full items-center justify-center rounded-lg px-5 py-3 text-base font-medium text-white no-underline transition"
                 >
                   Continue to Payment

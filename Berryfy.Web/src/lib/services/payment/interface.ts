@@ -1,7 +1,17 @@
-import { Payment, CreatePayment, PaymentResponse, UpdatePaymentStatus, RefundPayment, PaymentStats, PaymentSearchParams, PaymentStatus } from "../../../types/payment";
+import {
+  Payment,
+  CreateStripePaymentIntentRequest,
+  CreateStripePaymentIntentResponse,
+  PaymentResponse,
+  UpdatePaymentStatus,
+  RefundPayment,
+  PaymentSearchParams,
+  PaymentStatus,
+} from "../../../types/payment";
 
 export interface IPaymentService {
-  processPayment(paymentData: CreatePayment): Promise<PaymentResponse>;
+  createStripePaymentIntent(request: CreateStripePaymentIntentRequest): Promise<CreateStripePaymentIntentResponse>;
+  confirmStripePayment(paymentIntentId: string): Promise<PaymentResponse>;
   getPaymentById(id: number): Promise<Payment>;
   getPaymentByTransactionId(transactionId: string): Promise<Payment>;
   getPaymentByOrderId(orderId: number): Promise<Payment>;

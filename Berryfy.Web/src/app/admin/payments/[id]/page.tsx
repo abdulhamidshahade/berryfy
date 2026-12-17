@@ -385,7 +385,8 @@ export default async function PaymentDetailsPage({ params, searchParams }: Props
               <i className="bi bi-pencil mr-2"></i>
               Update Status
             </Link>
-            {payment.status === PaymentStatus.Completed && (
+            {(payment.status === PaymentStatus.Completed ||
+              payment.status === PaymentStatus.PartiallyRefunded) && (
               <Link
                 href={`/admin/payments/refund/${payment.id}`}
                 className="inline-flex items-center justify-center rounded-lg border border-amber-400 bg-white px-4 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-50"

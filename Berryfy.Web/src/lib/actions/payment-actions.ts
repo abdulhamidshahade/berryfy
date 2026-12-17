@@ -1,111 +1,63 @@
-'use server'
+'use server';
 
 import { revalidatePath } from 'next/cache';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { PaymentService } from '../services/payment/service';
 import { IPaymentService } from '../services/payment/interface';
-import { CreatePayment, PaymentMethod, PaymentStatus } from '../../types/payment';
+import {
+  CreateStripePaymentIntentRequest,
+  PaymentStatus,
+} from '../../types/payment';
 import { savePaymentBillingData } from '../utils/payment-storage';
 
 const paymentService: IPaymentService = new PaymentService();
 
-export async function processPayment(formData: FormData) {
+export async function createStripePaymentIntent(request: CreateStripePaymentIntentRequest) {
   try {
-    const orderId = formData.get("orderId") ? parseInt(formData.get("orderId") as string) : undefined;
-    const method = parseInt(formData.get("method") as string) as PaymentMethod;
-    const provider = formData.get("provider") as string;
-    const amount = parseFloat(formData.get("amount") as string);
-    const currency = (formData.get("currency") as string) || "USD";
-    const payerEmail = formData.get("payerEmail") as string;
-    const payerName = formData.get("payerName") as string;
-    const billingAddress1 = formData.get("billingAddress1") as string;
-    const billingAddress2 = formData.get("billingAddress2") as string;
-    const billingCity = formData.get("billingCity") as string;
-    const billingState = formData.get("billingState") as string;
-    const billingPostalCode = formData.get("billingPostalCode") as string;
-    const billingCountry = formData.get("billingCountry") as string;
-    const cardLast4 = formData.get("cardLast4") as string;
-    const cardBrand = formData.get("cardBrand") as string;
-
-    if (isNaN(method) || method < 0 || method > 8) {
-      throw new Error(`Invalid payment method: ${formData.get("method")}. Must be a valid PaymentMethod enum value (0-8).`);
+    if (
+      request.payerName &&
+      request.payerEmail &&
+      request.billingAddress1 &&
+      request.billingCity &&
+      request.billingState &&
+      request.billingPostalCode
+    ) {
+      await savePaymentBillingData({
+        payerName: request.payerName,
+        payerEmail: request.payerEmail,
+        billingAddress1: request.billingAddress1,
+        billingAddress2: request.billingAddress2 || '',
+        billingCity: request.billingCity,
+        billingState: request.billingState,
+        billingPostalCode: request.billingPostalCode,
+        billingCountry: request.billingCountry || 'US',
+      });
     }
 
-    if (!provider || provider.trim() === '') {
-      throw new Error("Payment provider is required");
-    }
+    return await paymentService.createStripePaymentIntent(request);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Error creating Stripe payment intent:", error);
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to initialize payment"
+    );
+  }
+}
 
-    if (!payerEmail || !payerName || !billingAddress1 || !billingCity || !billingState || !billingPostalCode || !billingCountry) {
-      const missingFields = [];
-      if (!payerEmail) missingFields.push('payerEmail');
-      if (!payerName) missingFields.push('payerName');
-      if (!billingAddress1) missingFields.push('billingAddress1');
-      if (!billingCity) missingFields.push('billingCity');
-      if (!billingState) missingFields.push('billingState');
-      if (!billingPostalCode) missingFields.push('billingPostalCode');
-      if (!billingCountry) missingFields.push('billingCountry');
-      throw new Error(`Missing required payment information: ${missingFields.join(', ')}`);
-    }
-
-    if (isNaN(amount) || amount <= 0) {
-      throw new Error(`Invalid amount: ${formData.get("amount")}. Amount must be a number greater than 0`);
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(payerEmail)) {
-      throw new Error(`Invalid email format: ${payerEmail}`);
-    }
-
-    const paymentData: CreatePayment = {
-      orderId,
-      method,
-      provider,
-      amount,
-      currency,
-      payerEmail,
-      payerName,
-      billingAddress1,
-      billingAddress2: billingAddress2 || undefined,
-      billingCity,
-      billingState,
-      billingPostalCode,
-      billingCountry,
-      cardLast4: cardLast4 || undefined,
-      cardBrand: cardBrand || undefined
-    };
-
-    // Save payment billing data to cookies for future use (excluding card details for security)
-    console.log('Saving payment billing data to cookies...');
-    await savePaymentBillingData({
-      payerName,
-      payerEmail,
-      billingAddress1,
-      billingAddress2,
-      billingCity,
-      billingState,
-      billingPostalCode,
-      billingCountry
-    });
-
-    const result = await paymentService.processPayment(paymentData);
-
+export async function confirmStripePayment(paymentIntentId: string) {
+  try {
+    const result = await paymentService.confirmStripePayment(paymentIntentId);
     if (result.success) {
       revalidatePath("/payment");
       revalidatePath("/orders");
-      const params = new URLSearchParams({ orderId: String(orderId) });
-      if (result.transactionId) params.set('transactionId', result.transactionId);
-      redirect(`/payment/success?${params}`);
-    } else {
-      throw new Error(result.message || "Payment processing failed");
+      revalidatePath("/profile/payments");
     }
+    return result;
   } catch (error) {
     unstable_rethrow(error);
-    if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-      throw error;
-    }
-    console.error("Error processing payment:", error);
+    console.error("Error confirming Stripe payment:", error);
     throw new Error(
-      error instanceof Error ? error.message : "Failed to process payment"
+      error instanceof Error ? error.message : "Failed to verify payment"
     );
   }
 }
@@ -149,7 +101,6 @@ export async function getPaymentByOrderId(orderId: number) {
     throw new Error("Failed to fetch payment");
   }
 }
-
 
 export async function getAllPayments() {
   try {

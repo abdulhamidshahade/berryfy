@@ -26,7 +26,16 @@ export default async function RefundPaymentPage({ params, searchParams }: Props)
     notFound();
   }
 
-  if (payment.status !== PaymentStatus.Completed) {
+  if (
+    payment.status !== PaymentStatus.Completed &&
+    payment.status !== PaymentStatus.PartiallyRefunded
+  ) {
+    notFound();
+  }
+
+  const alreadyRefunded = payment.refundedAmount ?? 0;
+  const remainingRefundable = Math.max(0, Number((payment.amount - alreadyRefunded).toFixed(2)));
+  if (remainingRefundable <= 0) {
     notFound();
   }
 
@@ -165,13 +174,14 @@ export default async function RefundPaymentPage({ params, searchParams }: Props)
                     className="block w-full rounded-r-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs transition focus:border-berryfy-primary focus:outline-none focus:ring-2 focus:ring-berryfy-primary/25"
                     step="0.01"
                     min="0.01"
-                    max={payment.amount}
-                    defaultValue={payment.amount}
+                    max={remainingRefundable}
+                    defaultValue={remainingRefundable}
                     required
                   />
                 </div>
                 <p className="mt-1.5 text-xs text-slate-500">
-                  Enter the amount to refund (maximum: ${payment.amount.toFixed(2)})
+                  Enter the amount to refund (remaining refundable: ${remainingRefundable.toFixed(2)}
+                  {alreadyRefunded > 0 ? `, already refunded: $${alreadyRefunded.toFixed(2)}` : ''})
                 </p>
               </div>
 

@@ -47,6 +47,7 @@ export interface Payment {
   billingCountry?: string;
   processingFee: number;
   netAmount: number;
+  refundedAmount?: number;
   processedAt?: string;
   completedAt?: string;
   failedAt?: string;
@@ -62,25 +63,31 @@ export interface Payment {
   orderReferenceNumber?: string;
 }
 
-export interface CreatePayment {
-  orderId?: number;
-  method: PaymentMethod;
-  provider: string;
-  amount: number;
-  currency?: string;
-  providerPaymentMethodId?: string;
-  cardLast4?: string;
-  cardBrand?: string;
-  payerEmail?: string;
+export interface CreateStripePaymentIntentRequest {
+  orderId: number;
   payerName?: string;
+  payerEmail?: string;
   billingAddress1?: string;
   billingAddress2?: string;
-  billingCity: string;
-  billingState: string;
-  billingPostalCode: string;
-  billingCountry: string;
-  metadata?: string; 
-  notes?: string;
+  billingCity?: string;
+  billingState?: string;
+  billingPostalCode?: string;
+  billingCountry?: string;
+}
+
+export interface CreateStripePaymentIntentResponse {
+  clientSecret: string;
+  paymentIntentId: string;
+  publishableKey: string;
+  transactionId: string;
+  orderId: number;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+}
+
+export interface ConfirmStripePaymentRequest {
+  paymentIntentId: string;
 }
 
 export interface PaymentResponse {

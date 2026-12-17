@@ -12,6 +12,8 @@
     "build:landing": "tailwindcss -i ../berryfy.org/tailwind.input.css -o ../berryfy.org/styles.css --minify"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.1",
+    "@stripe/stripe-js": "^10.5.1",
     "bootstrap-icons": "^1.13.1",
     "date-fns": "^4.1.0",
     "formidable": "^3.5.1",
