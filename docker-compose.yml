@@ -60,6 +60,10 @@ services:
       - App__Version=1.0.0
       - ResendSettings__ApiKey=${ResendSettings__ApiKey:-${RESEND_API_KEY:-${RESEND_APITOKEN:-}}}
       - ResendSettings__From=${ResendSettings__From:-support@berryfy.org}
+      - Stripe__SecretKey=${Stripe__SecretKey}
+      - Stripe__PublishableKey=${Stripe__PublishableKey}
+      - Stripe__WebhookSecret=${Stripe__WebhookSecret}
+      - Stripe__Currency=${Stripe__Currency}
     ports:
       - "127.0.0.1:7105:7105"
     depends_on:
@@ -100,6 +104,7 @@ services:
       - API_BASE_INVENTORY=http://backend:7105/api/Inventories
       - USE_CLOUDFLARE=${USE_CLOUDFLARE:-false}
       - COOKIE_SECURE=${COOKIE_SECURE:-false}
+      - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-${Stripe__PublishableKey:-}}
     ports:
       - "127.0.0.1:30305:30305"
     depends_on:
