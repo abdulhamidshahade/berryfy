@@ -70,6 +70,7 @@ builder.Services.AddHealthChecks()
 //builder.Services.AddTransient<Resend.IResend, Resend.ResendClient>();
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("App"));
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("ApiSettings:JwtOptions"));
+builder.Services.Configure<StripeSettings>(builder.Configuration.GetSection(StripeSettings.SectionName));
 
 JwtOptions jwtOptions = new JwtOptions();
 builder.Configuration.GetSection("ApiSettings:JwtOptions").Bind(jwtOptions);
