@@ -1,3 +1,4 @@
+using Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces;
 using Berryfy.Domain.Repositories;
 using Berryfy.Domain.Repositories.AuthInterfaces;
 using Berryfy.Domain.Repositories.CheckoutInterfaces;
@@ -20,6 +21,7 @@ using Berryfy.Infrastructure.Repositories.ProductConcretes;
 using Berryfy.Infrastructure.Repositories.ShopConcretes;
 using Berryfy.Infrastructure.Repositories.ShoppingCartConcretes;
 using Berryfy.Infrastructure.Repositories.WishlistConcretes;
+using Berryfy.Infrastructure.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -62,12 +64,10 @@ namespace Berryfy.Infrastructure.DI
 
             serviceDescriptors.AddScoped<IWishlistRepository, WishlistRepository>();
 
-            serviceDescriptors.Add(new ServiceDescriptor
-            (
-                typeof(IPaymentRepository),
-                typeof(PaymentRepository),
-                ServiceLifetime.Scoped
-                ));
+            serviceDescriptors.AddScoped<IPaymentRepository, PaymentRepository>();
+            serviceDescriptors.AddScoped<IStripeWebhookEventRepository, StripeWebhookEventRepository>();
+            serviceDescriptors.AddScoped<IPaymentLockRepository, StripeWebhookEventRepository>();
+            serviceDescriptors.AddSingleton<IStripeGateway, StripeGateway>();
 
             serviceDescriptors.AddScoped<DataSeeder>();
 
