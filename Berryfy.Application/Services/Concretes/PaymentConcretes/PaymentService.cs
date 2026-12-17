@@ -1,115 +1,34 @@
-﻿using Berryfy.Application.Dtos;
+﻿using System.Globalization;
+using Berryfy.Application.Dtos;
+using Berryfy.Application.Dtos.PaymentDtos.Responses;
 using Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces;
 using Berryfy.Domain.Constants;
-using Berryfy.Domain.Entities.PaymentEntities;
 using Berryfy.Domain.Repositories.PaymentInterfaces;
 using Microsoft.Extensions.Logging;
-using Berryfy.Application.Dtos.PaymentDtos.Requests;
-using Berryfy.Application.Dtos.PaymentDtos.Responses;
 
 namespace Berryfy.Application.Services.Concretes.PaymentConcretes
 {
     public class PaymentService : IPaymentService
     {
         private readonly IPaymentRepository _paymentRepository;
+        private readonly IStripeGateway _stripeGateway;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
             IPaymentRepository paymentRepository,
+            IStripeGateway stripeGateway,
             ILogger<PaymentService> logger)
         {
             _paymentRepository = paymentRepository;
+            _stripeGateway = stripeGateway;
             _logger = logger;
-        }
-
-        public async Task<ApplicationResponse<PaymentResponseDto>> ProcessPaymentAsync(CreatePayment createPaymentDto, int? userId, string? sessionId)
-        {
-            try
-            {
-                var transactionId = GenerateTransactionIdAsync().Value;
-                var processingFee = CalculateProcessingFee(createPaymentDto.Amount, createPaymentDto.Provider).Value;
-                var netAmount = createPaymentDto.Amount - processingFee;
-
-                var payment = new Payment
-                {
-                    UserId = userId,
-                    OrderId = createPaymentDto.OrderId,
-                    TransactionId = transactionId,
-                    Status = PaymentStatus.Processing,
-                    Method = createPaymentDto.Method,
-                    Provider = createPaymentDto.Provider,
-                    Amount = createPaymentDto.Amount,
-                    Currency = createPaymentDto.Currency,
-                    ProviderPaymentMethodId = createPaymentDto.ProviderPaymentMethodId,
-                    CardLast4 = createPaymentDto.CardLast4,
-                    CardBrand = createPaymentDto.CardBrand,
-                    PayerEmail = createPaymentDto.PayerEmail,
-                    PayerName = createPaymentDto.PayerName,
-                    BillingAddress1 = createPaymentDto.BillingAddress1,
-                    BillingAddress2 = createPaymentDto.BillingAddress2,
-                    BillingCity = createPaymentDto.BillingCity,
-                    BillingState = createPaymentDto.BillingState,
-                    BillingPostalCode = createPaymentDto.BillingPostalCode,
-                    BillingCountry = createPaymentDto.BillingCountry,
-                    ProcessingFee = processingFee,
-                    NetAmount = netAmount,
-                    ProcessedAt = DateTime.UtcNow,
-                    Metadata = createPaymentDto.Metadata,
-                    Notes = createPaymentDto.Notes
-                };
-
-                var providerResult = ProcessWithPaymentProvider(payment).GetAwaiter().GetResult().Value;
-
-                if (providerResult.Success)
-                {
-                    payment.Status = PaymentStatus.Completed;
-                    payment.CompletedAt = DateTime.UtcNow;
-                    payment.ProviderTransactionId = providerResult.ProviderTransactionId;
-                }
-                else
-                {
-                    payment.Status = PaymentStatus.Failed;
-                    payment.FailedAt = DateTime.UtcNow;
-                    payment.ErrorMessage = providerResult.ErrorMessage;
-                    payment.FailureReason = providerResult.FailureReason;
-                }
-
-                var createdPayment = _paymentRepository.CreateAsync(payment).GetAwaiter().GetResult().Value;
-                var paymentDto = PaymentResponse.MapFromPayment(createdPayment);
-
-                var response = new PaymentResponseDto
-                {
-                    Success = providerResult.Success,
-                    Message = providerResult.Success ? "Payment processed successfully" : "Payment failed",
-                    Payment = paymentDto,
-                    TransactionId = transactionId,
-                    Status = payment.Status,
-                    RedirectUrl = providerResult.Success ? "/payment/success" : "/payment/failed"
-                };
-
-                return new ApplicationResponse<PaymentResponseDto>
-                {
-                    IsSuccess = true,
-                    SuccessMessage = "Payment processing completed",
-                    Value = response
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing payment");
-                return new ApplicationResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    ErrorMessage = "An error occurred while processing payment"
-                };
-            }
         }
 
         public async Task<ApplicationResponse<PaymentResponse>> GetPaymentByIdAsync(int id)
         {
             try
             {
-                var payment = _paymentRepository.GetByIdAsync(id).GetAwaiter().GetResult().Value;
+                var payment = (await _paymentRepository.GetByIdAsync(id)).Value;
                 if (payment == null)
                 {
                     return new ApplicationResponse<PaymentResponse>
@@ -119,11 +38,10 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
                     };
                 }
 
-                var paymentDto = PaymentResponse.MapFromPayment(payment);
                 return new ApplicationResponse<PaymentResponse>
                 {
                     IsSuccess = true,
-                    Value = paymentDto
+                    Value = PaymentResponse.MapFromPayment(payment)
                 };
             }
             catch (Exception ex)
@@ -141,7 +59,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payment = _paymentRepository.GetByTransactionIdAsync(transactionId).GetAwaiter().GetResult().Value;
+                var payment = (await _paymentRepository.GetByTransactionIdAsync(transactionId)).Value;
                 if (payment == null)
                 {
                     return new ApplicationResponse<PaymentResponse>
@@ -151,11 +69,10 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
                     };
                 }
 
-                var paymentDto = PaymentResponse.MapFromPayment(payment);
                 return new ApplicationResponse<PaymentResponse>
                 {
                     IsSuccess = true,
-                    Value = paymentDto
+                    Value = PaymentResponse.MapFromPayment(payment)
                 };
             }
             catch (Exception ex)
@@ -173,7 +90,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payment = _paymentRepository.GetByOrderIdAsync(orderId).GetAwaiter().GetResult().Value;
+                var payment = (await _paymentRepository.GetByOrderIdAsync(orderId)).Value;
                 if (payment == null)
                 {
                     return new ApplicationResponse<PaymentResponse>
@@ -183,11 +100,10 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
                     };
                 }
 
-                var paymentDto = PaymentResponse.MapFromPayment(payment);
                 return new ApplicationResponse<PaymentResponse>
                 {
                     IsSuccess = true,
-                    Value = paymentDto
+                    Value = PaymentResponse.MapFromPayment(payment)
                 };
             }
             catch (Exception ex)
@@ -205,13 +121,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetAllAsync().GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetAllAsync()).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -229,13 +143,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetByUserIdAsync(userId).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetByUserIdAsync(userId)).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -253,13 +165,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetByStatusAsync(status).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetByStatusAsync(status)).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -277,13 +187,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetByDateRangeAsync(startDate, endDate).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetByDateRangeAsync(startDate, endDate)).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -301,13 +209,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetPaginatedAsync(pageNumber, pageSize).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetPaginatedAsync(pageNumber, pageSize)).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -325,13 +231,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.GetPaginatedByUserIdAsync(userId, pageNumber, pageSize).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
+                var payments = (await _paymentRepository.GetPaginatedByUserIdAsync(userId, pageNumber, pageSize)).Value;
                 return new ApplicationResponse<IEnumerable<PaymentResponse>>
                 {
                     IsSuccess = true,
-                    Value = paymentDtos
+                    Value = PaymentResponse.MapFromPayment(payments)
                 };
             }
             catch (Exception ex)
@@ -349,7 +253,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payment = _paymentRepository.GetByIdAsync(id).GetAwaiter().GetResult().Value;
+                var payment = (await _paymentRepository.GetByIdAsync(id)).Value;
                 if (payment == null)
                 {
                     return new ApplicationResponse<PaymentResponseDto>
@@ -375,22 +279,20 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
                         break;
                 }
 
-                var updatedPayment = _paymentRepository.UpdateAsync(payment).GetAwaiter().GetResult().Value;
+                var updatedPayment = (await _paymentRepository.UpdateAsync(payment)).Value;
                 var paymentDto = PaymentResponse.MapFromPayment(updatedPayment);
-
-                var response = new PaymentResponseDto
-                {
-                    Success = true,
-                    Message = "Payment status updated successfully",
-                    Payment = paymentDto,
-                    TransactionId = payment.TransactionId,
-                    Status = payment.Status
-                };
 
                 return new ApplicationResponse<PaymentResponseDto>
                 {
                     IsSuccess = true,
-                    Value = response
+                    Value = new PaymentResponseDto
+                    {
+                        Success = true,
+                        Message = "Payment status updated successfully",
+                        Payment = paymentDto,
+                        TransactionId = payment.TransactionId,
+                        Status = payment.Status
+                    }
                 };
             }
             catch (Exception ex)
@@ -408,7 +310,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payment = _paymentRepository.GetByIdAsync(id).GetAwaiter().GetResult().Value;
+                var payment = (await _paymentRepository.GetByIdAsync(id)).Value;
                 if (payment == null)
                 {
                     return new ApplicationResponse<PaymentResponseDto>
@@ -418,50 +320,108 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
                     };
                 }
 
-                if (payment.Status != PaymentStatus.Completed)
+                if (payment.Status is not (PaymentStatus.Completed or PaymentStatus.PartiallyRefunded))
                 {
                     return new ApplicationResponse<PaymentResponseDto>
                     {
                         IsSuccess = false,
-                        ErrorMessage = "Only completed payments can be refunded"
+                        ErrorMessage = "Only completed or partially refunded payments can be refunded"
                     };
                 }
 
-                var amountToRefund = refundAmount ?? payment.Amount;
-                if (amountToRefund <= 0 || amountToRefund > payment.Amount)
+                var remainingRefundable = Math.Round(payment.Amount - payment.RefundedAmount, 2, MidpointRounding.AwayFromZero);
+                if (remainingRefundable <= 0m)
                 {
                     return new ApplicationResponse<PaymentResponseDto>
                     {
                         IsSuccess = false,
-                        ErrorMessage = "Refund amount must be positive and cannot exceed payment amount"
+                        ErrorMessage = "This payment has already been fully refunded"
                     };
                 }
 
-                var refundResult = await ProcessRefundWithProvider(payment, amountToRefund);
-
-                if (refundResult.Value.Success)
+                var amountToRefund = Math.Round(refundAmount ?? remainingRefundable, 2, MidpointRounding.AwayFromZero);
+                if (amountToRefund <= 0m || amountToRefund > remainingRefundable)
                 {
-                    payment.Status = amountToRefund == payment.Amount ? PaymentStatus.Refunded : PaymentStatus.PartiallyRefunded;
-                    payment.RefundedAt = DateTime.UtcNow;
-                    payment.Notes = reason ?? payment.Notes;
+                    return new ApplicationResponse<PaymentResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = $"Refund amount must be positive and cannot exceed the remaining refundable amount (${remainingRefundable:0.00})"
+                    };
                 }
 
-                var updatedPayment = _paymentRepository.UpdateAsync(payment).GetAwaiter().GetResult().Value;
+                if (!string.Equals(payment.Provider, "stripe", StringComparison.OrdinalIgnoreCase) ||
+                    string.IsNullOrWhiteSpace(payment.ProviderTransactionId))
+                {
+                    return new ApplicationResponse<PaymentResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = "Payment does not have a valid Stripe PaymentIntent reference for refunding"
+                    };
+                }
+
+                if (!_stripeGateway.IsConfigured)
+                {
+                    return new ApplicationResponse<PaymentResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = "Stripe is not configured on the server"
+                    };
+                }
+
+                var refundMinorUnits = Convert.ToInt64(Math.Round(amountToRefund * 100m, MidpointRounding.AwayFromZero));
+                var alreadyRefundedMinorUnits = Convert.ToInt64(Math.Round(payment.RefundedAmount * 100m, MidpointRounding.AwayFromZero));
+                var idempotencyKey = $"berryfy-refund-pay-{payment.Id}-prev-{alreadyRefundedMinorUnits}-amt-{refundMinorUnits}";
+
+                var refundResult = await _stripeGateway.CreateRefundAsync(
+                    new StripeCreateRefundParams
+                    {
+                        PaymentIntentId = payment.ProviderTransactionId,
+                        AmountInMinorUnits = refundMinorUnits,
+                        Reason = reason,
+                        Metadata = new Dictionary<string, string>
+                        {
+                            ["payment_id"] = payment.Id.ToString(CultureInfo.InvariantCulture),
+                            ["transaction_id"] = payment.TransactionId,
+                            ["order_id"] = payment.OrderId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                            ["reason"] = reason ?? "Requested by admin"
+                        }
+                    },
+                    idempotencyKey);
+
+                if (!refundResult.Success)
+                {
+                    return new ApplicationResponse<PaymentResponseDto>
+                    {
+                        IsSuccess = false,
+                        ErrorMessage = refundResult.ErrorMessage ?? "Stripe refund failed"
+                    };
+                }
+
+                payment.RefundedAmount = Math.Round(payment.RefundedAmount + amountToRefund, 2, MidpointRounding.AwayFromZero);
+                payment.Status = payment.RefundedAmount >= payment.Amount
+                    ? PaymentStatus.Refunded
+                    : PaymentStatus.PartiallyRefunded;
+                payment.RefundedAt = DateTime.UtcNow;
+
+                var refundNote = $"Stripe refund {refundResult.RefundId} (${amountToRefund:0.00}): {reason ?? "Admin refund"}";
+                payment.Notes = string.IsNullOrWhiteSpace(payment.Notes)
+                    ? refundNote
+                    : $"{payment.Notes} | {refundNote}";
+
+                var updatedPayment = (await _paymentRepository.UpdateAsync(payment)).Value;
                 var paymentDto = PaymentResponse.MapFromPayment(updatedPayment);
-
-                var response = new PaymentResponseDto
-                {
-                    Success = refundResult.Value.Success,
-                    Message = refundResult.Value.Success ? "Payment refunded successfully" : "Refund failed",
-                    Payment = paymentDto,
-                    TransactionId = payment.TransactionId,
-                    Status = payment.Status
-                };
 
                 return new ApplicationResponse<PaymentResponseDto>
                 {
                     IsSuccess = true,
-                    Value = response
+                    Value = new PaymentResponseDto
+                    {
+                        Success = true,
+                        Message = "Payment refunded successfully",
+                        Payment = paymentDto,
+                        TransactionId = payment.TransactionId,
+                        Status = payment.Status
+                    }
                 };
             }
             catch (Exception ex)
@@ -479,7 +439,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var result = _paymentRepository.DeleteAsync(id).GetAwaiter().GetResult().Value;
+                var result = (await _paymentRepository.DeleteAsync(id)).Value;
                 return new ApplicationResponse<bool>
                 {
                     IsSuccess = result,
@@ -502,7 +462,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var count = _paymentRepository.GetTotalCountAsync().GetAwaiter().GetResult().Value;
+                var count = (await _paymentRepository.GetTotalCountAsync()).Value;
                 return new ApplicationResponse<int> { IsSuccess = true, Value = count };
             }
             catch (Exception ex)
@@ -516,7 +476,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var count = _paymentRepository.GetCountByUserIdAsync(userId).GetAwaiter().GetResult().Value;
+                var count = (await _paymentRepository.GetCountByUserIdAsync(userId)).Value;
                 return new ApplicationResponse<int> { IsSuccess = true, Value = count };
             }
             catch (Exception ex)
@@ -530,7 +490,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var count = _paymentRepository.GetCountByStatusAsync(status).GetAwaiter().GetResult().Value;
+                var count = (await _paymentRepository.GetCountByStatusAsync(status)).Value;
                 return new ApplicationResponse<int> { IsSuccess = true, Value = count };
             }
             catch (Exception ex)
@@ -544,7 +504,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var total = _paymentRepository.GetTotalAmountByUserIdAsync(userId).GetAwaiter().GetResult().Value;
+                var total = (await _paymentRepository.GetTotalAmountByUserIdAsync(userId)).Value;
                 return new ApplicationResponse<decimal> { IsSuccess = true, Value = total };
             }
             catch (Exception ex)
@@ -558,7 +518,7 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var total = _paymentRepository.GetTotalAmountByDateRangeAsync(startDate, endDate).GetAwaiter().GetResult().Value;
+                var total = (await _paymentRepository.GetTotalAmountByDateRangeAsync(startDate, endDate)).Value;
                 return new ApplicationResponse<decimal> { IsSuccess = true, Value = total };
             }
             catch (Exception ex)
@@ -572,10 +532,12 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
         {
             try
             {
-                var payments = _paymentRepository.SearchAsync(searchTerm, pageNumber, pageSize).GetAwaiter().GetResult().Value;
-                var paymentDtos = PaymentResponse.MapFromPayment(payments);
-
-                return new ApplicationResponse<IEnumerable<PaymentResponse>> { IsSuccess = true, Value = paymentDtos };
+                var payments = (await _paymentRepository.SearchAsync(searchTerm, pageNumber, pageSize)).Value;
+                return new ApplicationResponse<IEnumerable<PaymentResponse>>
+                {
+                    IsSuccess = true,
+                    Value = PaymentResponse.MapFromPayment(payments)
+                };
             }
             catch (Exception ex)
             {
@@ -584,117 +546,11 @@ namespace Berryfy.Application.Services.Concretes.PaymentConcretes
             }
         }
 
-        public async Task<ApplicationResponse<PaymentResponseDto>> VerifyPaymentWithProviderAsync(string transactionId)
-        {
-            try
-            {
-                var payment = _paymentRepository.GetByTransactionIdAsync(transactionId).GetAwaiter().GetResult().Value;
-                if (payment == null)
-                {
-                    return new ApplicationResponse<PaymentResponseDto> { IsSuccess = false, ErrorMessage = "Payment not found" };
-                }
-
-                var verificationResult = VerifyWithPaymentProvider(payment).GetAwaiter().GetResult().Value;
-
-                if (verificationResult.Success && payment.Status != PaymentStatus.Completed)
-                {
-                    payment.Status = PaymentStatus.Completed;
-                    payment.CompletedAt = DateTime.UtcNow;
-                    await _paymentRepository.UpdateAsync(payment);
-                }
-
-                var paymentDto = PaymentResponse.MapFromPayment(payment);
-                var response = new PaymentResponseDto
-                {
-                    Success = verificationResult.Success,
-                    Message = verificationResult.Message,
-                    Payment = paymentDto,
-                    TransactionId = transactionId,
-                    Status = payment.Status
-                };
-
-                return new ApplicationResponse<PaymentResponseDto> { IsSuccess = true, Value = response };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error verifying payment with transaction ID: {TransactionId}", transactionId);
-                return new ApplicationResponse<PaymentResponseDto> { IsSuccess = false, ErrorMessage = "An error occurred while verifying payment" };
-            }
-        }
-
         public ApplicationResponse<string> GenerateTransactionIdAsync()
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var randomPart = Guid.NewGuid().ToString("N")[..8].ToUpper();
+            var randomPart = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
             return new ApplicationResponse<string> { IsSuccess = true, Value = $"PAY-{timestamp}-{randomPart}" };
-        }
-
-        private ApplicationResponse<decimal> CalculateProcessingFee(decimal amount, string provider)
-        {
-            return new ApplicationResponse<decimal>()
-            {
-                Value = provider.ToLower() switch
-                {
-                    "stripe" => amount * 0.029m + 0.30m,
-                    "paypal" => amount * 0.034m + 0.30m,
-                    _ => amount * 0.025m
-                },
-                IsSuccess = true
-            };
-        }
-
-        private async Task<ApplicationResponse<ProviderResult>> ProcessWithPaymentProvider(Payment payment)
-        {
-            await Task.Delay(100);
-            var random = new Random();
-            var success = random.NextDouble() > 0.1;
-
-            return new ApplicationResponse<ProviderResult>()
-            {
-                Value = new ProviderResult()
-                {
-                    Success = success,
-                    ProviderTransactionId = success ? $"pi_{Guid.NewGuid().ToString("N")[..24]}" : null,
-                    ErrorMessage = success ? null : "Payment declined by bank",
-                    FailureReason = success ? null : "insufficient_funds"
-                }
-            };          
-        }
-
-        private async Task<ApplicationResponse<ProviderResult>> ProcessRefundWithProvider(Payment payment, decimal amount)
-        {
-            await Task.Delay(100);
-            return new ApplicationResponse<ProviderResult>
-            {
-                Value = new ProviderResult
-                {
-                    Success = true,
-                    ProviderTransactionId = $"re_{Guid.NewGuid().ToString("N")[..24]}",
-                    Message = "Refund processed successfully"
-                }
-            };
-        }
-
-        private async Task<ApplicationResponse<ProviderResult>> VerifyWithPaymentProvider(Payment payment)
-        {
-            await Task.Delay(50);
-            return new ApplicationResponse<ProviderResult>
-            {
-                Value = new ProviderResult
-                {
-                    Success = payment.Status == PaymentStatus.Completed || payment.Status == PaymentStatus.Processing,
-                    Message = "Payment verification completed"
-                }
-            };
-        }
-
-        private class ProviderResult
-        {
-            public bool Success { get; set; }
-            public string? ProviderTransactionId { get; set; }
-            public string? ErrorMessage { get; set; }
-            public string? FailureReason { get; set; }
-            public string? Message { get; set; }
         }
     }
 }
