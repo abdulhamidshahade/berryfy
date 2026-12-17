@@ -65,6 +65,7 @@ namespace Berryfy.Application.DI
             serviceDescriptors.AddScoped<IWishlistService, WishlistService>();
 
             serviceDescriptors.AddScoped<IPaymentService, PaymentService>();
+            serviceDescriptors.AddScoped<IStripePaymentService, StripePaymentService>();
 
             //serviceDescriptors.AddScoped<IMailService, ResendMailService>();
             serviceDescriptors.AddScoped<IMailService, MailtrapService>();
