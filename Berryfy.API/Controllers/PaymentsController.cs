@@ -1,13 +1,13 @@
+using System.Text;
 using Berryfy.Application.Authorization.Attributes;
 using Berryfy.Application.Dtos;
-using Berryfy.Application.Dtos.OrderDtos.Responses;
 using Berryfy.Application.Dtos.PaymentDtos.Requests;
 using Berryfy.Application.Dtos.PaymentDtos.Responses;
-using Berryfy.Application.Services.Interfaces.OrderServiceInterfaces;
 using Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces;
-using Berryfy.Application.Services.Interfaces.ShoppingCartServiceInterfaces;
 using Berryfy.Domain.Constants;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Berryfy.API.Controllers
 {
@@ -16,26 +16,25 @@ namespace Berryfy.API.Controllers
     public class PaymentsController : BaseController
     {
         private readonly IPaymentService _paymentService;
-        private readonly IOrderService _orderService;
-        private readonly ICartService _cartService;
+        private readonly IStripePaymentService _stripePaymentService;
         private readonly ILogger<PaymentsController> _logger;
 
         public PaymentsController(
-            IPaymentService paymentService, 
-            IOrderService orderService,
-            ICartService cartService,
+            IPaymentService paymentService,
+            IStripePaymentService stripePaymentService,
             ILogger<PaymentsController> logger)
         {
             _paymentService = paymentService;
-            _orderService = orderService;
-            _cartService = cartService;
+            _stripePaymentService = stripePaymentService;
             _logger = logger;
         }
 
 
-        [HttpPost("process")]
+        [HttpPost("stripe/payment-intent")]
         [UserAndAbove]
-        public async Task<IActionResult> ProcessPayment([FromBody] CreatePayment createPaymentDto)
+        public async Task<IActionResult> CreateStripePaymentIntent(
+            [FromBody] CreateStripePaymentIntentRequest request,
+            CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
             {
@@ -43,143 +42,136 @@ namespace Berryfy.API.Controllers
             }
 
             var userId = GetCurrentUserId();
-            var sessionId = GetSessionId();
-
             if (!userId.HasValue) return Unauthorized();
-            if (!createPaymentDto.OrderId.HasValue)
-            {
-                return BadRequest(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 400,
-                    StatusMessage = "An order is required"
-                });
-            }
 
-            var payableOrder = await _orderService.GetOrderByIdAsync(createPaymentDto.OrderId.Value);
-            if (payableOrder == null || !payableOrder.IsSuccess || payableOrder.Value == null)
-            {
-                return NotFound(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 404,
-                    StatusMessage = "Order not found"
-                });
-            }
-            if (payableOrder.Value.UserId != userId.Value) return Forbid();
-            if (payableOrder.Value.Status != OrderStatus.Pending || payableOrder.Value.IsPaid)
-            {
-                return Conflict(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 409,
-                    StatusMessage = "This order is not awaiting payment"
-                });
-            }
-            if (createPaymentDto.Amount <= 0 || Math.Round(createPaymentDto.Amount, 2) != Math.Round(payableOrder.Value.Total, 2))
-            {
-                return BadRequest(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 400,
-                    StatusMessage = "Payment amount must match the order total"
-                });
-            }
-            if (!string.Equals(createPaymentDto.Currency, "USD", StringComparison.OrdinalIgnoreCase))
-            {
-                return BadRequest(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 400,
-                    StatusMessage = "Orders must be paid in USD"
-                });
-            }
+            var sessionId = GetSessionId();
+            var result = await _stripePaymentService.CreateOrReusePaymentIntentAsync(
+                request,
+                userId.Value,
+                sessionId,
+                cancellationToken);
 
-            var previousPayment = await _paymentService.GetPaymentByOrderIdAsync(payableOrder.Value.Id);
-            if (previousPayment.IsSuccess && previousPayment.Value != null &&
-                previousPayment.Value.Status is PaymentStatus.Completed or PaymentStatus.Processing)
-            {
-                return Conflict(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 409,
-                    StatusMessage = "Payment has already been submitted for this order"
-                });
-            }
-
-            var result = await _paymentService.ProcessPaymentAsync(createPaymentDto, userId, sessionId);
             if (!result.IsSuccess || result.Value == null)
             {
-                return BadRequest(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 400,
-                    StatusMessage = result.ErrorMessage ?? "Failed to process payment"
-                });
+                return MapStripeFailure<CreateStripePaymentIntentResponse>(result.ErrorMessage);
             }
 
-            if (createPaymentDto.OrderId.HasValue)
+            return Ok(new ApiResponse<CreateStripePaymentIntentResponse>
             {
-                var order = await _orderService.GetOrderByIdAsync(createPaymentDto.OrderId.Value);
-                if (order != null && order.IsSuccess && order.Value != null)
-                {
-                    var mappedOrder = OrderResponse.MapToOrder(order.Value);
+                IsSuccess = true,
+                StatusCode = 200,
+                StatusMessage = result.SuccessMessage ?? "Stripe payment intent ready",
+                Data = result.Value
+            });
+        }
 
-                    if (result.Value.Success)
-                    {
-                        if (order.Value.Status == OrderStatus.Pending)
-                        {
-                            var inventoryOk = await _orderService.DeductInventoryForPaidOrderAsync(order.Value.Id);
-                            if (!inventoryOk.Value)
-                            {
-                                _logger.LogCritical(
-                                    "Payment succeeded for order {OrderId} but inventory deduction failed. Manual reconciliation required.",
-                                    order.Value.Id);
-                                return StatusCode(StatusCodes.Status500InternalServerError, new ApiResponse<PaymentResponseDto>
-                                {
-                                    IsSuccess = false,
-                                    StatusCode = 500,
-                                    StatusMessage =
-                                        "Payment was captured but inventory could not be finalized. Contact support with your order ID.",
-                                    Data = result.Value
-                                });
-                            }
-                        }
 
-                        var paymentStatusUpdated = await _orderService.UpdateOrderPaymentStatusAsync(mappedOrder, PaymentStatus.Completed);
-                        if (!paymentStatusUpdated.Value)
-                            throw new InvalidOperationException("Could not finalize the order payment state");
-                        mappedOrder.isPaid = true;
-                        var orderStatusUpdated = await _orderService.UpdateOrderStatusAsync(mappedOrder, OrderStatus.Processing);
-                        if (!orderStatusUpdated.Value)
-                            throw new InvalidOperationException("Could not finalize the order status");
+        [HttpPost("stripe/confirm")]
+        [UserAndAbove]
+        public async Task<IActionResult> ConfirmStripePayment(
+            [FromBody] ConfirmStripePaymentRequest request,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
 
-                        if (order.Value.CartId > 0)
-                        {
-                            var cart = await _cartService.GetCartByIdAsync(order.Value.CartId, CartStatus.PendingPayment);
-                            if (cart != null && cart.IsSuccess && cart.Value != null)
-                            {
-                                var cartConverted = await _cartService.ConvertCartAsync(order.Value.CartId);
-                                if (cartConverted.Value)
-                                {
-                                    await _cartService.ClearCartAsync(order.Value.CartId, userId, null);
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        await _orderService.UpdateOrderPaymentStatusAsync(mappedOrder, PaymentStatus.Failed);
-                    }
-                }
+            var userId = GetCurrentUserId();
+            if (!userId.HasValue) return Unauthorized();
+
+            var isAdmin = User.IsInRole(RoleConstants.Admin) || User.IsInRole(RoleConstants.SuperAdmin);
+            var result = await _stripePaymentService.ConfirmPaymentIntentAsync(
+                request.PaymentIntentId,
+                userId.Value,
+                isAdmin,
+                cancellationToken);
+
+            if (!result.IsSuccess || result.Value == null)
+            {
+                return MapStripeFailure<PaymentResponseDto>(result.ErrorMessage);
             }
 
             return Ok(new ApiResponse<PaymentResponseDto>
             {
                 IsSuccess = true,
                 StatusCode = 200,
-                StatusMessage = result.Value.Message ?? result.SuccessMessage ?? "Payment processed",
+                StatusMessage = result.Value.Message ?? result.SuccessMessage ?? "Payment status synchronized",
                 Data = result.Value
+            });
+        }
+
+
+        [HttpPost("stripe/webhook")]
+        [AllowAnonymous]
+        [DisableRateLimiting]
+        public async Task<IActionResult> HandleStripeWebhook(CancellationToken cancellationToken)
+        {
+            string payload;
+            using (var reader = new StreamReader(Request.Body, Encoding.UTF8))
+            {
+                payload = await reader.ReadToEndAsync(cancellationToken);
+            }
+
+            var signatureHeader = Request.Headers["Stripe-Signature"].ToString();
+            var result = await _stripePaymentService.HandleWebhookAsync(payload, signatureHeader, cancellationToken);
+
+            if (!result.IsSuccess)
+            {
+                var error = result.ErrorMessage ?? "Webhook processing failed";
+                if (error.StartsWith("INVALID_SIGNATURE:", StringComparison.Ordinal))
+                {
+                    return BadRequest(new { error = error["INVALID_SIGNATURE:".Length..] });
+                }
+                if (error.StartsWith("WEBHOOK_NOT_CONFIGURED:", StringComparison.Ordinal))
+                {
+                    return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                        new { error = error["WEBHOOK_NOT_CONFIGURED:".Length..] });
+                }
+
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Webhook processing failed" });
+            }
+
+            return Ok(new { received = true });
+        }
+
+        private IActionResult MapStripeFailure<T>(string? errorMessage)
+        {
+            var message = errorMessage ?? "Payment request failed";
+            if (string.Equals(message, "FORBIDDEN", StringComparison.Ordinal))
+            {
+                return Forbid();
+            }
+
+            if (message.StartsWith("CONFLICT:", StringComparison.Ordinal))
+            {
+                return Conflict(new ApiResponse<T>
+                {
+                    IsSuccess = false,
+                    StatusCode = 409,
+                    StatusMessage = message["CONFLICT:".Length..]
+                });
+            }
+
+            if (message.StartsWith("NOT_FOUND:", StringComparison.Ordinal) ||
+                string.Equals(message, "Order not found.", StringComparison.Ordinal))
+            {
+                var clean = message.StartsWith("NOT_FOUND:", StringComparison.Ordinal)
+                    ? message["NOT_FOUND:".Length..]
+                    : message;
+                return NotFound(new ApiResponse<T>
+                {
+                    IsSuccess = false,
+                    StatusCode = 404,
+                    StatusMessage = clean
+                });
+            }
+
+            return BadRequest(new ApiResponse<T>
+            {
+                IsSuccess = false,
+                StatusCode = 400,
+                StatusMessage = message
             });
         }
 
@@ -591,24 +583,19 @@ namespace Berryfy.API.Controllers
 
         [HttpPost("{transactionId}/verify")]
         [AdminAndAbove]
-        public async Task<IActionResult> VerifyPaymentWithProvider(string transactionId)
+        public async Task<IActionResult> VerifyPaymentWithProvider(string transactionId, CancellationToken cancellationToken)
         {
-            var result = await _paymentService.VerifyPaymentWithProviderAsync(transactionId);
-            if (!result.IsSuccess)
+            var result = await _stripePaymentService.ReconcilePaymentByTransactionIdAsync(transactionId, cancellationToken);
+            if (!result.IsSuccess || result.Value == null)
             {
-                return BadRequest(new ApiResponse<PaymentResponseDto>
-                {
-                    IsSuccess = false,
-                    StatusCode = 400,
-                    StatusMessage = result.ErrorMessage ?? "Failed to verify payment"
-                });
+                return MapStripeFailure<PaymentResponseDto>(result.ErrorMessage);
             }
 
             return Ok(new ApiResponse<PaymentResponseDto>
             {
                 IsSuccess = true,
                 StatusCode = 200,
-                StatusMessage = "Payment verified successfully",
+                StatusMessage = result.Value.Message ?? "Payment verified successfully",
                 Data = result.Value
             });
         }
