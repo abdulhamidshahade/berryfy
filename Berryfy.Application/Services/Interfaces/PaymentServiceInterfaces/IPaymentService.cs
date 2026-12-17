@@ -1,5 +1,4 @@
 ﻿using Berryfy.Application.Dtos;
-using Berryfy.Application.Dtos.PaymentDtos.Requests;
 using Berryfy.Application.Dtos.PaymentDtos.Responses;
 using Berryfy.Domain.Constants;
 
@@ -7,7 +6,6 @@ namespace Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces
 {
     public interface IPaymentService
     {
-        Task<ApplicationResponse<PaymentResponseDto>> ProcessPaymentAsync(CreatePayment createPaymentDto, int? userId, string? sessionId);
         Task<ApplicationResponse<PaymentResponse>> GetPaymentByIdAsync(int id);
         Task<ApplicationResponse<PaymentResponse>> GetPaymentByTransactionIdAsync(string transactionId);
         Task<ApplicationResponse<PaymentResponse>> GetPaymentByOrderIdAsync(int orderId);
@@ -26,7 +24,6 @@ namespace Berryfy.Application.Services.Interfaces.PaymentServiceInterfaces
         Task<ApplicationResponse<decimal>> GetTotalAmountByUserIdAsync(int userId);
         Task<ApplicationResponse<decimal>> GetTotalAmountByDateRangeAsync(DateTime startDate, DateTime endDate);
         Task<ApplicationResponse<IEnumerable<PaymentResponse>>> SearchPaymentsAsync(string searchTerm, int pageNumber, int pageSize);
-        Task<ApplicationResponse<PaymentResponseDto>> VerifyPaymentWithProviderAsync(string transactionId);
         ApplicationResponse<string> GenerateTransactionIdAsync();
     }
 }
