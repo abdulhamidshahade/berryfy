@@ -74,6 +74,32 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
             };
         }
 
+        public async Task<InfrastructureResponse<Payment?>> GetByProviderTransactionIdAsync(string providerTransactionId)
+        {
+            const string sql = @"SELECT * FROM payments p
+                                 WHERE p.provider_transaction_id = @ProviderTransactionId
+                                 LIMIT 1;";
+
+            await using var connection = await OpenConnectionAsync();
+            await using var command = new NpgsqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@ProviderTransactionId", providerTransactionId);
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            Payment? payment = null;
+            if (await reader.ReadAsync())
+            {
+                payment = MapPayment(reader);
+            }
+
+            return new InfrastructureResponse<Payment?>()
+            {
+                IsSuccess = payment != null,
+                Message = payment != null ? "The process completed successfully" : "Payment not found",
+                Value = payment
+            };
+        }
+
         public async Task<InfrastructureResponse<Payment?>> GetByOrderIdAsync(int orderId)
         {
             const string query = @"
@@ -283,13 +309,13 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
                     user_id, order_id, transaction_id, status, method, provider, amount, currency,
                     provider_transaction_id, provider_payment_method, card_last4, card_brand, payer_email,
                     payer_name, billing_address1, billing_address2, billing_city, billing_state, billing_postal_code,
-                    billing_country, processing_fee, net_amount, processed_at, completed_at, failed_at, refunded_at,
+                    billing_country, processing_fee, net_amount, refunded_amount, processed_at, completed_at, failed_at, refunded_at,
                     error_message, failure_reason, metadata, notes, created_at, updated_at)
                 VALUES (
                     @UserId, @OrderId, @TransactionId, @Status, @Method, @Provider, @Amount, @Currency,
                     @ProviderTransactionId, @ProviderPaymentMethod, @CardLast4, @CardBrand, @PayerEmail,
                     @PayerName, @BillingAddress1, @BillingAddress2, @BillingCity, @BillingState, @BillingPostalCode,
-                    @BillingCountry, @ProcessingFee, @NetAmount, @ProcessedAt, @CompletedAt, @FailedAt, @RefundedAt,
+                    @BillingCountry, @ProcessingFee, @NetAmount, @RefundedAmount, @ProcessedAt, @CompletedAt, @FailedAt, @RefundedAt,
                     @ErrorMessage, @FailureReason, @Metadata, @Notes, @CreatedAt, @UpdatedAt)
                 RETURNING *;";
 
@@ -343,6 +369,7 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
                     billing_country = @BillingCountry,
                     processing_fee = @ProcessingFee,
                     net_amount = @NetAmount,
+                    refunded_amount = @RefundedAmount,
                     processed_at = @ProcessedAt,
                     completed_at = @CompletedAt,
                     failed_at = @FailedAt,
@@ -569,6 +596,7 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
                 BillingCountry = reader.IsDBNull(reader.GetOrdinal("billing_country")) ? null : reader.GetString(reader.GetOrdinal("billing_country")),
                 ProcessingFee = reader.IsDBNull(reader.GetOrdinal("processing_fee")) ? 0 : reader.GetDecimal(reader.GetOrdinal("processing_fee")),
                 NetAmount = reader.IsDBNull(reader.GetOrdinal("net_amount")) ? 0 : reader.GetDecimal(reader.GetOrdinal("net_amount")),
+                RefundedAmount = TryGetDecimal(reader, "refunded_amount"),
                 ProcessedAt = reader.IsDBNull(reader.GetOrdinal("processed_at")) ? null : reader.GetDateTime(reader.GetOrdinal("processed_at")),
                 CompletedAt = reader.IsDBNull(reader.GetOrdinal("completed_at")) ? null : reader.GetDateTime(reader.GetOrdinal("completed_at")),
                 FailedAt = reader.IsDBNull(reader.GetOrdinal("failed_at")) ? null : reader.GetDateTime(reader.GetOrdinal("failed_at")),
@@ -606,6 +634,7 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
             command.Parameters.AddWithValue("@ProviderPaymentMethod", (object?)payment.ProviderPaymentMethodId ?? DBNull.Value);
             command.Parameters.AddWithValue("@ProcessingFee", payment.ProcessingFee);
             command.Parameters.AddWithValue("@NetAmount", payment.NetAmount);
+            command.Parameters.AddWithValue("@RefundedAmount", payment.RefundedAmount);
             command.Parameters.AddWithValue("@ProcessedAt", (object?)payment.ProcessedAt ?? DBNull.Value);
             command.Parameters.AddWithValue("@CompletedAt", (object?)payment.CompletedAt ?? DBNull.Value);
             command.Parameters.AddWithValue("@FailedAt", (object?)payment.FailedAt ?? DBNull.Value);
@@ -616,6 +645,18 @@ namespace Berryfy.Infrastructure.Repositories.PaymentConcretes
             command.Parameters.AddWithValue("@Notes", (object?)payment.Notes ?? DBNull.Value);
             command.Parameters.AddWithValue("@CreatedAt", payment.CreatedAt == default ? DateTime.UtcNow : payment.CreatedAt);
             command.Parameters.AddWithValue("@UpdatedAt", payment.UpdatedAt == default ? DateTime.UtcNow : payment.UpdatedAt);
+        }
+
+        private static decimal TryGetDecimal(NpgsqlDataReader reader, string columnName)
+        {
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                if (string.Equals(reader.GetName(i), columnName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return reader.IsDBNull(i) ? 0m : reader.GetDecimal(i);
+                }
+            }
+            return 0m;
         }
     }
 }
