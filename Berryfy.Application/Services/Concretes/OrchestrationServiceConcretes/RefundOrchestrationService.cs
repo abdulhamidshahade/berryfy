@@ -83,30 +83,31 @@ namespace Berryfy.Application.Services.Concretes.OrchestrationServiceConcretes
                     };
                 }
 
-                if (payment.Status != PaymentStatus.Completed)
+                if (payment.Status is not (PaymentStatus.Completed or PaymentStatus.PartiallyRefunded))
                 {
-                    result.ErrorMessage = $"Cannot refund payment with status {payment.Status}. Only completed payments can be refunded.";
+                    result.ErrorMessage = $"Cannot refund payment with status {payment.Status}. Only completed or partially refunded payments can be refunded.";
                     return new ApplicationResponse<RefundResult>
                     {
                         Value = result,
                         IsSuccess = false,
-                        ErrorMessage = $"Cannot refund payment with status {payment.Status}. Only completed payments can be refunded."
+                        ErrorMessage = result.ErrorMessage
                     };
                 }
 
-                var amountToRefund = refundAmount ?? order.Total;
-                if (amountToRefund <= 0 || amountToRefund > order.Total || amountToRefund > payment.Amount)
+                var remainingRefundable = Math.Round(payment.Amount - payment.RefundedAmount, 2, MidpointRounding.AwayFromZero);
+                var amountToRefund = refundAmount ?? remainingRefundable;
+                if (amountToRefund <= 0 || amountToRefund > order.Total || amountToRefund > remainingRefundable)
                 {
-                    result.ErrorMessage = "Refund amount must be positive and cannot exceed the order total or payment amount";
+                    result.ErrorMessage = "Refund amount must be positive and cannot exceed the order total or remaining refundable payment amount";
                     return new ApplicationResponse<RefundResult>
                     {
                         Value = result,
                         IsSuccess = false,
-                        ErrorMessage = "Refund amount must be positive and cannot exceed the order total or payment amount"
+                        ErrorMessage = result.ErrorMessage
                     };
                 }
 
-                var isFullRefund = amountToRefund == order.Total && amountToRefund == payment.Amount;
+                var isFullRefund = Math.Round(payment.RefundedAmount + amountToRefund, 2, MidpointRounding.AwayFromZero) >= payment.Amount;
 
                 // Start the raw ADO.NET transaction
                 await _unitOfWork.BeginTransactionAsync();
