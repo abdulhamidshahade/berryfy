@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 interface NavbarClientProps {
@@ -36,7 +37,15 @@ export default function NavbarClient({ mobileActions, desktopActions }: NavbarCl
             href="/"
             className="inline-flex items-center text-xl font-bold tracking-tight text-white transition hover:opacity-90"
           >
-            <i className="bi bi-shop mr-2"></i>
+            <Image
+              src="/logo-white.svg"
+              alt=""
+              aria-hidden="true"
+              width={28}
+              height={28}
+              unoptimized
+              className="mr-2 h-7 w-7"
+            />
             Berryfy
           </Link>
 
