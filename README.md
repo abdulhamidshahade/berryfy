@@ -1,16 +1,20 @@
-# <img align="absmiddle" width="44" height="44" alt="Berryfy logo" src="https://github.com/user-attachments/assets/6392ae45-0de5-4f5f-b804-6f84094f172d" /> Berryfy
+<p align="center">
+  <a href="https://berryfy.org">
+    <img width="100" height="100" alt="Berryfy logo" src="berryfy-logo.svg" />
+  </a>
+</p>
+
+<h1 align="center">Berryfy</h1>
+
+<p align="center">
+  <a href="#quick-start">Documentation</a> |
+  <a href="https://berryfy.org">Website</a> |
+  <a href="https://demo.berryfy.org/auth/login">Live Demo</a>
+</p>
+
+<p align="center">Self-hosted, single-tenant e-commerce platform</p>
 
 Full-stack e-commerce platform built with **.NET 9**, **Next.js 16**, **PostgreSQL 18**, and **Stripe** — containerized with Docker.
-
-[![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=flat&logo=dotnet)](https://dotnet.microsoft.com/)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=next.js)](https://nextjs.org/)
-[![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
-[![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat&logo=postgresql)](https://www.postgresql.org/)
-[![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?style=flat&logo=stripe)](https://stripe.com/)
-
-<img width="1774" height="887" alt="Berryfy preview" src="https://github.com/user-attachments/assets/c127fc70-8af6-4dc3-b9e4-598c815f5b57" />
 
 ## Live Demo
 
