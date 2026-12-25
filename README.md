@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://berryfy.org">
-    <img width="100" height="100" alt="Berryfy logo" src="logo.svg" />
+    <img width="100" height="100" alt="Berryfy logo" src="loo.svg" />
   </a>
 </p>
 
