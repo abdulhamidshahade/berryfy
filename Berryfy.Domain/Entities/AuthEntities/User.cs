@@ -38,5 +38,22 @@ namespace Berryfy.Domain.Entities.AuthEntities
         [JsonIgnore] public List<UserRole> Roles { get; set; } 
         [JsonIgnore] public List<Wishlist> Wishlists { get; set; }
         [JsonIgnore] public List<Payment> Payments { get; set; }
+
+        public string GetFullName() => $"{FirstName} {LastName}".Trim();
+
+        public bool IsLockedOut(DateTime utcNow) =>
+            LockoutEnabled && LockoutEnd.HasValue && LockoutEnd.Value > utcNow;
+
+        public bool HasValidEmailConfirmationCode(string code, DateTime utcNow) =>
+            !string.IsNullOrEmpty(EmailConfirmationCode)
+            && string.Equals(EmailConfirmationCode, code, StringComparison.Ordinal)
+            && EmailConfirmationCodeExpiry.HasValue
+            && EmailConfirmationCodeExpiry.Value > utcNow;
+
+        public bool HasValidPasswordResetCode(string code, DateTime utcNow) =>
+            !string.IsNullOrEmpty(PasswordResetCode)
+            && string.Equals(PasswordResetCode, code, StringComparison.Ordinal)
+            && PasswordResetCodeExpiry.HasValue
+            && PasswordResetCodeExpiry.Value > utcNow;
     }
 }
